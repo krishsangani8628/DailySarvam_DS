@@ -22,13 +22,13 @@ English — built for mobile, opens even without internet. No paid service.
 
 | Product | Model | Where in the code | What it does |
 |---|---|---|---|
-| Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:25`, `:248` · `js/voice.js:61` | voice → text, mic on every screen |
-| Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:26`, `:179` · `js/sarvam.js:37` | one sentence → structured commitments (strict JSON), payment follow-up draft |
-| Sarvam 105B conversations | `sarvam-105b-conversations` | `api/sarvam-proxy.js:27`, `:293` · `js/sarvam.js:54` | Learn roleplay feedback and score |
-| Bulbul — text to speech | `bulbul:v3` | `api/sarvam-proxy.js:28`, `:260` · `js/voice.js:92` | the app speaks its answers |
-| Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:30`, `:276` · `js/sarvam.js:45` | text translation between languages |
-| Sarvam Translate | `sarvam-translate:v1` | `api/sarvam-proxy.js:31`, `:283` · `js/sarvam.js:45` | same translate action when `formal: true` (22 Indian languages) |
-| EmbeddingGemma 2 | `embeddinggemma-2` | `api/sarvam-proxy.js:32`, `:306` · `js/sarvam.js:50` | memory search vectors |
+| Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:28`, `:336` · `js/voice.js:80` | voice → text, mic on every screen |
+| Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:29`, `:259` · `js/sarvam.js:37` | one sentence → structured commitments (strict JSON), payment follow-up draft |
+| Sarvam 105B conversations | `sarvam-105b-conversations` | `api/sarvam-proxy.js:30`, `:381` · `js/sarvam.js:54` | Learn roleplay feedback and score |
+| Bulbul — text to speech | `bulbul:v3` | `api/sarvam-proxy.js:31`, `:348` · `js/voice.js:111` | the app speaks its answers |
+| Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:33`, `:364` · `js/sarvam.js:45` | text translation between languages |
+| Sarvam Translate | `sarvam-translate:v1` | `api/sarvam-proxy.js:34`, `:371` · `js/sarvam.js:45` | same translate action when `formal: true` (22 Indian languages) |
+| EmbeddingGemma 2 | `embeddinggemma-2` | `api/sarvam-proxy.js:35`, `:394` · `js/sarvam.js:50` | memory search vectors |
 
 All 7 actions (`stt`, `extract`, `tts`, `translate`, `feedback`, `draft`, `embed`) go through
 `api/sarvam-proxy.js` (Supabase JWT check → body size limit → 50 calls per user per day →

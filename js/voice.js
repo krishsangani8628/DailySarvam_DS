@@ -20,8 +20,13 @@ export function browserSttSupported() {
   return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
-export function createRecorder() {
-  let rec = null; let chunks = []; let stream = null; let stopped = false;
+// Saaras takes clips under 30 seconds, and the proxy caps the audio at 2 MB base64.
+// The recorder stops itself at 25 s instead of letting the upload be refused.
+export const MAX_SECONDS = 25;
+
+export function createRecorder({ maxSeconds = MAX_SECONDS, onLimit = null } = {}) {
+  let rec = null; let chunks = []; let stream = null; let stopped = false; let timer = null;
+  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
   return {
     isRecording() { return !!rec && rec.state === 'recording'; },
     async start() {
@@ -31,9 +36,17 @@ export function createRecorder() {
       rec = new MediaRecorder(stream);
       rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
       rec.start();
+      timer = setTimeout(() => {
+        timer = null;
+        if (!rec || rec.state !== 'recording') return;
+        // The caller decides what a long recording means; it stops the recorder itself.
+        if (typeof onLimit === 'function') { try { onLimit(); } catch { /* caller's problem */ } }
+        else { try { rec.stop(); } catch { /* already stopped */ } }
+      }, Math.max(1, Number(maxSeconds) || MAX_SECONDS) * 1000);
     },
     stop() {
       return new Promise((resolve) => {
+        clear();
         if (!rec) { resolve(null); return; }
         const done = () => {
           if (stopped) return;

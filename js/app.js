@@ -390,7 +390,7 @@ export function openVoiceSheet(opts = {}) {
       return;
     }
     try {
-      recorder = createRecorder();
+      recorder = createRecorder({ onLimit: () => recBtn.click() });
       await recorder.start();
       recBtn.classList.add('recording');
       recBtn.textContent = '⏹';

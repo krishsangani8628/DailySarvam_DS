@@ -142,7 +142,7 @@ export async function renderLearn() {
       return;
     }
     try {
-      recorder = createRecorder();
+      recorder = createRecorder({ onLimit: () => recBtn.click() });
       await recorder.start();
       recBtn.classList.add('recording'); recBtn.textContent = '⏹'; setRecLabel(true);
       setStatus(t('mic_listening'), 'listening');

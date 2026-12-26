@@ -20,6 +20,9 @@ export const MAX_TEXT = 4000;
 export const MAX_TTS_TEXT = 2500;
 export const MAX_AUDIO_B64 = 2 * 1024 * 1024; // 2 MB base64 ≈ 30 s of speech
 export const MAX_BODY_CHARS = 3 * 1024 * 1024;
+export const SARVAM_TIMEOUT_MS = 25000;
+export const RETRY_TRIES = 3;
+export const RETRY_BASE_MS = 400;
 
 const SARVAM_BASE = 'https://api.sarvam.ai';
 const STT_MODEL = 'saaras:v4';
@@ -98,6 +101,56 @@ export function buildExtractMessages(text, lang, nowIso) {
   ];
 }
 
+/** The exact shape the extract model must answer in, when the API accepts a JSON schema. */
+export const EXTRACT_SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['items'],
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object', additionalProperties: false,
+        required: ['kind', 'title', 'amount', 'person', 'due_at', 'category'],
+        properties: {
+          kind: { type: 'string', enum: ['task', 'expense', 'payment', 'practice'] },
+          title: { type: 'string' },
+          amount: { type: ['number', 'null'] },
+          person: { type: ['string', 'null'] },
+          due_at: { type: ['string', 'null'] },
+          category: { type: ['string', 'null'] }
+        }
+      }
+    }
+  }
+};
+
+/**
+ * Every number the sentence really holds, also read as thousands, lakhs and crores
+ * ("1.5 lakh" → 150000). The same idea as Red Pen's routes/payday.js.
+ */
+export function saidNumbers(text) {
+  const out = new Set();
+  for (const m of String(text || '').matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+    const n = Number(m[0].replace(/,/g, ''));
+    if (!Number.isFinite(n)) continue;
+    for (const k of [1, 1e3, 1e5, 1e6, 1e7]) out.add(Math.round(n * k * 100) / 100);
+  }
+  return out;
+}
+
+/**
+ * A model can make up an amount. An amount that is not in the sentence is set to null,
+ * so the confirmation sheet shows a blank the person fills in — never a number nobody said.
+ * (The same guard as Red Pen's lib/honest.js, applied to one field.)
+ */
+export function groundExtract(items, text) {
+  const said = saidNumbers(text);
+  return (Array.isArray(items) ? items : []).map((it) => {
+    if (it == null || it.amount == null) return it;
+    const n = Math.round(Number(it.amount) * 100) / 100;
+    return Number.isFinite(n) && said.has(n) ? it : { ...it, amount: null };
+  });
+}
+
 // Embeddings API needs one prefix per text: documents use "title: none | text: ".
 export function buildEmbedInputs(texts) {
   const arr = Array.isArray(texts) ? texts : [];
@@ -169,22 +222,57 @@ async function consumeApiCall(url, anonKey, token, limit = QUOTA_PER_DAY) {
   } catch { return { allowed: false, used: limit, limit, remaining: 0 }; }
 }
 
-async function sarvamFetch(path, apiKey, init) {
-  return fetch(`${SARVAM_BASE}${path}`, {
-    ...init,
-    headers: { 'api-subscription-key': apiKey, ...(init.headers || {}) }
-  });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Sarvam answers 429 / 502 / 503 when it is busy. Those, and only those, are worth asking again. */
+export function isRetryable(status) { return status === 429 || status === 502 || status === 503; }
+
+/** The wait before the next try: 400 ms, 800 ms, 1600 ms … */
+export function retryDelay(attempt) { return RETRY_BASE_MS * 2 ** Math.max(0, Number(attempt) || 0); }
+
+/**
+ * One Sarvam call with a time limit and up to three tries (the same shape as Red Pen's lib/sarvam.js).
+ * A busy upstream is asked again; a bad request is not. Every failure carries its status, so
+ * maskError() can turn it into a safe code and no upstream detail reaches the browser.
+ */
+async function sarvamFetch(path, apiKey, init, { tries = RETRY_TRIES, timeoutMs = SARVAM_TIMEOUT_MS } = {}) {
+  let last = null;
+  for (let i = 0; i < tries; i++) {
+    let res = null;
+    try {
+      res = await fetch(`${SARVAM_BASE}${path}`, {
+        ...init,
+        headers: { 'api-subscription-key': apiKey, ...(init.headers || {}) },
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+    } catch {
+      last = Object.assign(new Error('SARVAM'), { status: 502 });   // timed out, or no network
+    }
+    if (res && res.ok) return res;
+    if (res) last = Object.assign(new Error('SARVAM'), { status: res.status });
+    if (!res || !isRetryable(res.status)) break;
+    if (i < tries - 1) await sleep(retryDelay(i));
+  }
+  throw last || Object.assign(new Error('SARVAM'), { status: 502 });
 }
 
-async function chat(apiKey, messages, maxTokens = 900, model = CHAT_MODEL) {
+async function chat(apiKey, messages, maxTokens = 900, model = CHAT_MODEL, schema = null) {
   const body = { model, messages, temperature: 0.2, max_tokens: maxTokens };
   if (model === CHAT_MODEL) body.reasoning_effort = 'low';   // conversations model has no reasoning
-  const res = await sarvamFetch('/v1/chat/completions', apiKey, {
+  if (schema) body.response_format = { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema } };
+  const send = () => sarvamFetch('/v1/chat/completions', apiKey, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw Object.assign(new Error('SARVAM'), { status: res.status });
+  let res;
+  try { res = await send(); } catch (err) {
+    // A model that turns the schema down gets the same prompt once more without it;
+    // the prompt asks for JSON in words anyway.
+    if (!schema || err.status !== 400) throw err;
+    delete body.response_format;
+    res = await send();
+  }
   const data = await res.json();
   return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
 }
@@ -252,8 +340,8 @@ export default async function handler(req, res) {
     } else if (action === 'extract') {
       const text = clampText(body.text, MAX_TEXT);
       if (!text) return json(res, 400, { error: 'TEXT_REQUIRED' });
-      const content = await chat(SARVAM_API_KEY, buildExtractMessages(text, body.lang, new Date().toISOString()), 1200);
-      out = { items: parseExtractJson(content) };
+      const content = await chat(SARVAM_API_KEY, buildExtractMessages(text, body.lang, new Date().toISOString()), 1200, CHAT_MODEL, EXTRACT_SCHEMA);
+      out = { items: groundExtract(parseExtractJson(content), text) };
     } else if (action === 'tts') {
       const text = clampText(body.text, MAX_TTS_TEXT);
       if (!text) return json(res, 400, { error: 'TEXT_REQUIRED' });

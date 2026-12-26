@@ -6538,3 +6538,122 @@ Why: MODE=BUILD — wire the 8 new modules into the UI (first page using reports
   ```
     '/js/recurrence.js', '/js/receipt.js', '/js/notify.js', '/js/locale.js', '/js/reports-ui.js', '/reports.html',
   ```
+
+## 2026-12-26 23:43 IST — commit (this one) — message: Updated
+
+What: server-side habits adopted from Red Pen (the same stack, the same Sarvam). The proxy now
+retries a busy Sarvam and puts a time limit on every call; the extract action asks for a strict
+JSON schema and drops any amount the sentence never said; the recorder stops itself at 25 s;
+the CSP block is hardened. Nothing from Red Pen's data layer, routing or bill features was copied.
+
+Why: Red Pen's `lib/sarvam.js` retries 429/502/503 three times with a timeout and its `honest.js`
+drops invented amounts. DailySarvam had neither — a single busy answer from Sarvam failed the
+whole request, and a hallucinated amount could reach the confirmation sheet.
+
+### api/sarvam-proxy.js — modified
+- 2026-12-26 23:43 IST · `api/sarvam-proxy.js` · new exports `SARVAM_TIMEOUT_MS`, `RETRY_TRIES`, `RETRY_BASE_MS`
+
+  before:
+  ```
+  export const MAX_BODY_CHARS = 3 * 1024 * 1024;
+  ```
+  after:
+  ```
+  export const MAX_BODY_CHARS = 3 * 1024 * 1024;
+  export const SARVAM_TIMEOUT_MS = 25000;
+  export const RETRY_TRIES = 3;
+  export const RETRY_BASE_MS = 400;
+  ```
+
+- 2026-12-26 23:43 IST · `api/sarvam-proxy.js` · `sarvamFetch()` now retries and times out
+
+  before:
+  ```
+  async function sarvamFetch(path, apiKey, init) {
+    return fetch(`${SARVAM_BASE}${path}`, {
+      ...init,
+      headers: { 'api-subscription-key': apiKey, ...(init.headers || {}) }
+    });
+  }
+  ```
+  after:
+  ```
+  export function isRetryable(status) { return status === 429 || status === 502 || status === 503; }
+  export function retryDelay(attempt) { return RETRY_BASE_MS * 2 ** Math.max(0, Number(attempt) || 0); }
+  async function sarvamFetch(path, apiKey, init, { tries = RETRY_TRIES, timeoutMs = SARVAM_TIMEOUT_MS } = {}) {
+    // up to three tries on 429/502/503, 400 ms then 800 ms apart, every call with AbortSignal.timeout()
+  }
+  ```
+
+- 2026-12-26 23:43 IST · `api/sarvam-proxy.js` · `chat()` takes a schema, and asks once more without it if the model refuses
+
+  before:
+  ```
+  async function chat(apiKey, messages, maxTokens = 900, model = CHAT_MODEL) {
+  ```
+  after:
+  ```
+  async function chat(apiKey, messages, maxTokens = 900, model = CHAT_MODEL, schema = null) {
+    // response_format: { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema } }
+  ```
+
+- 2026-12-26 23:43 IST · `api/sarvam-proxy.js` · new `EXTRACT_SCHEMA`, `saidNumbers()`, `groundExtract()`
+
+  after:
+  ```
+  export function groundExtract(items, text) {
+    const said = saidNumbers(text);
+    return (Array.isArray(items) ? items : []).map((it) => {
+      if (it == null || it.amount == null) return it;
+      const n = Math.round(Number(it.amount) * 100) / 100;
+      return Number.isFinite(n) && said.has(n) ? it : { ...it, amount: null };
+    });
+  }
+  ```
+
+- 2026-12-26 23:43 IST · `api/sarvam-proxy.js` · the `extract` action uses both
+
+  before:
+  ```
+  const content = await chat(SARVAM_API_KEY, buildExtractMessages(text, body.lang, new Date().toISOString()), 1200);
+  out = { items: parseExtractJson(content) };
+  ```
+  after:
+  ```
+  const content = await chat(SARVAM_API_KEY, buildExtractMessages(text, body.lang, new Date().toISOString()), 1200, CHAT_MODEL, EXTRACT_SCHEMA);
+  out = { items: groundExtract(parseExtractJson(content), text) };
+  ```
+
+### js/voice.js — modified
+- 2026-12-26 23:43 IST · `js/voice.js` · `createRecorder()` takes `{ maxSeconds, onLimit }`, stops itself at 25 s
+
+  before:
+  ```
+  export function createRecorder() {
+  ```
+  after:
+  ```
+  export const MAX_SECONDS = 25;
+  export function createRecorder({ maxSeconds = MAX_SECONDS, onLimit = null } = {}) {
+  ```
+
+### js/app.js, js/learning.js — modified
+- 2026-12-26 23:43 IST · both files · the recorder's limit presses the same stop button
+
+  before:
+  ```
+  recorder = createRecorder();
+  ```
+  after:
+  ```
+  recorder = createRecorder({ onLimit: () => recBtn.click() });
+  ```
+
+### vercel.json — modified
+- 2026-12-26 23:43 IST · `vercel.json` · CSP adds `object-src 'none'; frame-src 'none'; worker-src 'self'`, plus `Cross-Origin-Opener-Policy: same-origin` and a tighter Permissions-Policy
+
+### tests/sarvam-resilience.test.js — NEW file (11 tests)
+- 2026-12-26 23:43 IST · `tests/sarvam-resilience.test.js` · a stand-in Sarvam (fake fetch) drives the real proxy handler: retry on 503, schema sent, schema refused → one more ask without it, invented amount cleared, 401 without a token, masked upstream error, time limit on every call
+
+### README.md — modified
+- 2026-12-26 23:43 IST · `README.md` · the model line references in the product table updated to the new line numbers of `api/sarvam-proxy.js` and `js/voice.js`
