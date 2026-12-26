@@ -21,7 +21,7 @@ const CATEGORY_KEYWORDS = [
   ['bill', ['બિલ', 'વેરો', 'કર', 'લોન', 'emi', 'ભાડું', 'વીમો', 'bill', 'tax', 'fees', 'fee', 'insurance', 'rent', 'बिल', 'किराया']]
 ];
 
-const CURRENCY_RE = /(?:₹|rs\.?\s*|inr\s*|રૂ\.?\s*|રૂપિયા\s*|रु\.?\s*|रुपये?\s*)(\d[\d,]*(?:\.\d+)?)/i;
+const CURRENCY_RE = /(?:₹\s*|rs\.?\s*|inr\s*|રૂ\.?\s*|રૂપિયા\s*|रु\.?\s*|रुपये?\s*)(\d[\d,]*(?:\.\d+)?)/i;
 const WORD_AMOUNT_RE = /(\d[\d,]*(?:\.\d+)?)\s*(?:રૂપિયા|रुपये|rupees?)/i;
 const SPEND_HINT_RE = /થયું|થયા|થઈ|ખર્ચ|ગયા|spent|ચૂકવ્યા|खर्च|हुए/i;
 

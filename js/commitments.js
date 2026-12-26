@@ -189,6 +189,8 @@ function classifyChunk(chunk, now, sourceText) {
     };
   }
   const title = trimParticles(stripDuePhrase(chunk)) || trimParticles(chunk) || String(sourceText).slice(0, 80);
+  // a connector or punctuation alone is not a commitment
+  if (!title || !/[\p{L}\p{N}]/u.test(title) || /^(અને|કે|અથવા|and|or)$/i.test(title)) return null;
   return {
     kind: 'task', title, amount: null, category: null,
     person: extractPerson(chunk), counterparty: null, due_at: due, status: 'pending', meta: {}
