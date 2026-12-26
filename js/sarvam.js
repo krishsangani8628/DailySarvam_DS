@@ -63,3 +63,18 @@ export async function feedback(payload) {
 export async function draft(payment, lang) {
   return callProxy('draft', { payment, lang });
 }
+
+// The universal issue engine: understand a spoken/typed problem (strict JSON
+// suggestion, never an action) and draft a follow-up message for the user to send.
+export async function issueExtract(text, lang) {
+  return callProxy('issue_extract', { text, lang });
+}
+
+export async function issueFollowup(issue, commitment, tone, lang) {
+  return callProxy('issue_followup', { issue, commitment, tone, lang });
+}
+
+// Document AI extract (Sarvam Vision): a bill, quotation or receipt photo → fields.
+export async function docExtract(imageBase64, mime) {
+  return callProxy('doc_extract', { image_base64: imageBase64, mime });
+}

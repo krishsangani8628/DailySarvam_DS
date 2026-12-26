@@ -51,7 +51,12 @@ function localId() { return 'l-' + Math.random().toString(36).slice(2, 10) + Dat
 function localRead() {
   try {
     const raw = localStorage.getItem(LKEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const d = JSON.parse(raw);
+      // a store written by an older version gets the issue-engine arrays added
+      for (const k of LOCAL_ARRAYS) if (!Array.isArray(d[k])) d[k] = [];
+      return d;
+    }
   } catch { /* rebuild below */ }
   const seed = {
     workspaces: [{
@@ -68,11 +73,22 @@ function localRead() {
     service_request_candidates: [],
     call_attempts: [],
     vendor_quotes: [],
-    bookings: []
+    bookings: [],
+    issues: [],
+    issue_events: [],
+    issue_commitments: [],
+    issue_costs: [],
+    issue_parties: [],
+    issue_documents: []
   };
   localWrite(seed);
   return seed;
 }
+
+// The demo-mode store is a single JSON blob; every collection is one array.
+const LOCAL_ARRAYS = ['commitments', 'sessions', 'memory_items', 'reminders', 'service_requests', 'vendors',
+  'service_request_candidates', 'call_attempts', 'vendor_quotes', 'bookings',
+  'issues', 'issue_events', 'issue_commitments', 'issue_costs', 'issue_parties', 'issue_documents'];
 
 function localWrite(data) {
   try { localStorage.setItem(LKEY, JSON.stringify(data)); } catch { /* storage full / private mode */ }
@@ -523,6 +539,192 @@ export const db = {
       const c = await getClient();
       if (!c) return localRead().bookings.filter((r) => r.workspace_id === wsId);
       const { data, error } = await c.from('bookings').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    }
+  },
+
+  /* ---------------------------------------------------------------- universal issue engine (0008) */
+  // One engine for every everyday problem. The issue row is the projection;
+  // issue_events is the append-only history and is never updated.
+
+  issues: {
+    async list(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().issues.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('issues').select('*').eq('workspace_id', wsId).order('reported_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    async get(id) {
+      const c = await getClient();
+      if (!c) return localRead().issues.find((r) => r.id === id) || null;
+      const { data, error } = await c.from('issues').select('*').eq('id', id).maybeSingle();
+      if (error) throw error;
+      return data || null;
+    },
+    async insert(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...row };
+        d.issues.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('issues').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async update(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.issues.find((r) => r.id === id);
+        if (row) Object.assign(row, patch, { updated_at: new Date().toISOString() });
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('issues').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+
+    // Append-only event history: there is no update or delete here on purpose.
+    async addEvent(evt) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: evt.created_at || new Date().toISOString(), ...evt };
+        d.issue_events.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('issue_events').insert(evt).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listEvents(issueId) {
+      const c = await getClient();
+      if (!c) return localRead().issue_events.filter((r) => r.issue_id === issueId).slice().reverse();
+      const { data, error } = await c.from('issue_events').select('*').eq('issue_id', issueId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    async listEventsByWorkspace(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().issue_events.filter((r) => r.workspace_id === wsId).slice().reverse();
+      const { data, error } = await c.from('issue_events').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(200);
+      if (error) throw error;
+      return data || [];
+    },
+
+    async addCommitment(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), status: 'promised', ...row };
+        d.issue_commitments.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('issue_commitments').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async updateCommitment(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.issue_commitments.find((r) => r.id === id);
+        if (row) Object.assign(row, patch, { updated_at: new Date().toISOString() });
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('issue_commitments').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listCommitments(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().issue_commitments.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('issue_commitments').select('*').eq('workspace_id', wsId).order('due_at', { ascending: true, nullsFirst: false });
+      if (error) throw error;
+      return data || [];
+    },
+
+    async addCost(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), ...row };
+        d.issue_costs.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('issue_costs').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listCosts(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().issue_costs.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('issue_costs').select('*').eq('workspace_id', wsId).order('created_at', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    },
+
+    async addParty(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), ...row };
+        d.issue_parties.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('issue_parties').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listParties(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().issue_parties.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('issue_parties').select('*').eq('workspace_id', wsId);
+      if (error) throw error;
+      return data || [];
+    },
+
+    async addDocument(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), confirmed: false, ...row };
+        d.issue_documents.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('issue_documents').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async updateDocument(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.issue_documents.find((r) => r.id === id);
+        if (row) Object.assign(row, patch);
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('issue_documents').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listDocuments(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().issue_documents.filter((r) => r.workspace_id === wsId).slice().reverse();
+      const { data, error } = await c.from('issue_documents').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false });
       if (error) throw error;
       return data || [];
     }

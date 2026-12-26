@@ -3,6 +3,5 @@ node_modules/
 .env.local
 .DS_Store
 *.log
-commit.md
 __pycache__/
 *.pyc

@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Copyright (c) 2026 Krish Sangani.
+  Project: DailySarvam
+  Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+  See the root LICENSE file for applicable terms.
+-->
+<html lang="gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DailySarvam — સમસ્યા જણાવો</title>
+  <meta name="description" content="DailySarvam — report an everyday problem by voice.">
+  <meta name="theme-color" content="#0F766E">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body data-page="report">
+  <a class="skip-link" href="#main">મુખ્ય ભાગ પર જાઓ</a>
+  <div id="offline-banner" class="offline-banner" hidden></div>
+  <header id="app-header"></header>
+  <main id="main" class="page" tabindex="-1"></main>
+  <nav id="app-nav" aria-label="મુખ્ય નેવિગેશન"></nav>
+  <script type="module">
+import { boot } from './js/app.js';
+import { renderReport } from './js/report.js';
+boot().then(renderReport).catch((e) => console.error(e));
+  </script>
+</body>
+</html>
