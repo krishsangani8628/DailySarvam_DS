@@ -7,6 +7,6 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "test": "node --test tests/",
-    "check": "node --check js/app.js && node --check js/config.js && node --check js/i18n.js && node --check js/supabase.js && node --check js/sarvam.js && node --check js/voice.js && node --check js/commitments.js && node --check js/expenses.js && node --check js/workspace.js && node --check js/learning.js && node --check api/sarvam-proxy.js && node --check service-worker.js"
+    "check": "for f in js/*.js api/*.js service-worker.js; do node --check \"$f\" || exit 1; done && echo \"syntax ok\""
   }
 }
