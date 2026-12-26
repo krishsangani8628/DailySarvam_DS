@@ -58,3 +58,21 @@ test('html pages: skip link, main landmark, nav landmark and module script prese
     assert.match(html, /css\/style\.css/, p);
   }
 });
+
+test('README stays in sync with the code: key count and sarvam-proxy line refs', () => {
+  const readme = read('README.md');
+  const keys = Object.keys(JSON.parse(read('i18n/gu.json'))).length;
+  assert.ok(readme.includes(`the same ${keys} keys`), `README key count should be ${keys}`);
+  const proxy = read('api/sarvam-proxy.js').split('\n');
+  const refs = [...readme.matchAll(/api\/sarvam-proxy\.js:(\d+)`((?:, `:\d+`)*)/g)];
+  assert.ok(refs.length >= 5, `expected the product table rows, saw ${refs.length}`);
+  let count = 0;
+  for (const m of refs) {
+    for (const n of [m[1], ...[...m[2].matchAll(/:(\d+)/g)].map((x) => x[1])]) {
+      count += 1;
+      const line = proxy[Number(n) - 1] || '';
+      assert.match(line, /MODEL|sarvamFetch|async function chat/, `api/sarvam-proxy.js:${n} → ${line.trim()}`);
+    }
+  }
+  assert.ok(count >= 10, `expected the model line refs, saw ${count}`);
+});

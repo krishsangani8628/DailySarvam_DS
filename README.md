@@ -22,12 +22,13 @@ English — built for mobile, opens even without internet. No paid service.
 
 | Product | Model | Where in the code | What it does |
 |---|---|---|---|
-| Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:19`, `:226` · `js/voice.js:61` | voice → text, mic on every screen |
-| Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:20`, `:166` | one sentence → structured commitments (strict JSON), roleplay feedback, payment follow-up draft |
-| Bulbul — text to speech | `bulbul:v3` | `api/sarvam-proxy.js:21`, `:248` · `js/voice.js:92` | the app speaks its answers |
-| Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:23`, `:264` · `js/sarvam.js:44` | text translation between languages |
+| Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:19`, `:242` · `js/voice.js:61` | voice → text, mic on every screen |
+| Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:20`, `:173` | one sentence → structured commitments (strict JSON), roleplay feedback, payment follow-up draft |
+| Bulbul — text to speech | `bulbul:v3` | `api/sarvam-proxy.js:22`, `:254` · `js/voice.js:92` | the app speaks its answers |
+| Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:24`, `:270` · `js/sarvam.js:44` | text translation between languages |
+| EmbeddingGemma 2 — embeddings | `embeddinggemma-2` | `api/sarvam-proxy.js:26`, `:300` · `js/sarvam.js:49` | memory ranking helper (keyword rank stays the default) |
 
-All four calls go through `api/sarvam-proxy.js` (Supabase JWT check → 50 calls per user per day →
+All Sarvam calls go through `api/sarvam-proxy.js` (Supabase JWT check → 50 calls per user per day →
 size limit → masked errors). The API key never reaches the browser.
 
 ## Languages
@@ -50,7 +51,7 @@ size limit → masked errors). The API key never reaches the browser.
 
 - Language list, names and voice codes: `js/config.js` (`LANGS`, `LANG_NAMES`, `LANG_BCP`).
 - The chosen code is sent to Saaras (speech to text) and Bulbul (text to speech) in `js/voice.js`.
-- Every language file has the same 228 keys; `tests/i18n.test.js` fails if a language misses a key,
+- Every language file has the same 241 keys; `tests/i18n.test.js` fails if a language misses a key,
   a placeholder or a voice code.
 
 ## End-to-end flow
