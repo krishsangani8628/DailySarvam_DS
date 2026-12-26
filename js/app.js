@@ -1,0 +1,795 @@
+// DailySarvam — app shell, dashboard (DO) and money (SAVE) pages, voice + confirm sheets.
+import { CONFIG, LANGS, LANG_NAMES } from './config.js';
+import { initI18n, t, getLang, setLang, applyI18n } from './i18n.js';
+import { db, isLocal, flushQueue, queueSize } from './supabase.js';
+import * as sarvam from './sarvam.js';
+import { createRecorder, transcribeBlob, browserListen, speak, micSupported } from './voice.js';
+import { localExtract, parseExtractResponse, toInsert, summarize, isOverdue, draftFollowup } from './commitments.js';
+import {
+  formatINR, sumAmounts, sumByCategory, monthlyTotal, budgetStatus, pendingPayments,
+  paymentDirection, dateKey, CATEGORIES, CATEGORY_LABEL_KEYS
+} from './expenses.js';
+
+export const state = { user: null, workspaces: [], workspace: null, members: [] };
+
+let pageRerender = null;
+export function onRerender(fn) { pageRerender = fn; }
+
+export function $(sel, root = document) { return root.querySelector(sel); }
+export function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ------------------------------------------------------------------ boot */
+
+export async function boot() {
+  await initI18n();
+  registerSW();
+  setupOffline();
+
+  state.user = await db.getUser();
+  if (!state.user) { location.href = 'index.html'; throw new Error('NO_AUTH'); }
+
+  state.workspaces = await db.listWorkspaces();
+  if (!state.workspaces.length) {
+    const ws = await db.createWorkspace('personal', 'મારું કામ', state.user.id);
+    state.workspaces = [ws];
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('ds_ws'); } catch { /* ignore */ }
+  state.workspace = state.workspaces.find((w) => w.id === saved) || state.workspaces[0];
+  try { localStorage.setItem('ds_ws', state.workspace.id); } catch { /* ignore */ }
+  await loadMembers();
+
+  renderShell();
+  if (isLocal()) showDemoBanner();
+  document.addEventListener('ds:lang', () => { renderShell(); if (pageRerender) pageRerender(); });
+  return state;
+}
+
+export async function loadMembers() {
+  try { state.members = await db.listMembers(state.workspace.id); } catch { state.members = []; }
+  return state.members;
+}
+
+function registerSW() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => { /* offline features degrade quietly */ });
+  });
+}
+
+function setupOffline() {
+  const banner = document.getElementById('offline-banner');
+  const update = async () => {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (banner) { banner.hidden = !offline; banner.textContent = t('offline'); }
+    if (!offline) {
+      const n = await flushQueue();
+      if (n > 0) toast(t('online_again'));
+    }
+  };
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  update();
+}
+
+function showDemoBanner() {
+  if (document.getElementById('demo-banner')) return;
+  const d = document.createElement('div');
+  d.id = 'demo-banner';
+  d.className = 'offline-banner';
+  d.textContent = t('demo_mode');
+  document.body.insertBefore(d, document.body.firstChild);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+const NAV = [
+  { key: 'home', href: 'dashboard.html', label: 'nav_home' },
+  { key: 'money', href: 'money.html', label: 'nav_money' },
+  { key: 'mic' },
+  { key: 'workspace', href: 'family.html', label: 'nav_workspace' },
+  { key: 'learn', href: 'learn.html', label: 'nav_learn' },
+  { key: 'more', href: 'more.html', label: 'nav_more' }
+];
+
+export function pageForKind(kind) {
+  if (kind === 'family') return 'family.html';
+  if (kind === 'business') return 'business.html';
+  if (kind === 'organisation') return 'organisation.html';
+  return 'dashboard.html';
+}
+
+function navLinks() {
+  return NAV.filter((n) => n.key !== 'mic').map((n) => {
+    let href = n.href;
+    if (n.key === 'workspace' && state.workspace) {
+      const k = state.workspace.kind;
+      href = k === 'business' ? 'business.html' : k === 'organisation' ? 'organisation.html' : 'family.html';
+    }
+    return `<a href="${href}" data-nav="${n.key}">${esc(t(n.label))}</a>`;
+  });
+}
+
+function renderShell() {
+  const header = document.getElementById('app-header');
+  if (header && state.workspace) {
+    const wsOptions = state.workspaces.map((w) =>
+      `<option value="${esc(w.id)}" ${w.id === state.workspace.id ? 'selected' : ''}>${esc(w.name)} · ${esc(t('ws_kind_' + w.kind))}</option>`).join('');
+    const langOptions = LANGS.map((l) =>
+      `<option value="${l}" ${l === getLang() ? 'selected' : ''}>${esc(LANG_NAMES[l])}</option>`).join('');
+    header.className = 'app-header';
+    header.innerHTML = `
+      <a class="brand" href="dashboard.html">DailySarvam</a>
+      <div class="header-controls">
+        <select id="ws-select" aria-label="${esc(t('workspace'))}">${wsOptions}</select>
+        <select id="lang-select" aria-label="${esc(t('language'))}">${langOptions}</select>
+      </div>
+      <nav class="side-nav" aria-label="${esc(t('nav_home'))}">${navLinks().join('')}</nav>`;
+    header.querySelector('#ws-select').addEventListener('change', (e) => switchWorkspace(e.target.value));
+    header.querySelector('#lang-select').addEventListener('change', (e) => setLang(e.target.value));
+  }
+
+  const nav = document.getElementById('app-nav');
+  if (nav) {
+    nav.className = 'bottom-nav';
+    nav.setAttribute('aria-label', t('nav_home'));
+    nav.innerHTML = NAV.map((n) => {
+      if (n.key === 'mic') {
+        return `<button class="mic-btn" id="mic-btn" aria-label="${esc(t('nav_mic'))}" title="${esc(t('nav_mic'))}">🎤</button>`;
+      }
+      const href = n.key === 'workspace' && state.workspace
+        ? (state.workspace.kind === 'business' ? 'business.html' : state.workspace.kind === 'organisation' ? 'organisation.html' : 'family.html')
+        : n.href;
+      return `<a href="${href}" data-nav="${n.key}">${esc(t(n.label))}</a>`;
+    }).join('');
+    nav.querySelector('#mic-btn').addEventListener('click', () => openVoiceSheet({}));
+    const page = document.body.dataset.page || '';
+    nav.querySelectorAll('a[data-nav]').forEach((a) => {
+      if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');
+    });
+    if (header) header.querySelectorAll('.side-nav a[data-nav]').forEach((a) => {
+      if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');
+    });
+  }
+  applyI18n();
+}
+
+export async function switchWorkspace(id) {
+  const ws = state.workspaces.find((w) => w.id === id);
+  if (!ws) return;
+  state.workspace = ws;
+  try { localStorage.setItem('ds_ws', ws.id); } catch { /* ignore */ }
+  await loadMembers();
+  const target = pageForKind(ws.kind);
+  const here = (location.pathname.split('/').pop() || 'dashboard.html');
+  if (target !== here && !(ws.kind === 'personal' && (here === 'money.html' || here === 'dashboard.html'))) {
+    location.href = target;
+  } else {
+    renderShell();
+    if (pageRerender) pageRerender();
+  }
+}
+
+export function toast(msg, ms = 2400) {
+  let el = document.getElementById('ds-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ds-toast';
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.hidden = true;
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.hidden = true; }, ms);
+}
+
+/* ------------------------------------------------------------------ formatting helpers */
+
+export function fmtDue(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  const time = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  if (dateKey(d) === dateKey(now)) return time;
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' + time;
+}
+
+export function chipClass(status) {
+  if (status === 'done') return 'chip-done';
+  if (status === 'verified') return 'chip-verified';
+  if (status === 'confirmed') return '';
+  return 'chip-pending';
+}
+
+function toLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function fromLocalInput(v) {
+  if (!v) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+function memberName(userId) {
+  const m = state.members.find((x) => x.user_id === userId);
+  return m ? m.display_name : '';
+}
+
+export function getBudget() {
+  try { return Number(localStorage.getItem(`ds_budget_${state.workspace.id}`)) || 0; } catch { return 0; }
+}
+
+export function setBudget(n) {
+  try { localStorage.setItem(`ds_budget_${state.workspace.id}`, String(Number(n) || 0)); } catch { /* ignore */ }
+}
+
+/* ------------------------------------------------------------------ voice + confirm sheets */
+
+async function extractItems(text, source) {
+  try {
+    if (await sarvam.proxyReady()) {
+      const res = await sarvam.extract(text, getLang());
+      const items = parseExtractResponse(res && res.items ? res.items : res);
+      if (items.length) return items;
+    }
+  } catch { /* offline, quota, no auth → local rules below */ }
+  return localExtract(text, new Date());
+}
+
+export function openVoiceSheet(opts = {}) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'sheet-backdrop';
+  backdrop.innerHTML = `
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vs-title">
+      <div class="sheet-head">
+        <h2 id="vs-title">${esc(t('mic_title'))}</h2>
+        <button class="btn btn-ghost btn-sm" data-close>${esc(t('close'))}</button>
+      </div>
+      <p class="muted">${esc(t('mic_hint'))}</p>
+      <div class="row" style="justify-content:center;margin:.5rem 0 .75rem">
+        <button class="record-btn" id="vs-rec" aria-label="${esc(t('mic_record_start'))}">🎤</button>
+      </div>
+      <p class="mic-status" id="vs-status" data-state="idle" aria-live="polite"></p>
+      <label class="field"><span>${esc(t('mic_type_instead'))}</span>
+        <textarea id="vs-text" placeholder="${esc(t('mic_example'))}"></textarea></label>
+      <div class="row">
+        <button class="btn btn-primary grow" id="vs-go">${esc(t('mic_process'))}</button>
+        <button class="btn" data-close>${esc(t('cancel'))}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+
+  const close = () => backdrop.remove();
+  const statusEl = backdrop.querySelector('#vs-status');
+  const textEl = backdrop.querySelector('#vs-text');
+  const recBtn = backdrop.querySelector('#vs-rec');
+  const goBtn = backdrop.querySelector('#vs-go');
+  const setStatus = (msg, st) => { statusEl.textContent = msg; statusEl.dataset.state = st || 'idle'; };
+  let recorder = null;
+
+  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  textEl.focus();
+
+  const runProcess = async (text, source) => {
+    const clean = String(text || '').trim();
+    if (!clean) { setStatus(t('mic_error'), 'error'); return; }
+    setStatus(t('mic_processing'), 'processing');
+    const items = await extractItems(clean, source);
+    if (!items.length) { setStatus(t('confirm_empty'), 'error'); return; }
+    setStatus(t('mic_done'), 'done');
+    close();
+    openConfirmSheet(items, { source, onSaved: opts.onSaved });
+  };
+
+  recBtn.addEventListener('click', async () => {
+    if (recorder && recorder.isRecording()) {
+      setStatus(t('mic_processing'), 'processing');
+      recBtn.classList.remove('recording');
+      recBtn.textContent = '🎤';
+      const blob = await recorder.stop();
+      recorder = null;
+      if (!blob) { setStatus(t('mic_error'), 'error'); return; }
+      try {
+        const r = await transcribeBlob(blob);
+        textEl.value = r.text;
+        await runProcess(r.text, 'voice');
+      } catch {
+        try {
+          const r2 = await browserListen();
+          textEl.value = r2.text;
+          await runProcess(r2.text, 'voice');
+        } catch {
+          setStatus(t('mic_error'), 'error');
+        }
+      }
+      return;
+    }
+    if (!micSupported()) {
+      try {
+        setStatus(t('mic_listening'), 'listening');
+        const r = await browserListen();
+        textEl.value = r.text;
+        await runProcess(r.text, 'voice');
+      } catch { setStatus(t('mic_error'), 'error'); }
+      return;
+    }
+    try {
+      recorder = createRecorder();
+      await recorder.start();
+      recBtn.classList.add('recording');
+      recBtn.textContent = '⏹';
+      setStatus(t('mic_listening'), 'listening');
+    } catch {
+      setStatus(t('mic_error'), 'error');
+    }
+  });
+
+  goBtn.addEventListener('click', () => runProcess(textEl.value, 'text'));
+}
+
+export function openConfirmSheet(items, opts = {}) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'sheet-backdrop';
+  const kindOptions = (sel) => ['task', 'expense', 'payment'].map((k) =>
+    `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(t('kind_' + k))}</option>`).join('');
+  const catOptions = (sel) => CATEGORIES.map((c) =>
+    `<option value="${c}" ${c === sel ? 'selected' : ''}>${esc(t(CATEGORY_LABEL_KEYS[c]))}</option>`).join('');
+
+  const rowHtml = (r, i) => `
+    <div class="sheet-item" data-i="${i}">
+      <div class="sheet-grid">
+        <label class="field"><span>${esc(t('kind'))}</span><select data-f="kind">${kindOptions(r.kind)}</select></label>
+        <label class="field"><span>${esc(t('amount'))}</span><input type="number" inputmode="decimal" min="0" step="0.01" data-f="amount" value="${r.amount == null ? '' : esc(r.amount)}"></label>
+      </div>
+      <label class="field"><span>${esc(t('title'))}</span><input type="text" data-f="title" value="${esc(r.title || '')}"></label>
+      <div class="sheet-grid">
+        <label class="field"><span>${esc(t('money_due'))}</span><input type="datetime-local" data-f="due_at" value="${esc(toLocalInput(r.due_at))}"></label>
+        <label class="field"><span>${esc(t('person'))}</span><input type="text" data-f="person" value="${esc(r.person || r.counterparty || '')}"></label>
+      </div>
+      <label class="field"><span>${esc(t('category'))}</span><select data-f="category">${catOptions(r.category || 'other')}</select></label>
+      <button class="btn btn-sm btn-ghost" data-del>${esc(t('delete'))}</button>
+    </div>`;
+
+  backdrop.innerHTML = `
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cs-title">
+      <div class="sheet-head">
+        <h2 id="cs-title">${esc(t('confirm_title'))}</h2>
+        <button class="btn btn-ghost btn-sm" data-close>${esc(t('close'))}</button>
+      </div>
+      <p class="muted">${esc(t('confirm_hint'))}</p>
+      <div id="cs-rows"></div>
+      <div class="row" style="margin-top:.5rem">
+        <button class="btn btn-primary grow" id="cs-save">${esc(t('confirm_save_all'))}</button>
+        <button class="btn" data-close>${esc(t('cancel'))}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+
+  const rowsEl = backdrop.querySelector('#cs-rows');
+  const renderRows = () => { rowsEl.innerHTML = items.map(rowHtml).join(''); };
+  renderRows();
+
+  const close = () => backdrop.remove();
+  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+
+  rowsEl.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]');
+    if (!del) return;
+    const row = del.closest('.sheet-item');
+    const i = Number(row.dataset.i);
+    items.splice(i, 1);
+    if (!items.length) { close(); return; }
+    renderRows();
+  });
+
+  backdrop.querySelector('#cs-save').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const read = [...rowsEl.querySelectorAll('.sheet-item')].map((el) => ({
+      kind: el.querySelector('[data-f="kind"]').value,
+      title: el.querySelector('[data-f="title"]').value.trim(),
+      amount: el.querySelector('[data-f="amount"]').value === '' ? null : Number(el.querySelector('[data-f="amount"]').value),
+      due_at: fromLocalInput(el.querySelector('[data-f="due_at"]').value),
+      person: el.querySelector('[data-f="person"]').value.trim() || null,
+      category: el.querySelector('[data-f="category"]').value || null
+    })).filter((r) => r.title);
+    if (!read.length) return;
+    const payload = read.map((r) => toInsert({
+      ...r,
+      counterparty: r.kind === 'payment' ? r.person : null
+    }, { workspace_id: state.workspace.id, created_by: state.user.id, source: opts.source || 'text' }));
+    btn.disabled = true;
+    try {
+      const res = await db.insertCommitments(payload);
+      toast(res && res.queued ? t('confirm_queued') : t('confirm_saved'));
+      close();
+      if (opts.onSaved) opts.onSaved();
+    } catch {
+      toast(t('error_generic'));
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ shared cards */
+
+function taskCard(c) {
+  const over = isOverdue(c, new Date());
+  const done = c.status === 'done' || c.status === 'verified';
+  const who = c.assigned_to ? memberName(c.assigned_to) : '';
+  return `<div class="commit-card ${over ? 'is-overdue' : ''} ${done ? 'is-done' : ''}">
+    <div class="item-main">
+      <div class="commit-title">${esc(c.title)}</div>
+      <div class="commit-meta">
+        ${c.due_at ? `<span class="due-badge ${over ? 'overdue' : ''}">${esc(fmtDue(c.due_at))}</span>` : ''}
+        ${c.counterparty ? `<span>${esc(c.counterparty)}</span>` : ''}
+        ${who ? `<span>${esc(who)}</span>` : ''}
+        <span class="chip ${chipClass(c.status)}">${esc(t('status_' + c.status))}</span>
+      </div>
+    </div>
+    ${done ? '' : `<button class="btn btn-sm" data-done="${esc(c.id)}">${esc(t('money_mark_done'))}</button>`}
+  </div>`;
+}
+
+export function paymentCard(p) {
+  const over = isOverdue(p, new Date());
+  const dir = paymentDirection(p) === 'payable' ? t('money_payable') : t('money_receivable');
+  const inv = p.meta && p.meta.invoice ? p.meta.invoice : '';
+  return `<div class="commit-card payment-card ${over ? 'is-overdue' : ''}">
+    <div class="item-main">
+      <div class="commit-title">${esc(p.counterparty || p.title)}</div>
+      <div class="commit-meta">
+        <span class="expense-amount">${esc(formatINR(p.amount))}</span>
+        ${inv ? `<span>${esc(inv)}</span>` : ''}
+        ${p.due_at ? `<span class="due-badge ${over ? 'overdue' : ''}">${esc(fmtDue(p.due_at))}</span>` : ''}
+        <span class="chip chip-muted">${esc(dir)}</span>
+      </div>
+      <div class="row" style="margin-top:.4rem">
+        <button class="btn btn-sm" data-followup="${esc(p.id)}">${esc(t('money_followup'))}</button>
+        <button class="btn btn-sm btn-primary" data-verified="${esc(p.id)}">${esc(t('money_mark_verified'))}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function weeklyBars(commitments, now) {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const k = dateKey(d);
+    const done = commitments.filter((c) => (c.status === 'done' || c.status === 'verified') && dateKey(new Date(c.due_at || c.created_at)) === k).length;
+    const pending = commitments.filter((c) => c.status === 'pending' && c.due_at && dateKey(new Date(c.due_at)) === k).length;
+    days.push({ d, done, pending });
+  }
+  const max = Math.max(1, ...days.map((x) => x.done + x.pending));
+  const bars = days.map((x) => {
+    const total = x.done + x.pending;
+    const h = Math.round((total / max) * 100);
+    const wd = x.d.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN', { weekday: 'short' });
+    return `<div class="week-bar" title="${esc(dateKey(x.d))}" style="height:${Math.max(h, 4)}%"><span style="height:${total ? Math.round((x.done / total) * 100) : 0}%"></span></div><div class="week-day">${esc(wd)}</div>`;
+  });
+  return `<div class="week-bars" role="img" aria-label="${esc(t('ws_weekly'))}">${bars.join('')}</div>`;
+}
+
+/* ------------------------------------------------------------------ dashboard (DO) */
+
+export async function renderDashboard() {
+  const main = document.getElementById('main');
+  if (!main) return;
+  onRerender(() => renderDashboard());
+  main.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:.6rem"></div>';
+
+  const all = await db.listCommitments(state.workspace.id);
+  const now = new Date();
+  const todayKey = dateKey(now);
+  const tasks = all.filter((c) => c.kind === 'task');
+  const expenses = all.filter((c) => c.kind === 'expense');
+  const payments = pendingPayments(all, now);
+
+  const todayTasks = tasks.filter((c) => c.due_at && dateKey(new Date(c.due_at)) === todayKey && c.status !== 'done' && c.status !== 'verified');
+  const overdue = tasks.filter((c) => isOverdue(c, now));
+  const shown = [...overdue, ...todayTasks.filter((c) => !overdue.includes(c))];
+  const spentToday = sumAmounts(expenses.filter((c) => dateKey(c.due_at || c.created_at) === todayKey));
+  const budget = getBudget();
+  const b = budgetStatus(monthlyTotal(expenses, now), budget);
+  const s = summarize(tasks, now);
+
+  const dateStr = now.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN',
+    { weekday: 'long', day: 'numeric', month: 'long' });
+
+  main.innerHTML = `
+    <section class="hero">
+      <h1>${esc(t('home_title'))}</h1>
+      <p>${esc(dateStr)}</p>
+      <div class="hero-amount">${esc(formatINR(spentToday))}</div>
+      <p>${esc(t('home_spending'))}</p>
+    </section>
+
+    <section class="stat-grid section">
+      <div class="stat"><div class="stat-label">${esc(t('home_tasks'))}</div><div class="stat-value">${s.pending}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('home_spending'))}</div><div class="stat-value">${esc(formatINR(spentToday))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('home_budget_left'))}</div><div class="stat-value">${b.set ? esc(formatINR(b.remaining)) : '—'}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('home_overdue'))}</div><div class="stat-value">${s.overdue}</div></div>
+    </section>
+
+    <section class="section">
+      <div class="row-between"><h2>${esc(t('home_tasks'))}</h2>
+        <button class="btn btn-sm" id="home-add">${esc(t('home_add_text'))}</button></div>
+      <div class="list" id="home-list">
+        ${shown.length ? shown.map(taskCard).join('') : `<div class="empty"><p><strong>${esc(t('home_empty_title'))}</strong></p><p>${esc(t('home_empty_example'))}</p></div>`}
+      </div>
+    </section>
+
+    ${payments.length ? `<section class="section"><h2>${esc(t('money_receivable'))}</h2><div class="list">${payments.slice(0, 3).map(paymentCard).join('')}</div></section>` : ''}
+
+    <section class="section card weekly-card">
+      <h2>${esc(t('home_weekly'))}</h2>
+      <p class="muted">${esc(t('ws_weekly_done'))}: ${s.done} · ${esc(t('ws_weekly_pending'))}: ${s.pending}</p>
+      ${weeklyBars(all, now)}
+    </section>`;
+
+  main.querySelector('#home-add').addEventListener('click', () => openVoiceSheet({ onSaved: () => renderDashboard() }));
+  main.addEventListener('click', async (e) => {
+    const doneBtn = e.target.closest('[data-done]');
+    if (doneBtn) {
+      try { await db.updateCommitment(doneBtn.dataset.done, { status: 'done' }); renderDashboard(); } catch { toast(t('error_generic')); }
+      return;
+    }
+    const v = e.target.closest('[data-verified]');
+    if (v) { await markVerified(v.dataset.verified); return; }
+    const f = e.target.closest('[data-followup]');
+    if (f) { await showFollowup(f.dataset.followup); }
+  });
+}
+
+async function markVerified(id) {
+  try { await db.updateCommitment(id, { status: 'verified' }); toast(t('confirm_saved')); if (pageRerender) pageRerender(); }
+  catch { toast(t('error_generic')); }
+}
+
+/* ------------------------------------------------------------------ money (SAVE) */
+
+export async function renderMoney() {
+  const main = document.getElementById('main');
+  if (!main) return;
+  onRerender(() => renderMoney());
+  main.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:.6rem"></div>';
+
+  const all = await db.listCommitments(state.workspace.id);
+  const now = new Date();
+  const todayKey = dateKey(now);
+  const expenses = all.filter((c) => c.kind === 'expense');
+  const todayExp = expenses.filter((c) => dateKey(c.due_at || c.created_at) === todayKey);
+  const spentToday = sumAmounts(todayExp);
+  const monthTotal = monthlyTotal(expenses, now);
+  const budget = getBudget();
+  const b = budgetStatus(monthTotal, budget);
+  const pending = pendingPayments(all, now);
+  const receivable = pending.filter((p) => paymentDirection(p) === 'receivable');
+  const payable = pending.filter((p) => paymentDirection(p) === 'payable');
+  const cats = sumByCategory(expenses.filter((c) => dateKey(c.due_at || c.created_at).startsWith(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)));
+  const maxCat = Math.max(1, ...cats.map((c) => c.total));
+
+  main.innerHTML = `
+    <section class="hero">
+      <h1>${esc(t('money_title'))}</h1>
+      <div class="hero-amount">${esc(formatINR(spentToday))}</div>
+      <p>${esc(t('money_today_total'))}</p>
+    </section>
+
+    <section class="stat-grid section">
+      <div class="stat"><div class="stat-label">${esc(t('money_month_total'))}</div><div class="stat-value">${esc(formatINR(monthTotal))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('money_budget'))}</div><div class="stat-value">${budget ? esc(formatINR(budget)) : '—'}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('money_receivable'))}</div><div class="stat-value">${esc(formatINR(sumAmounts(receivable)))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('money_payable'))}</div><div class="stat-value">${esc(formatINR(sumAmounts(payable)))}</div></div>
+    </section>
+
+    <section class="card section">
+      <h2>${esc(t('money_budget'))}</h2>
+      ${b.set ? `
+        <div class="progress ${b.over ? 'over' : ''}" role="img" aria-label="${esc(t('money_budget_used', { pct: b.pct }))}"><span style="width:${Math.min(b.pct, 100)}%"></span></div>
+        <p class="muted">${esc(t('money_budget_used', { pct: b.pct }))} · ${b.over ? esc(t('money_over_budget', { amt: formatINR(b.over) })) : esc(formatINR(b.remaining))}</p>` : ''}
+      <form class="row" id="budget-form">
+        <input type="number" min="0" step="100" id="budget-input" value="${budget || ''}" aria-label="${esc(t('money_budget'))}" placeholder="${esc(t('money_budget'))}">
+        <button class="btn" type="submit">${esc(t('money_set_budget'))}</button>
+      </form>
+    </section>
+
+    <section class="card section">
+      <h2>${esc(t('money_by_category'))}</h2>
+      ${cats.length ? cats.map((c) => `<div class="bar"><span>${esc(t(CATEGORY_LABEL_KEYS[c.category] || 'cat_other'))}</span><div class="bar-meter"><span style="width:${Math.round((c.total / maxCat) * 100)}%"></span></div><span class="expense-amount">${esc(formatINR(c.total))}</span></div>`).join('')
+    : `<p class="muted">${esc(t('money_empty'))}</p>`}
+    </section>
+
+    <section class="section">
+      <div class="row-between"><h2>${esc(t('money_list'))}</h2>
+        <button class="btn btn-sm" id="money-add">${esc(t('money_add_expense'))}</button></div>
+      ${todayExp.length ? `<div class="list">${todayExp.map((c) => `<div class="expense-row"><div><div>${esc(c.title)}</div><div class="item-sub">${esc(t(CATEGORY_LABEL_KEYS[c.category] || 'cat_other'))}</div></div><div class="expense-amount">${esc(formatINR(c.amount))}</div></div>`).join('')}</div>`
+    : `<div class="empty">${esc(t('money_empty'))}</div>`}
+    </section>
+
+    <section class="section">
+      <h2>${esc(t('money_receivable'))}</h2>
+      <div class="list">${receivable.length ? receivable.map(paymentCard).join('') : `<div class="empty">${esc(t('money_no_payments'))}</div>`}</div>
+    </section>
+    <section class="section">
+      <h2>${esc(t('money_payable'))}</h2>
+      <div class="list">${payable.length ? payable.map(paymentCard).join('') : `<div class="empty">${esc(t('money_no_payments'))}</div>`}</div>
+    </section>
+
+    <section class="card section">
+      <h2>${esc(t('money_new_payment'))}</h2>
+      <form id="pay-form">
+        <label class="field"><span>${esc(t('money_counterparty'))}</span><input type="text" name="party" required maxlength="120"></label>
+        <label class="field"><span>${esc(t('money_invoice'))}</span><input type="text" name="invoice" maxlength="60"></label>
+        <div class="sheet-grid">
+          <label class="field"><span>${esc(t('amount'))}</span><input type="number" name="amount" min="0" step="0.01" required></label>
+          <label class="field"><span>${esc(t('money_due'))}</span><input type="date" name="due"></label>
+        </div>
+        <label class="field"><span>${esc(t('kind_payment'))}</span>
+          <select name="direction"><option value="receivable">${esc(t('money_receivable'))}</option><option value="payable">${esc(t('money_payable'))}</option></select></label>
+        <button class="btn btn-primary" type="submit">${esc(t('add'))}</button>
+      </form>
+    </section>`;
+
+  main.querySelector('#money-add').addEventListener('click', () => openVoiceSheet({ onSaved: () => renderMoney() }));
+
+  main.querySelector('#budget-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    setBudget(main.querySelector('#budget-input').value);
+    toast(t('confirm_saved'));
+    renderMoney();
+  });
+
+  main.querySelector('#pay-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const amount = Number(f.amount.value);
+    if (!f.party.value.trim() || !(amount > 0)) return;
+    const due = f.due.value ? new Date(f.due.value + 'T10:00:00').toISOString() : null;
+    const row = toInsert({
+      kind: 'payment', title: `${f.party.value.trim()}${f.invoice.value.trim() ? ' · ' + f.invoice.value.trim().toUpperCase() : ''}`,
+      amount, counterparty: f.party.value.trim(), due_at: due, status: 'pending',
+      meta: { invoice: f.invoice.value.trim().toUpperCase() || null, direction: f.direction.value }
+    }, { workspace_id: state.workspace.id, created_by: state.user.id, source: 'manual' });
+    try {
+      await db.insertCommitments([row]);
+      toast(t('confirm_saved'));
+      renderMoney();
+    } catch { toast(t('error_generic')); }
+  });
+
+  main.addEventListener('click', async (e) => {
+    const v = e.target.closest('[data-verified]');
+    if (v) { await markVerified(v.dataset.verified); return; }
+    const f = e.target.closest('[data-followup]');
+    if (f) await showFollowup(f.dataset.followup);
+  });
+}
+
+export async function showFollowup(id) {
+  const all = await db.listCommitments(state.workspace.id);
+  const p = all.find((x) => x.id === id);
+  if (!p) return;
+  let text = '';
+  try {
+    if (await sarvam.proxyReady()) {
+      const res = await sarvam.draft({
+        counterparty: p.counterparty || '', invoice: (p.meta && p.meta.invoice) || '',
+        amount: p.amount || 0, due: p.due_at ? new Date(p.due_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
+      }, getLang());
+      text = String((res && res.draft) || '').trim();
+    }
+  } catch { /* fall back to the local template */ }
+  if (!text) text = draftFollowup(p, getLang());
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'sheet-backdrop';
+  backdrop.innerHTML = `
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fd-title">
+      <div class="sheet-head"><h2 id="fd-title">${esc(t('money_followup'))}</h2>
+        <button class="btn btn-ghost btn-sm" data-close>${esc(t('close'))}</button></div>
+      <textarea id="fd-text" rows="6" readonly>${esc(text)}</textarea>
+      <div class="row" style="margin-top:.6rem">
+        <button class="btn btn-primary grow" id="fd-copy">${esc(t('copy'))}</button>
+        <a class="btn" id="fd-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${esc(t('money_whatsapp'))}</a>
+      </div>
+      <p class="muted">${esc(t('money_followup_copied'))}</p>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const close = () => backdrop.remove();
+  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  backdrop.querySelector('#fd-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); toast(t('copied')); }
+    catch { const ta = backdrop.querySelector('#fd-text'); ta.select(); try { document.execCommand('copy'); toast(t('copied')); } catch { toast(t('error_generic')); } }
+  });
+}
+
+/* ------------------------------------------------------------------ landing (index.html) */
+
+export async function initLanding() {
+  await initI18n();
+  registerSW();
+  const user = await db.getUser();
+  if (user) { location.href = 'dashboard.html'; return; }
+  renderLanding();
+  document.addEventListener('ds:lang', renderLanding);
+}
+
+function renderLanding() {
+  const root = document.getElementById('landing');
+  if (!root) return;
+  const local = isLocal();
+  const langOptions = LANGS.map((l) => `<option value="${l}" ${l === getLang() ? 'selected' : ''}>${esc(LANG_NAMES[l])}</option>`).join('');
+  root.innerHTML = `
+    <div class="row-between" style="margin-bottom:.75rem">
+      <strong class="brand">DailySarvam</strong>
+      <select id="landing-lang" aria-label="${esc(t('language'))}" style="width:auto">${langOptions}</select>
+    </div>
+    <section class="hero">
+      <h1>${esc(t('landing_title'))}</h1>
+      <p>${esc(t('landing_sub'))}</p>
+    </section>
+    <section class="stat-grid section">
+      <div class="stat"><div class="stat-label">${esc(t('f_do_t'))}</div><div>${esc(t('f_do_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_save_t'))}</div><div>${esc(t('f_save_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_share_t'))}</div><div>${esc(t('f_share_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_learn_t'))}</div><div>${esc(t('f_learn_d'))}</div></div>
+    </section>
+    <section class="card section">
+      <h2>${esc(t('cta_login'))}</h2>
+      ${local ? `
+        <p class="muted">${esc(t('demo_note'))}</p>
+        <a class="btn btn-primary btn-block" href="dashboard.html">${esc(t('cta_login'))}</a>` : `
+        <form id="login-form">
+          <label class="field"><span>${esc(t('email_label'))}</span>
+            <input type="email" id="login-email" required autocomplete="email" placeholder="${esc(t('email_placeholder'))}"></label>
+          <button class="btn btn-primary btn-block" type="submit">${esc(t('send_link'))}</button>
+        </form>
+        <form id="otp-form" hidden>
+          <p class="muted">${esc(t('link_sent'))}</p>
+          <label class="field"><span>${esc(t('otp_label'))}</span>
+            <input type="text" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+          <button class="btn btn-primary btn-block" type="submit">${esc(t('verify_otp'))}</button>
+        </form>`}
+    </section>`;
+
+  root.querySelector('#landing-lang').addEventListener('change', (e) => setLang(e.target.value));
+  const lf = root.querySelector('#login-form');
+  if (lf) {
+    lf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = root.querySelector('#login-email').value.trim();
+      if (!email) return;
+      try {
+        const res = await db.signInWithOtp(email);
+        if (res && res.error) { toast(t('error_generic')); return; }
+        root.querySelector('#otp-form').hidden = false;
+        root.querySelector('#otp-code').focus();
+      } catch { toast(t('error_generic')); }
+    });
+    root.querySelector('#otp-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = root.querySelector('#login-email').value.trim();
+      const code = root.querySelector('#otp-code').value.trim();
+      try {
+        const res = await db.verifyOtp(email, code);
+        if (res && res.error) { toast(t('error_generic')); return; }
+        location.href = 'dashboard.html';
+      } catch { toast(t('error_generic')); }
+    });
+  }
+}
