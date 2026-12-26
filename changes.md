@@ -6467,3 +6467,74 @@ Why: owner asked for the copyright block at the end of README, to remain unchang
 ## 2026-12-26 23:02 IST — commit 8a77f17 — message: Updated
 
 - 2026-12-26 23:02 IST · `THIRD_PARTY_NOTICES.md` · modified (copyright/licence header or licence text)
+
+## 2026-12-26 23:36 IST — commit eb39ea3 — message: Updated
+
+What: new reports.html page + js/reports-ui.js — weekly/monthly report (tasks, spending by category, payments, vendor funnel, learning trend), insights cards, global search box, JSON/CSV export buttons, local-notification switch; 28 new i18n keys in all 11 languages; reports link in the side-nav and the More page; service worker v9.
+
+Why: MODE=BUILD — wire the 8 new modules into the UI (first page using reports/insights/search/export/notify/locale).
+
+### README.md — modified
+- 2026-12-26 23:36 IST · `README.md` · line 57 (before) → line 57 (after)
+  before:
+  ```
+  - Every language file has the same 241 keys; `tests/i18n.test.js` fails if a language misses a key,
+  ```
+  after:
+  ```
+  - Every language file has the same 269 keys; `tests/i18n.test.js` fails if a language misses a key,
+  ```
+- 2026-12-26 23:36 IST · `i18n/bn.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/en.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/gu.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/hi.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/kn.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/ml.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/mr.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/or.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/pa.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/ta.json` · modified (28 new keys added)
+- 2026-12-26 23:36 IST · `i18n/te.json` · modified (28 new keys added)
+### js/app.js — modified
+- 2026-12-26 23:36 IST · `js/app.js` · line 191 (before) → line 191 (after)
+  before:
+  ```
+        <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}<a href="service.html" data-nav="service">${esc(t('nav_service'))}</a></nav>`;
+  ```
+  after:
+  ```
+        <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}<a href="service.html" data-nav="service">${esc(t('nav_service'))}</a><a href="reports.html" data-nav="reports">${esc(t('rep_title'))}</a></nav>`;
+  ```
+- 2026-12-26 23:36 IST · `js/reports-ui.js` · NEW file (158 lines)
+### js/workspace.js — modified
+- 2026-12-26 23:36 IST · `js/workspace.js` · line 206 (before) → line 207 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+      <section class="card section">
+        <div class="row-between"><h2>${esc(t('rep_title'))}</h2><a class="btn btn-sm" href="reports.html">${esc(t('rep_title'))}</a></div>
+      </section>
+  
+  ```
+- 2026-12-26 23:36 IST · `reports.html` · NEW file (37 lines)
+### service-worker.js — modified
+- 2026-12-26 23:36 IST · `service-worker.js` · line 8 (before) → line 8 (after)
+  before:
+  ```
+  const VERSION = 'ds-shell-v8';
+  ```
+  after:
+  ```
+  const VERSION = 'ds-shell-v9';
+  ```
+- 2026-12-26 23:36 IST · `service-worker.js` · line 17 (before) → line 17 (after)
+  before:
+  ```
+    '/js/recurrence.js', '/js/receipt.js', '/js/notify.js', '/js/locale.js',
+  ```
+  after:
+  ```
+    '/js/recurrence.js', '/js/receipt.js', '/js/notify.js', '/js/locale.js', '/js/reports-ui.js', '/reports.html',
+  ```
