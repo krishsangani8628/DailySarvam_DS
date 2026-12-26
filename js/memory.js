@@ -1,0 +1,106 @@
+// DailySarvam — deep user memory + personalized questions (pure logic, no DOM).
+// Memory categories follow the product spec: profile, preference, household,
+// business, commitment, conversation, learning. One row per fact in memory_items.
+
+export const MEMORY_KINDS = ['profile', 'preference', 'household', 'business', 'commitment', 'conversation', 'learning'];
+
+const NAME_RE = /(?:મારું નામ|मेरा नाम|my name is)\s+([\p{L}\p{M}][\p{L}\p{M}\s.'-]{0,40}?)(?:\s+(?:છે|छ|है)|[.,!।]|$)/iu;
+const LIKE_GU_RE = /(?:મને|मुझे)\s+(\S+(?:\s\S+){0,3}?)\s+(?:ગમે છે|ગમે|पसंद है|पसंद)/u;
+const LIKE_EN_RE = /\bi\s+(?:like|love)\s+(.+)$/iu;
+const SHOP_RE = /(?:મારી|મારો|मेरी|मेरा|my)\s+(દુકાન|ધંધો|દવાખાનું|પાર્લર|shop|store|business|studio)\s*(?:નું નામ|का नाम|named)?\s*([\p{L}\p{M}\d][\p{L}\p{M}\d\s&.'-]{0,40})?/iu;
+const FAMILY_WORDS = /(મમ્મી|પપ્પા|દાદા|દાદી|ભાઈ|બહેન|પત્ની|પતિ|દીકરો|દીકરી|मम्मी|पापा|भाई|बहन|पत्नी|पति|mom|dad|wife|husband|son|daughter)/iu;
+const REMIND_RE = /(યાદ કરાવ|યાદ રાખ|remember|याद रख|रिमाइंड)/iu;
+const LEARN_RE = /(શીખવું છે|શીખવા છે|want to learn|सीखना चाहता)/iu;
+
+function clean(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().replace(/[.,!।]+$/, '');
+}
+
+// Rule-based extraction from one confirmed sentence. Returns [] when nothing is a memory fact.
+export function extractMemory(text) {
+  const s = String(text || '');
+  const out = [];
+  if (!s.trim()) return out;
+
+  const name = s.match(NAME_RE);
+  if (name) out.push({ kind: 'profile', key: 'name', text_value: clean(name[1]), confidence: 0.9 });
+
+  const like = s.match(LIKE_GU_RE) || s.match(LIKE_EN_RE);
+  if (like) out.push({ kind: 'preference', key: 'likes', text_value: clean(like[1]), confidence: 0.8 });
+
+  const shop = s.match(SHOP_RE);
+  if (shop) {
+    let label = clean(shop[2] || '').replace(/\s+(?:છે|છ|है|hai)$/i, '').trim();
+    if (!label) label = clean(shop[1]);
+    if (label) out.push({ kind: 'business', key: 'business_name', text_value: label, confidence: 0.85 });
+  }
+
+  if (FAMILY_WORDS.test(s)) {
+    const person = s.match(FAMILY_WORDS)[1];
+    if (person) out.push({ kind: 'household', key: 'person', text_value: person, confidence: 0.6 });
+  }
+
+  if (REMIND_RE.test(s)) out.push({ kind: 'commitment', key: 'reminder', text_value: clean(s).slice(0, 120), confidence: 0.5 });
+
+  if (LEARN_RE.test(s)) out.push({ kind: 'learning', key: 'goal', text_value: clean(s).slice(0, 120), confidence: 0.7 });
+
+  return out;
+}
+
+// Merge new facts into the existing list (same kind + key = same fact, newest wins).
+export function mergeMemory(existing, incoming) {
+  const map = new Map();
+  for (const m of existing || []) map.set(`${m.kind}::${m.key}`, { ...m });
+  for (const m of incoming || []) {
+    const k = `${m.kind}::${m.key}`;
+    const old = map.get(k);
+    map.set(k, { ...old, ...m, confidence: Math.max(Number(old && old.confidence) || 0, Number(m.confidence) || 0) });
+  }
+  return [...map.values()];
+}
+
+function tokens(s) {
+  return String(s || '').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 2);
+}
+
+// Retrieval: keyword overlap + kind priority + recency. Returns the best matches first.
+export function rankMemory(items, query, now = new Date()) {
+  const q = new Set(tokens(query));
+  const scored = (items || []).map((m) => {
+    const words = tokens(`${m.text_value || ''} ${m.key || ''} ${m.kind || ''}`);
+    const overlap = words.filter((w) => q.has(w)).length;
+    const ageDays = Math.max(0, (now.getTime() - new Date(m.updated_at || m.created_at || now).getTime()) / 86400000);
+    const recency = 1 / (1 + ageDays / 30);
+    const score = overlap * 2 + recency + (Number(m.confidence) || 0) * 0.5;
+    return { ...m, score: Math.round(score * 100) / 100 };
+  });
+  return scored.sort((a, b) => b.score - a.score);
+}
+
+// Personalized questions: only ask what is actually missing — never re-ask a fact already in memory.
+export function buildPersonalizedQuestions(request, memory) {
+  const known = new Set((memory || []).map((m) => `${m.kind}::${m.key}`));
+  const questions = [];
+  if (!request || !request.service_type) return questions;
+
+  if (request.budget_max_inr == null || Number(request.budget_max_inr) <= 0) {
+    questions.push({ field: 'budget_max_inr', key: 'q_budget_max', reason: 'budget cap is a hard limit' });
+  }
+  if (request.min_experience_years == null) {
+    questions.push({ field: 'min_experience_years', key: 'q_min_experience', reason: 'experience gate' });
+  }
+  if (!request.window_start && !request.window_end) {
+    questions.push({ field: 'window_start', key: 'q_time_window', reason: 'call window' });
+  }
+  if (!request.locality && !known.has('profile::locality')) {
+    questions.push({ field: 'locality', key: 'q_locality', reason: 'search area' });
+  }
+  return questions.slice(0, 2);
+}
+
+export function memorySummary(items) {
+  const list = items || [];
+  const byKind = {};
+  for (const m of list) byKind[m.kind] = (byKind[m.kind] || 0) + 1;
+  return { total: list.length, byKind };
+}

@@ -1,12 +1,12 @@
 /* DailySarvam service worker — cached shell, network-first API, offline-safe reads */
-const VERSION = 'ds-shell-v5';
+const VERSION = 'ds-shell-v6';
 const SHELL = [
   '/', '/index.html', '/dashboard.html', '/money.html', '/family.html', '/business.html',
   '/organisation.html', '/learn.html', '/more.html', '/service.html',
   '/css/style.css', '/css/dashboard.css', '/css/mobile.css',
   '/js/config.js', '/js/app.js', '/js/i18n.js', '/js/supabase.js', '/js/sarvam.js',
   '/js/voice.js', '/js/commitments.js', '/js/expenses.js', '/js/workspace.js', '/js/learning.js',
-  '/js/service.js', '/js/service-engine.js',
+  '/js/service.js', '/js/service-engine.js', '/js/memory.js',
   '/i18n/gu.json', '/i18n/hi.json', '/i18n/en.json', '/i18n/bn.json', '/i18n/ta.json',
   '/i18n/te.json', '/i18n/mr.json', '/i18n/kn.json', '/i18n/ml.json', '/i18n/pa.json', '/i18n/or.json',
   '/learn-content/lessons.json', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'

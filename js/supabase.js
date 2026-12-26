@@ -55,6 +55,7 @@ function localRead() {
     members: [{ workspace_id: 'ws-local-personal', user_id: LOCAL_USER.id, role: 'owner', display_name: 'તમે' }],
     commitments: [],
     sessions: [],
+    memory_items: [],
     service_requests: [],
     vendors: [],
     service_request_candidates: [],
@@ -240,6 +241,48 @@ export const db = {
     const { data, error } = await c.from('learning_sessions').insert(row).select().single();
     if (error) throw error;
     return data;
+  },
+
+  /* ---------------------------------------------------------------- deep user memory (0003) */
+
+  memory: {
+    async list(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().memory_items.filter((m) => m.workspace_id === wsId);
+      const { data, error } = await c.from('memory_items').select('*').eq('workspace_id', wsId).order('updated_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    // One row per fact: update the existing (workspace, kind, key) row, else insert.
+    async upsert(wsId, userId, items) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        for (const it of items) {
+          const row = d.memory_items.find((m) => m.workspace_id === wsId && m.kind === it.kind && m.key === it.key && (m.user_id || null) === (userId || null));
+          if (row) Object.assign(row, it, { updated_at: new Date().toISOString() });
+          else d.memory_items.push({ id: localId(), workspace_id: wsId, user_id: userId || null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), value: {}, source: 'text', ...it });
+        }
+        localWrite(d);
+        return items.length;
+      }
+      let saved = 0;
+      for (const it of items) {
+        const row = { workspace_id: wsId, user_id: userId || null, kind: it.kind, key: it.key, text_value: it.text_value, confidence: it.confidence || 0.8, source: it.source || 'text' };
+        let q = c.from('memory_items').select('id').eq('workspace_id', wsId).eq('kind', it.kind).eq('key', it.key);
+        q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+        const { data: found } = await q.limit(1);
+        if (found && found.length) {
+          const { error } = await c.from('memory_items').update(row).eq('id', found[0].id);
+          if (error) throw error;
+        } else {
+          const { error } = await c.from('memory_items').insert(row);
+          if (error) throw error;
+        }
+        saved += 1;
+      }
+      return saved;
+    }
   },
 
   /* ---------------------------------------------------------------- service execution engine (0002) */

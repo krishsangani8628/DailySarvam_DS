@@ -5,6 +5,7 @@ import { db, isLocal, flushQueue, queueSize } from './supabase.js';
 import * as sarvam from './sarvam.js';
 import { createRecorder, transcribeBlob, browserListen, micSupported } from './voice.js';
 import { localExtract, parseExtractResponse, toInsert, summarize, isOverdue, draftFollowup } from './commitments.js';
+import { extractMemory } from './memory.js';
 import {
   formatINR, sumAmounts, sumByCategory, monthlyTotal, budgetStatus, pendingPayments,
   paymentDirection, dateKey, CATEGORIES, CATEGORY_LABEL_KEYS
@@ -328,7 +329,7 @@ export function openVoiceSheet(opts = {}) {
     if (!items.length) { setStatus(t('confirm_empty'), 'error'); return; }
     setStatus(t('mic_done'), 'done');
     close();
-    openConfirmSheet(items, { source, onSaved: opts.onSaved });
+    openConfirmSheet(items, { source, onSaved: opts.onSaved, text: clean });
   };
 
   recBtn.addEventListener('click', async () => {
@@ -451,6 +452,13 @@ export function openConfirmSheet(items, opts = {}) {
     btn.disabled = true;
     try {
       const res = await db.insertCommitments(payload);
+      // memory is saved only after the user confirmed the sheet (never from raw voice)
+      if (opts.text) {
+        try {
+          const mems = extractMemory(opts.text);
+          if (mems.length) await db.memory.upsert(state.workspace.id, state.user.id, mems);
+        } catch { /* memory is best-effort, it must never block the save */ }
+      }
       toast(res && res.queued ? t('confirm_queued') : t('confirm_saved'));
       close();
       if (opts.onSaved) opts.onSaved();
