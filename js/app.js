@@ -163,7 +163,7 @@ function renderShell() {
         <select id="ws-select" aria-label="${esc(t('workspace'))}">${wsOptions}</select>
         <select id="lang-select" aria-label="${esc(t('language'))}">${langOptions}</select>
       </div>
-      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}</nav>`;
+      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}<a href="service.html" data-nav="service">${esc(t('nav_service'))}</a></nav>`;
     header.querySelector('#ws-select').addEventListener('change', (e) => switchWorkspace(e.target.value));
     header.querySelector('#lang-select').addEventListener('change', (e) => setLang(e.target.value));
   }
@@ -571,6 +571,11 @@ export async function renderDashboard() {
     </section>
 
     ${payments.length ? `<section class="section"><h2>${esc(t('money_receivable'))}</h2><div class="list">${payments.slice(0, 3).map(paymentCard).join('')}</div></section>` : ''}
+
+    <section class="card section">
+      <div class="row-between"><h2>${esc(t('sv_title'))}</h2><a class="btn btn-sm" href="service.html">${esc(t('nav_service'))}</a></div>
+      <p class="muted">${esc(t('sv_demo_note'))}</p>
+    </section>
 
     <section class="section card weekly-card">
       <h2>${esc(t('home_weekly'))}</h2>

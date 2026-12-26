@@ -54,7 +54,13 @@ function localRead() {
     }],
     members: [{ workspace_id: 'ws-local-personal', user_id: LOCAL_USER.id, role: 'owner', display_name: 'તમે' }],
     commitments: [],
-    sessions: []
+    sessions: [],
+    service_requests: [],
+    vendors: [],
+    service_request_candidates: [],
+    call_attempts: [],
+    vendor_quotes: [],
+    bookings: []
   };
   localWrite(seed);
   return seed;
@@ -234,5 +240,182 @@ export const db = {
     const { data, error } = await c.from('learning_sessions').insert(row).select().single();
     if (error) throw error;
     return data;
+  },
+
+  /* ---------------------------------------------------------------- service execution engine (0002) */
+
+  service: {
+    async listRequests(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().service_requests.filter((r) => r.workspace_id === wsId).reverse();
+      const { data, error } = await c.from('service_requests').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    async createRequest(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), status: 'READY', ...row };
+        d.service_requests.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('service_requests').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async updateRequest(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.service_requests.find((r) => r.id === id);
+        if (row) Object.assign(row, patch, { updated_at: new Date().toISOString() });
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('service_requests').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listVendors(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().vendors.filter((v) => v.workspace_id === wsId);
+      const { data, error } = await c.from('vendors').select('*').or(`workspace_id.eq.${wsId},workspace_id.is.null`).order('created_at', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    },
+    async saveVendors(rows) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = rows.map((r) => ({ id: r.id || localId(), created_at: new Date().toISOString(), is_test: true, suppressed: false, ...r }));
+        d.vendors.push(...saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('vendors').insert(rows).select();
+      if (error) throw error;
+      return data || [];
+    },
+    async listCandidates(requestId) {
+      const c = await getClient();
+      if (!c) return localRead().service_request_candidates.filter((r) => r.request_id === requestId).sort((a, b) => a.rank - b.rank);
+      const { data, error } = await c.from('service_request_candidates').select('*').eq('request_id', requestId).order('rank', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    },
+    async insertCandidates(rows) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = rows.map((r) => ({ id: localId(), created_at: new Date().toISOString(), ...r }));
+        d.service_request_candidates.push(...saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('service_request_candidates').insert(rows).select();
+      if (error) throw error;
+      return data || [];
+    },
+    async updateCandidate(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.service_request_candidates.find((r) => r.id === id);
+        if (row) Object.assign(row, patch);
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('service_request_candidates').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listAttempts(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().call_attempts.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('call_attempts').select('*').eq('workspace_id', wsId).order('started_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    async insertAttempt(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), started_at: new Date().toISOString(), ...row };
+        d.call_attempts.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('call_attempts').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async updateAttempt(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.call_attempts.find((r) => r.id === id);
+        if (row) Object.assign(row, patch);
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('call_attempts').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async insertQuote(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), ...row };
+        d.vendor_quotes.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('vendor_quotes').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listQuotes(requestId) {
+      const c = await getClient();
+      if (!c) return localRead().vendor_quotes.filter((r) => r.request_id === requestId);
+      const { data, error } = await c.from('vendor_quotes').select('*').eq('request_id', requestId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    async insertBooking(row) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = { id: localId(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...row };
+        d.bookings.push(saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('bookings').insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async updateBooking(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.bookings.find((r) => r.id === id);
+        if (row) Object.assign(row, patch);
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('bookings').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async listBookings(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().bookings.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('bookings').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    }
   }
 };
