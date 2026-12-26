@@ -31,7 +31,19 @@ function setMainClick(handler) {
 
 // Shared sheet behaviour: backdrop click, [data-close] buttons, Escape key, and
 // focus returned to where the user was before the sheet opened.
-function bindSheet(backdrop) {
+const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+function trapTab(box) {
+  return (e) => {
+    if (e.key !== 'Tab') return;
+    const f = [...box.querySelectorAll(FOCUSABLE)].filter((n) => !n.disabled && n.offsetParent !== null);
+    if (!f.length) return;
+    const a = f[0]; const z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    else if (!box.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+  };
+}
+function bindSheet(backdrop, initial) {
   const prev = document.activeElement;
   let closed = false;
   const close = () => {
@@ -41,8 +53,10 @@ function bindSheet(backdrop) {
     backdrop.remove();
     if (prev && typeof prev.focus === 'function' && document.contains(prev)) prev.focus();
   };
-  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  const trap = trapTab(backdrop);
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } else trap(e); };
   document.addEventListener('keydown', onKey);
+  if (initial && typeof initial.focus === 'function') initial.focus();
   backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   return close;

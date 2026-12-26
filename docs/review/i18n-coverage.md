@@ -1,0 +1,29 @@
+# DailySarvam — i18n coverage review
+
+Repo: `DailySarvam_DS` @ depth-1 clone (read-only; nothing modified or pushed). Scope: `js/*.js`, `i18n/*.json` (11 files), `*.html`, `tests/i18n.test.js`, `api/sarvam-proxy.js`.
+
+**Verified OK:** all 187 literal `t('key')` keys used in `js/` exist in all 11 JSON files; key sets are identical and every value non-empty; `{placeholder}` sets match across languages; dynamic families `kind_`, `status_`, `cat_`, `ws_kind_`, `sv_service_` are complete in all 11 files; `LANG_BCP` (`gu-IN…pa-IN`, `or→od-IN`, `en-IN`) matches Saaras/Bulbul and passes the proxy guard `^[a-z]{2}-IN$` (api/sarvam-proxy.js:240,259); `node --test tests/i18n.test.js` → 5/5 pass.
+
+| Sev | file:line | Issue | Fix |
+|---|---|---|---|
+| High | js/app.js:532, js/app.js:564 | Weekday/month names: `getLang()==='en'?'en-IN':getLang()==='hi'?'hi-IN':'gu-IN'` — the 8 other languages (bn, ta, te, mr, kn, ml, pa, or) silently get **Gujarati** dates | `const loc = LANG_BCP[getLang()] \|\| 'gu-IN'` (od-IN for or) |
+| High | js/commitments.js:286,288 | `draftFollowup` has copy only for `en` and `hi`; the other 9 languages get the hardcoded Gujarati reminder text | Move to i18n keys or `sarvam.translate(text, LANG_BCP[lang])` |
+| High | js/service.js:94,104,130,138 | Raw English enum/status codes rendered to users (`r.status` DRAFT/QUEUED, `c.status` MATCH/SKIPPED, `gate_reasons` SERVICE_MISMATCH/OUT_OF_RADIUS…); key `sv_partial` exists but is unused | `t('sv_status_' + s.toLowerCase())` + i18n for gate reasons |
+| High | *.html:6,20,24 (all 9 pages: index, dashboard, money, family, business, organisation, learn, more, service) | `<title>`, skip-link and `<nav aria-label>` are hardcoded Gujarati; `setLang` never updates `document.title` or the meta description | `document.title = t('page_title_x')` inside `applyI18n`; `data-i18n` on skip-link/nav |
+| High | js/i18n.js:56-65 | `applyI18n` only rewrites `[data-i18n*]` elements, and **no HTML/JS string carries any of those attributes** (0 matches in the repo) → it is a no-op apart from `documentElement.lang`; it also uses `textContent`, which would wipe child markup | Emit `data-i18n` in the JS templates or drop the helper; use a leaf-only text setter |
+| Med | js/app.js:63, js/supabase.js:52,55,144,164 | Seeded/display data hardcoded Gujarati: default workspace name `મારું કામ`, member name `તમે` — shown in the header/workspace picker in every language | `t('ws_default_name')`, `t('you')` at creation; store a sentinel, translate at render |
+| Med | js/app.js:239,241,780; js/commitments.js:280; js/learning.js:54; js/service.js:24 | Dates/times formatted with hardcoded `'en-IN'` → English month names regardless of language | Use `LANG_BCP[getLang()]` as the locale argument |
+| Med | js/commitments.js:170,185,248; js/reminders.js:17 | Hardcoded Gujarati fallback titles stored as user data (`પેમેન્ટ`, `કામ`) | Fallback to `t('kind_payment')` / `t('reminders_title')` |
+| Med | js/service-engine.js:37-44,164,166 | Demo vendor catalogue (names, localities, `કાલે સવારે 10 થી 12`, `15 દિવસ`) is Gujarati-only and rendered on the service page in all languages | Mark as demo data and localize via i18n or show as-is with a demo label |
+| Low | index.html:26 | `Loading…` hardcoded English placeholder (the app's default is Gujarati) | `data-i18n="loading"` (key already exists, unused) |
+| Low | js/i18n.js:40 | `t()` returns the raw key when missing, so any new dynamic value (e.g. `status_sent`) leaks `status_sent` into the UI | Return the Gujarati fallback or `''` + log in dev |
+| Low | js/service.js:132,133 | Units `' km'` / `' yr'` hardcoded English | `t('unit_km')`, `t('unit_years')` |
+| Low | js/voice.js:73 | Browser SpeechRecognition gets `LANG_BCP` values (`od-IN`, `pa-IN`…) that Chrome does not support → recognition fails for those languages; Sarvam path (line 61) is fine | Detect support via `SpeechRecognition.available()`/`lang` list and fall back to Saaras or `en-IN` |
+| Low | tests/i18n.test.js:50-60 | Family test omits `sv_service_` (6 keys) and asserts membership only in `gu.json`, so a key dropped from one of the other 10 files would pass | Add `sv_service_` and loop over all 11 dicts |
+| Low | i18n/*.json (58 of 241 keys) | Dead keys never referenced by literal `t()`/HTML (e.g. `app_tagline`, `date`, `yes`, `no`, `retry`, `processing`, `this_week`, `sv_partial`, `learn_start`, `money_payment_status`) — 11-file maintenance cost; note `cat_*`, `kind_*`, `status_*`, `ws_kind_*`, `sv_service_*`, `q_*`, `nav_*`, `*_title` are reachable dynamically | Prune or wire up |
+| Low | js/expenses.js:167 | `formatINR` always `en-IN`; Indian-language digit localisation (e.g. `gu-IN`/`hi-IN` Devanagari numerals) never applied — acceptable, but inconsistent with the date finding | Decide one policy and apply it in one helper |
+| Info | js/app.js:74,817; js/i18n.js:46-53 | Language switch path is sound: `setLang` → `loadLang` → `applyI18n` → `ds:lang`; shell re-renders (app.js:74) and each page re-renders through `onRerender` (app.js:543,656; learning.js:61; service.js:40; workspace.js:43,157). `initI18n` does not fire `ds:lang`, which is correct for first paint | — |
+
+## Hardcoded Gujarati that bypasses i18n (user-visible)
+`index.html:6,20` · `dashboard.html:6,20,24` · `money.html:6,20,24` · `family.html:6,20,24` · `business.html:6,20,24` · `organisation.html:6,20,24` · `learn.html:6,20,24` · `more.html:6,20,24` · `service.html:6,20,24` · `js/app.js:63` · `js/commitments.js:170,185,248,286-288` · `js/reminders.js:17` · `js/supabase.js:52,55,144,164` · `js/service-engine.js:37-44,164,166`.
+(Excluded as intentional keyword/regex data, not UI copy: `js/expenses.js:13-26,51-55`, `js/commitments.js:10-33,101-103,133-143,156,173,188,193,201,218,240-242`, `js/memory.js:7-16,33`, `js/config.js:16-17` native language names.)
