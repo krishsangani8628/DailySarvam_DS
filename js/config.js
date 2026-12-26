@@ -10,9 +10,17 @@ export const CONFIG = {
   DEFAULT_LANG: 'gu'
 };
 
-export const LANGS = ['gu', 'hi', 'en'];
-export const LANG_NAMES = { gu: 'ગુજરાતી', hi: 'हिंदी', en: 'English' };
-export const LANG_BCP = { gu: 'gu-IN', hi: 'hi-IN', en: 'en-IN' };
+// 10 Indian languages + English. Order = order in the language picker.
+export const LANGS = ['gu', 'hi', 'bn', 'ta', 'te', 'mr', 'kn', 'ml', 'pa', 'or', 'en'];
+export const LANG_NAMES = {
+  gu: 'ગુજરાતી', hi: 'हिंदी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', mr: 'मराठी',
+  kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', or: 'ଓଡ଼ିଆ', en: 'English'
+};
+// BCP-47 codes used by Saaras (STT) and Bulbul (TTS). Odia is od-IN in the Sarvam API.
+export const LANG_BCP = {
+  gu: 'gu-IN', hi: 'hi-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN',
+  kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN', or: 'od-IN', en: 'en-IN'
+};
 
 export function supabaseConfigured() {
   const u = String(CONFIG.SUPABASE_URL || '');

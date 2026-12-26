@@ -7,8 +7,6 @@ money adds up right, and five minutes of learning happens every day.
 **DailySarvam** is a free, open-source (AGPL-3.0), voice-first web app in Gujarati, Hindi and
 English — built for mobile, opens even without internet. No paid service.
 
-![DailySarvam architecture](docs/assets/architecture.svg)
-
 ![DailySarvam screens](docs/assets/screens.svg)
 
 ## What you can do
@@ -34,13 +32,26 @@ size limit → masked errors). The API key never reaches the browser.
 
 ## Languages
 
-- **UI + voice, end to end:** Gujarati (default), Hindi, English — `i18n/gu.json`, `i18n/hi.json`,
-  `i18n/en.json`; the language code is mapped in `js/config.js:15` and sent to Saaras and Bulbul in
-  `js/voice.js:61` and `js/voice.js:92`.
-- **Voice:** the proxy accepts any Indian language code (`api/sarvam-proxy.js:227`), so Saaras
-  covers the 22 Indian languages it supports. Adding one UI language is one `i18n/<code>.json` file
-  plus one line in `js/config.js`.
-- Today 2 Indian languages (Gujarati, Hindi) plus English work end to end in the UI.
+**10 Indian languages + English, end to end** (UI text, voice input and voice output):
+
+| Language | File | Voice code |
+|---|---|---|
+| Gujarati (default) | `i18n/gu.json` | `gu-IN` |
+| Hindi | `i18n/hi.json` | `hi-IN` |
+| Bengali | `i18n/bn.json` | `bn-IN` |
+| Tamil | `i18n/ta.json` | `ta-IN` |
+| Telugu | `i18n/te.json` | `te-IN` |
+| Marathi | `i18n/mr.json` | `mr-IN` |
+| Kannada | `i18n/kn.json` | `kn-IN` |
+| Malayalam | `i18n/ml.json` | `ml-IN` |
+| Punjabi | `i18n/pa.json` | `pa-IN` |
+| Odia | `i18n/or.json` | `od-IN` |
+| English | `i18n/en.json` | `en-IN` |
+
+- Language list, names and voice codes: `js/config.js` (`LANGS`, `LANG_NAMES`, `LANG_BCP`).
+- The chosen code is sent to Saaras (speech to text) and Bulbul (text to speech) in `js/voice.js`.
+- Every language file has the same 228 keys; `tests/i18n.test.js` fails if a language misses a key,
+  a placeholder or a voice code.
 
 ## End-to-end flow
 
@@ -91,4 +102,4 @@ on any static host with a self-hosted Supabase.
 
 ## License
 
-AGPL-3.0 — see `LICENSE`. Architecture and full specs: `docs/architecture/`.
+AGPL-3.0 — see `LICENSE`.

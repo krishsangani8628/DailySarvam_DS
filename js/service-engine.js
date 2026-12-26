@@ -247,11 +247,13 @@ export function summarizeEngine(request, candidates, attempts) {
 
 // POST /api/vendor_search.py (Python) does the same screening; if it is not
 // deployed or fails, the local JS screening above is used.
-export async function remoteScreen(request, vendors) {
+export async function remoteScreen(request, vendors, token) {
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`; // the Python function verifies the Supabase JWT
     const res = await fetch('/api/vendor_search', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ request, vendors })
     });
     if (!res.ok) throw new Error('HTTP_' + res.status);

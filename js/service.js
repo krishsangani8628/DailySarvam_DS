@@ -3,7 +3,7 @@
 // hard gates, ranking and the one-active-call rule follow docs/architecture.
 
 import { t } from './i18n.js';
-import { db } from './supabase.js';
+import { db, getAccessToken } from './supabase.js';
 import { state, esc, toast, onRerender } from './app.js';
 import {
   SERVICE_TYPES, testVendors, screenCandidates, nextQueued, canStartCall, simulateCall,
@@ -212,7 +212,7 @@ export async function renderService() {
 
   main.querySelector('#sv-find').addEventListener('click', async () => {
     try {
-      const { candidates, via } = await remoteScreen(req, vendors);
+      const { candidates, via } = await remoteScreen(req, vendors, await getAccessToken());
       await db.service.insertCandidates(candidates.map((c) => ({
         request_id: req.id, workspace_id: ws.id, vendor_id: c.vendor_id, rank: c.rank, score: c.score,
         gate_status: c.gate_status, gate_reasons: c.gate_reasons, status: c.status
