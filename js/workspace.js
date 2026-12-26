@@ -3,7 +3,7 @@ import { t, getLang } from './i18n.js';
 import { db, isLocal } from './supabase.js';
 import { state, esc, toast, onRerender, openVoiceSheet, paymentCard, showFollowup, chipClass, fmtDue, loadMembers } from './app.js';
 import { isOverdue, toInsert } from './commitments.js';
-import { formatINR, pendingPayments, sumAmounts, dateKey } from './expenses.js';
+import { formatINR, pendingPayments, sumAmounts } from './expenses.js';
 
 function taskRow(c) {
   const over = isOverdue(c, new Date());
@@ -124,14 +124,14 @@ export async function renderWorkspace() {
     try { await db.insertCommitments([row]); toast(t('confirm_saved')); renderWorkspace(); }
     catch { toast(t('error_generic')); }
   });
-  main.addEventListener('click', async (e) => {
+  main.onclick = async (e) => {
     const d = e.target.closest('[data-done]');
     if (d) { try { await db.updateCommitment(d.dataset.done, { status: 'done' }); renderWorkspace(); } catch { toast(t('error_generic')); } return; }
     const v = e.target.closest('[data-verified]');
     if (v) { try { await db.updateCommitment(v.dataset.verified, { status: 'verified' }); renderWorkspace(); } catch { toast(t('error_generic')); } return; }
     const fu = e.target.closest('[data-followup]');
     if (fu) await showFollowup(fu.dataset.followup);
-  });
+  };
 }
 
 // Used from more.html — join a shared workspace with an invite code.

@@ -1,9 +1,9 @@
 // DailySarvam — app shell, dashboard (DO) and money (SAVE) pages, voice + confirm sheets.
-import { CONFIG, LANGS, LANG_NAMES } from './config.js';
+import { LANGS, LANG_NAMES } from './config.js';
 import { initI18n, t, getLang, setLang, applyI18n } from './i18n.js';
 import { db, isLocal, flushQueue, queueSize } from './supabase.js';
 import * as sarvam from './sarvam.js';
-import { createRecorder, transcribeBlob, browserListen, speak, micSupported } from './voice.js';
+import { createRecorder, transcribeBlob, browserListen, micSupported } from './voice.js';
 import { localExtract, parseExtractResponse, toInsert, summarize, isOverdue, draftFollowup } from './commitments.js';
 import {
   formatINR, sumAmounts, sumByCategory, monthlyTotal, budgetStatus, pendingPayments,
@@ -18,6 +18,32 @@ export function onRerender(fn) { pageRerender = fn; }
 export function $(sel, root = document) { return root.querySelector(sel); }
 export function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// One delegated click handler per page. Assigning `onclick` replaces the previous
+// handler, so re-rendering a page never stacks duplicate listeners.
+function setMainClick(handler) {
+  const main = document.getElementById('main');
+  if (main) main.onclick = handler;
+}
+
+// Shared sheet behaviour: backdrop click, [data-close] buttons, Escape key, and
+// focus returned to where the user was before the sheet opened.
+function bindSheet(backdrop) {
+  const prev = document.activeElement;
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey);
+    backdrop.remove();
+    if (prev && typeof prev.focus === 'function' && document.contains(prev)) prev.focus();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  document.addEventListener('keydown', onKey);
+  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  return close;
 }
 
 /* ------------------------------------------------------------------ boot */
@@ -43,7 +69,14 @@ export async function boot() {
 
   renderShell();
   if (isLocal()) showDemoBanner();
-  document.addEventListener('ds:lang', () => { renderShell(); if (pageRerender) pageRerender(); });
+  document.addEventListener('ds:lang', () => {
+    renderShell();
+    const demo = document.getElementById('demo-banner');
+    if (demo) demo.textContent = t('demo_mode');
+    const off = document.getElementById('offline-banner');
+    if (off && !off.hidden) off.textContent = t('offline');
+    if (pageRerender) pageRerender();
+  });
   return state;
 }
 
@@ -63,7 +96,11 @@ function setupOffline() {
   const banner = document.getElementById('offline-banner');
   const update = async () => {
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    if (banner) { banner.hidden = !offline; banner.textContent = t('offline'); }
+    if (banner) {
+      banner.hidden = !offline;
+      const q = queueSize();
+      banner.textContent = q ? `${t('offline')} (${q})` : t('offline');
+    }
     if (!offline) {
       const n = await flushQueue();
       if (n > 0) toast(t('online_again'));
@@ -270,7 +307,7 @@ export function openVoiceSheet(opts = {}) {
     </div>`;
   document.body.appendChild(backdrop);
 
-  const close = () => backdrop.remove();
+  const close = bindSheet(backdrop);
   const statusEl = backdrop.querySelector('#vs-status');
   const textEl = backdrop.querySelector('#vs-text');
   const recBtn = backdrop.querySelector('#vs-rec');
@@ -278,8 +315,6 @@ export function openVoiceSheet(opts = {}) {
   const setStatus = (msg, st) => { statusEl.textContent = msg; statusEl.dataset.state = st || 'idle'; };
   let recorder = null;
 
-  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   textEl.focus();
 
   const runProcess = async (text, source) => {
@@ -381,9 +416,7 @@ export function openConfirmSheet(items, opts = {}) {
   const renderRows = () => { rowsEl.innerHTML = items.map(rowHtml).join(''); };
   renderRows();
 
-  const close = () => backdrop.remove();
-  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  const close = bindSheet(backdrop);
 
   rowsEl.addEventListener('click', (e) => {
     const del = e.target.closest('[data-del]');
@@ -474,13 +507,13 @@ function weeklyBars(commitments, now) {
     days.push({ d, done, pending });
   }
   const max = Math.max(1, ...days.map((x) => x.done + x.pending));
-  const bars = days.map((x) => {
+  const cols = days.map((x) => {
     const total = x.done + x.pending;
     const h = Math.round((total / max) * 100);
     const wd = x.d.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN', { weekday: 'short' });
-    return `<div class="week-bar" title="${esc(dateKey(x.d))}" style="height:${Math.max(h, 4)}%"><span style="height:${total ? Math.round((x.done / total) * 100) : 0}%"></span></div><div class="week-day">${esc(wd)}</div>`;
+    return `<div class="week-col"><div class="week-track"><div class="week-bar" title="${esc(dateKey(x.d))}" style="height:${Math.max(h, 4)}%"><span style="height:${total ? Math.round((x.done / total) * 100) : 0}%"></span></div></div><div class="week-day">${esc(wd)}</div></div>`;
   });
-  return `<div class="week-bars" role="img" aria-label="${esc(t('ws_weekly'))}">${bars.join('')}</div>`;
+  return `<div class="week-bars" role="img" aria-label="${esc(t('ws_weekly'))}">${cols.join('')}</div>`;
 }
 
 /* ------------------------------------------------------------------ dashboard (DO) */
@@ -541,7 +574,7 @@ export async function renderDashboard() {
     </section>`;
 
   main.querySelector('#home-add').addEventListener('click', () => openVoiceSheet({ onSaved: () => renderDashboard() }));
-  main.addEventListener('click', async (e) => {
+  setMainClick(async (e) => {
     const doneBtn = e.target.closest('[data-done]');
     if (doneBtn) {
       try { await db.updateCommitment(doneBtn.dataset.done, { status: 'done' }); renderDashboard(); } catch { toast(t('error_generic')); }
@@ -671,7 +704,7 @@ export async function renderMoney() {
     } catch { toast(t('error_generic')); }
   });
 
-  main.addEventListener('click', async (e) => {
+  setMainClick(async (e) => {
     const v = e.target.closest('[data-verified]');
     if (v) { await markVerified(v.dataset.verified); return; }
     const f = e.target.closest('[data-followup]');
@@ -709,9 +742,7 @@ export async function showFollowup(id) {
       <p class="muted">${esc(t('money_followup_copied'))}</p>
     </div>`;
   document.body.appendChild(backdrop);
-  const close = () => backdrop.remove();
-  backdrop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  const close = bindSheet(backdrop);
   backdrop.querySelector('#fd-copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(text); toast(t('copied')); }
     catch { const ta = backdrop.querySelector('#fd-text'); ta.select(); try { document.execCommand('copy'); toast(t('copied')); } catch { toast(t('error_generic')); } }
@@ -723,6 +754,7 @@ export async function showFollowup(id) {
 export async function initLanding() {
   await initI18n();
   registerSW();
+  setupOffline();
   const user = await db.getUser();
   if (user) { location.href = 'dashboard.html'; return; }
   renderLanding();
