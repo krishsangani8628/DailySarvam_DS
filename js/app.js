@@ -188,7 +188,7 @@ function renderShell() {
         <select id="ws-select" aria-label="${esc(t('workspace'))}">${wsOptions}</select>
         <select id="lang-select" aria-label="${esc(t('language'))}">${langOptions}</select>
       </div>
-      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}<a href="service.html" data-nav="service">${esc(t('nav_service'))}</a></nav>`;
+      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}<a href="service.html" data-nav="service">${esc(t('nav_service'))}</a><a href="reports.html" data-nav="reports">${esc(t('rep_title'))}</a></nav>`;
     header.querySelector('#ws-select').addEventListener('change', (e) => switchWorkspace(e.target.value));
     header.querySelector('#lang-select').addEventListener('change', (e) => setLang(e.target.value));
   }

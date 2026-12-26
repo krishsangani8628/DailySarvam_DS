@@ -205,6 +205,10 @@ export async function renderMore() {
     </section>
 
     <section class="card section">
+      <div class="row-between"><h2>${esc(t('rep_title'))}</h2><a class="btn btn-sm" href="reports.html">${esc(t('rep_title'))}</a></div>
+    </section>
+
+    <section class="card section">
       <h2>${esc(t('nav_service'))}</h2>
       <p class="muted">${esc(t('sv_demo_note'))}</p>
       <a class="btn" href="service.html">${esc(t('sv_title'))}</a>

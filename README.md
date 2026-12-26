@@ -54,7 +54,7 @@ masked errors). The API key never reaches the browser.
 
 - Language list, names and voice codes: `js/config.js` (`LANGS`, `LANG_NAMES`, `LANG_BCP`).
 - The chosen code is sent to Saaras (speech to text) and Bulbul (text to speech) in `js/voice.js`.
-- Every language file has the same 241 keys; `tests/i18n.test.js` fails if a language misses a key,
+- Every language file has the same 269 keys; `tests/i18n.test.js` fails if a language misses a key,
   a placeholder or a voice code.
 
 ## End-to-end flow
