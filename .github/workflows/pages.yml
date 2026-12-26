@@ -6,6 +6,9 @@
 # With no Supabase configured on that URL the app runs in demo mode (data stays in the browser and
 # the issue understanding uses the local rules). `configure-pages` with `enablement: true` turns
 # Pages on for the repository if it is not on already.
+#
+# The site is cloned with plain git rather than actions/checkout: checkout fetches the exact commit
+# SHA and this repository rejects a fetch-by-SHA, while fetching the branch by name works.
 name: Deploy to GitHub Pages
 
 on:
@@ -29,15 +32,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
       - uses: actions/configure-pages@v5
         with:
           enablement: true
 
+      - name: Clone the site
+        run: |
+          git clone --depth 1 --branch main "https://github.com/${{ github.repository }}.git" site
+          rm -rf site/.git
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
 
       - id: deployment
         uses: actions/deploy-pages@v4
