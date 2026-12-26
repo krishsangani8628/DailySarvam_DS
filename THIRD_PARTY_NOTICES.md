@@ -1,5 +1,7 @@
 # Third-party notices
 
+DailySarvam — Copyright © 2026 Krish Sangani. See `COPYRIGHT.md` and `LICENSE`.
+
 DailySarvam itself is licensed under the DailySarvam Public Fork & Attribution Licence v1.0 (`LICENSE`, `COPYRIGHT.md`). No third-party source code is copied into
 this repository. The projects below were studied for ideas (see `research/`).
 
