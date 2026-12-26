@@ -6,6 +6,7 @@ import * as sarvam from './sarvam.js';
 import { createRecorder, transcribeBlob, browserListen, micSupported } from './voice.js';
 import { localExtract, parseExtractResponse, toInsert, summarize, isOverdue, draftFollowup } from './commitments.js';
 import { extractMemory } from './memory.js';
+import { remindersForCommitments, dueReminders, snooze } from './reminders.js';
 import {
   formatINR, sumAmounts, sumByCategory, monthlyTotal, budgetStatus, pendingPayments,
   paymentDirection, dateKey, CATEGORIES, CATEGORY_LABEL_KEYS
@@ -452,6 +453,11 @@ export function openConfirmSheet(items, opts = {}) {
     btn.disabled = true;
     try {
       const res = await db.insertCommitments(payload);
+      // one in-app reminder for every task that has a due date
+      try {
+        const rems = remindersForCommitments((res && res.data) || [], new Date());
+        if (rems.length) await db.reminders.insert(rems);
+      } catch { /* reminders are best-effort */ }
       // memory is saved only after the user confirmed the sheet (never from raw voice)
       if (opts.text) {
         try {
@@ -540,6 +546,9 @@ export async function renderDashboard() {
   const all = await db.listCommitments(state.workspace.id);
   const now = new Date();
   const todayKey = dateKey(now);
+  let rems = [];
+  try { rems = await db.reminders.list(state.workspace.id); } catch { rems = []; }
+  const due = dueReminders(rems, now);
   const tasks = all.filter((c) => c.kind === 'task');
   const expenses = all.filter((c) => c.kind === 'expense');
   const payments = pendingPayments(all, now);
@@ -562,6 +571,20 @@ export async function renderDashboard() {
       <div class="hero-amount">${esc(formatINR(spentToday))}</div>
       <p>${esc(t('home_spending'))}</p>
     </section>
+
+    ${due.length ? `<section class="card section" id="rem-card">
+      <h2>${esc(t('rem_due'))}</h2>
+      <div class="list">${due.map((r) => `<div class="commit-card is-overdue">
+        <div class="item-main">
+          <div class="commit-title">${esc(r.title)}</div>
+          <div class="commit-meta"><span class="due-badge overdue">${esc(fmtDue(r.remind_at))}</span></div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm btn-primary" data-rem-done="${esc(r.id)}">${esc(t('rem_done'))}</button>
+          <button class="btn btn-sm" data-rem-snooze="${esc(r.id)}">${esc(t('rem_snooze'))}</button>
+        </div>
+      </div>`).join('')}</div>
+    </section>` : ''}
 
     <section class="stat-grid section">
       <div class="stat"><div class="stat-label">${esc(t('home_tasks'))}</div><div class="stat-value">${s.pending}</div></div>
@@ -593,6 +616,21 @@ export async function renderDashboard() {
 
   main.querySelector('#home-add').addEventListener('click', () => openVoiceSheet({ onSaved: () => renderDashboard() }));
   setMainClick(async (e) => {
+    const remDone = e.target.closest('[data-rem-done]');
+    if (remDone) {
+      try { await db.reminders.update(remDone.dataset.remDone, { status: 'sent' }); renderDashboard(); } catch { toast(t('error_generic')); }
+      return;
+    }
+    const remSnooze = e.target.closest('[data-rem-snooze]');
+    if (remSnooze) {
+      try {
+        const cur = rems.find((r) => r.id === remSnooze.dataset.remSnooze);
+        if (cur) await db.reminders.update(cur.id, snooze(cur, 30, new Date()));
+        toast(t('rem_snoozed'));
+        renderDashboard();
+      } catch { toast(t('error_generic')); }
+      return;
+    }
     const doneBtn = e.target.closest('[data-done]');
     if (doneBtn) {
       try { await db.updateCommitment(doneBtn.dataset.done, { status: 'done' }); renderDashboard(); } catch { toast(t('error_generic')); }

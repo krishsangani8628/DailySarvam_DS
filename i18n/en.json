@@ -226,5 +226,18 @@
  "sv_via_js": "Matching: JS (fallback)",
  "sv_need_candidates": "Find vendors first",
  "sv_partial": "Partial match",
- "sv_wait": "Just a moment…"
+ "sv_wait": "Just a moment…",
+ "rem_due": "Memory",
+ "rem_done": "Done",
+ "rem_snooze": "Later (30 minutes)",
+ "rem_snoozed": "Will remind after 30 minutes",
+ "memory_title": "Memory",
+ "memory_empty": "No memories yet — just say or write it and it will be remembered.",
+ "memory_forget": "Forget",
+ "sv_source": "Source",
+ "sv_questions": "Questions for you",
+ "q_budget_max": "What is your maximum budget limit?",
+ "q_min_experience": "What should be the minimum experience of the vendor in years?",
+ "q_time_window": "What time is convenient for you to receive a call?",
+ "q_locality": "Which is your area?"
 }

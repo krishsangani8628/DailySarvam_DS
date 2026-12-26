@@ -56,6 +56,7 @@ function localRead() {
     commitments: [],
     sessions: [],
     memory_items: [],
+    reminders: [],
     service_requests: [],
     vendors: [],
     service_request_candidates: [],
@@ -282,6 +283,56 @@ export const db = {
         saved += 1;
       }
       return saved;
+    },
+    async remove(id) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        d.memory_items = d.memory_items.filter((m) => m.id !== id);
+        localWrite(d);
+        return true;
+      }
+      const { error } = await c.from('memory_items').delete().eq('id', id);
+      if (error) throw error;
+      return true;
+    }
+  },
+
+  /* ---------------------------------------------------------------- reminders (0004) */
+
+  reminders: {
+    async list(wsId) {
+      const c = await getClient();
+      if (!c) return localRead().reminders.filter((r) => r.workspace_id === wsId);
+      const { data, error } = await c.from('reminders').select('*').eq('workspace_id', wsId).order('remind_at', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    },
+    async insert(rows) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const saved = rows.map((r) => ({ id: localId(), created_at: new Date().toISOString(), ...r }));
+        d.reminders.push(...saved);
+        localWrite(d);
+        return saved;
+      }
+      const { data, error } = await c.from('reminders').insert(rows).select();
+      if (error) throw error;
+      return data || [];
+    },
+    async update(id, patch) {
+      const c = await getClient();
+      if (!c) {
+        const d = localRead();
+        const row = d.reminders.find((r) => r.id === id);
+        if (row) Object.assign(row, patch);
+        localWrite(d);
+        return row || null;
+      }
+      const { data, error } = await c.from('reminders').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
     }
   },
 

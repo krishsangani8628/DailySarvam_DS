@@ -9,6 +9,7 @@ import {
   SERVICE_TYPES, testVendors, screenCandidates, nextQueued, canStartCall, simulateCall,
   evaluateOutcome, quoteTotal, maskAddress, bookingGate, summarizeEngine, remoteScreen
 } from './service-engine.js';
+import { buildPersonalizedQuestions } from './memory.js';
 
 let selectedId = null;
 
@@ -48,6 +49,9 @@ export async function renderService() {
   const cands = req ? await db.service.listCandidates(req.id) : [];
   const attempts = await db.service.listAttempts(ws.id);
   const quotes = req ? await db.service.listQuotes(req.id) : [];
+  let mem = [];
+  try { mem = await db.memory.list(ws.id); } catch { mem = []; }
+  const questions = req ? buildPersonalizedQuestions(req, mem) : [];
   const bookings = await db.service.listBookings(ws.id);
   const booking = req ? bookings.find((b) => b.request_id === req.id) : null;
   const sum = summarizeEngine(req, cands, attempts);
@@ -107,6 +111,11 @@ export async function renderService() {
       ${sum.activeCall ? `<p class="muted">${esc(t('sv_call_active'))}</p>` : ''}
     </section>
 
+    ${questions.length ? `<section class="card section">
+      <h2>${esc(t('sv_questions'))}</h2>
+      ${questions.map((q) => `<p class="muted">• ${esc(t(q.key))}</p>`).join('')}
+    </section>` : ''}
+
     <section class="section">
       <h2>${esc(t('sv_candidates'))}</h2>
       <div class="list">
@@ -124,6 +133,7 @@ export async function renderService() {
                 <span>${v.experience_years != null ? esc(v.experience_years) + ' yr' : ''}</span>
                 <span>${v.rating != null ? '★ ' + esc(v.rating) : '—'}</span>
                 <span>${esc(t('sv_score'))}: ${esc(c.score)}</span>
+                <span class="chip chip-muted">${esc(t('sv_source'))}: ${esc(v.source || 'test_catalog')}</span>
               </div>
               ${reason ? `<div class="item-sub">${esc(reason)}</div>` : ''}
             </div>

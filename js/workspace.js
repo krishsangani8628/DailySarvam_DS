@@ -158,6 +158,8 @@ export async function renderMore() {
   const ws = state.workspace;
   const { LANGS, LANG_NAMES } = await import('./config.js');
   const { getLang, setLang } = await import('./i18n.js');
+  let mem = [];
+  try { mem = await db.memory.list(ws.id); } catch { mem = []; }
   main.innerHTML = `
     <h1>${esc(t('more_title'))}</h1>
 
@@ -189,6 +191,11 @@ export async function renderMore() {
         </div>
         <button class="btn btn-primary" type="submit">${esc(t('ws_create'))}</button>
       </form>
+    </section>
+
+    <section class="card section">
+      <h2>${esc(t('memory_title'))}</h2>
+      ${mem.length ? `<div class="list">${mem.map((m) => `<div class="item"><div class="item-main"><div class="item-title">${esc(m.text_value || '')}</div><div class="item-sub">${esc(m.kind)} · ${esc(m.key)}</div></div><div class="item-side"><button class="btn btn-sm" data-forget="${esc(m.id)}">${esc(t('memory_forget'))}</button></div></div>`).join('')}</div>` : `<p class="muted">${esc(t('memory_empty'))}</p>`}
     </section>
 
     <section class="card section">
@@ -230,6 +237,9 @@ export async function renderMore() {
       setTimeout(() => location.reload(), 500);
     } catch { toast(t('error_generic')); }
   });
+  main.querySelectorAll('[data-forget]').forEach((b) => b.addEventListener('click', async () => {
+    try { await db.memory.remove(b.dataset.forget); toast(t('confirm_saved')); renderMore(); } catch { toast(t('error_generic')); }
+  }));
   main.querySelector('#more-logout').addEventListener('click', async () => {
     await db.signOut();
     location.href = 'index.html';
