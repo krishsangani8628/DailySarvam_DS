@@ -5022,3 +5022,813 @@ Why: user's 10 Sarvam-ecosystem rules + competitor research; only real uses, blo
   });
   ```
 
+
+## 2026-12-26 22:14 IST — commit 2d14720 — message: Updated
+
+What: 56 sub-agents in 7 batches — Sarvam product docs (16 files), competitor notes (8), i18n QA for 8 languages (54 wording fixes applied), 8 review reports, 8 fix-patch proposals, 8 feature specs. Applied: README accuracy fixes, accessibility contrast + 44px touch targets + sheet focus trap.
+
+Why: user asked for 50+ sub-agents in batches of 8 to complete the remaining Sarvam-ecosystem work; findings are now documented and the safe fixes applied.
+
+### README.md — modified
+- 2026-12-26 22:14 IST · `README.md` · line 25 (before) → line 25 (after)
+
+  before:
+  ```
+  | Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:19`, `:226` · `js/voice.js:61` | voice → text, mic on every screen |
+  | Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:20`, `:166` | one sentence → structured commitments (strict JSON), roleplay feedback, payment follow-up draft |
+  | Bulbul — text to speech | `bulbul:v3` | `api/sarvam-proxy.js:21`, `:248` · `js/voice.js:92` | the app speaks its answers |
+  | Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:23`, `:264` · `js/sarvam.js:44` | text translation between languages |
+  
+  All four calls go through `api/sarvam-proxy.js` (Supabase JWT check → 50 calls per user per day →
+  size limit → masked errors). The API key never reaches the browser.
+  ```
+  after:
+  ```
+  | Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:19`, `:242` · `js/sarvam.js:33` · `js/voice.js:61` | voice → text, mic on every screen |
+  | Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:20`, `:249`, `:310` · `js/sarvam.js:37`, `:58` | one sentence → structured commitments (strict JSON), payment follow-up draft |
+  | Sarvam 105B conversations | `sarvam-105b-conversations` | `api/sarvam-proxy.js:21`, `:287` · `js/sarvam.js:54` | Learn roleplay feedback and score |
+  | Bulbul — text to speech | `bulbul:v3` (speaker `shubh`, `:23`) | `api/sarvam-proxy.js:22`, `:254` · `js/sarvam.js:41` · `js/voice.js:92` | the app speaks its answers |
+  | Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:24`, `:277` · `js/sarvam.js:45` | text translation between languages |
+  | Sarvam Translate | `sarvam-translate:v1` | `api/sarvam-proxy.js:25`, `:277` · `js/sarvam.js:45` | same translate action when `formal: true` (22 Indian languages) |
+  | EmbeddingGemma 2 | `embeddinggemma-2` | `api/sarvam-proxy.js:26`, `:303` · `js/sarvam.js:50` | memory search vectors |
+  
+  All 7 actions (`stt`, `extract`, `tts`, `translate`, `feedback`, `draft`, `embed`) go through
+  `api/sarvam-proxy.js` (Supabase JWT check → body size limit → 50 calls per user per day →
+  masked errors). The API key never reaches the browser.
+  ```
+
+- 2026-12-26 22:14 IST · `README.md` · line 53 (before) → line 57 (after)
+
+  before:
+  ```
+  - Every language file has the same 228 keys; `tests/i18n.test.js` fails if a language misses a key,
+  ```
+  after:
+  ```
+  - Every language file has the same 241 keys; `tests/i18n.test.js` fails if a language misses a key,
+  ```
+
+- 2026-12-26 22:14 IST · `README.md` · line 60 (before) → line 64 (after)
+
+  before:
+  ```
+  3. Dashboard, Money, Workspace, Learn and Services read the same `commitments` table
+  ```
+  after:
+  ```
+  3. Dashboard, Money and Workspace read `commitments`; Learn reads `learning_sessions`; Services
+     reads `service_requests`, `vendors`, `vendor_quotes`, `call_attempts` and `bookings`
+  ```
+
+- 2026-12-26 22:14 IST · `README.md` · line 91 (before) → line 96 (after)
+
+  before:
+  ```
+  1. Create a new **Supabase** project → run `supabase/migrations/0001_init.sql` in the SQL Editor.
+  ```
+  after:
+  ```
+  1. Create a new **Supabase** project → run all four migrations in the SQL Editor, in order:
+     `0001_init.sql`, `0002_service_engine.sql`, `0003_memory.sql`, `0004_reminders.sql`.
+  ```
+
+### css/dashboard.css — modified
+- 2026-12-26 22:14 IST · `css/dashboard.css` · line 11 (before) → line 11 (after)
+
+  before:
+  ```
+  .due-badge{font-size:.78rem;font-weight:600;color:var(--amber);background:var(--amber-soft);padding:.1rem .45rem;border-radius:999px}
+  ```
+  after:
+  ```
+  .due-badge{font-size:.78rem;font-weight:600;color:var(--amber-ink);background:var(--amber-soft);padding:.1rem .45rem;border-radius:999px}
+  ```
+
+- 2026-12-26 22:14 IST · `css/dashboard.css` · line 24 (before) → line 24 (after)
+
+  before:
+  ```
+  .mic-status[data-state="processing"]{color:var(--amber);font-weight:600}
+  .mic-status[data-state="done"]{color:var(--success);font-weight:600}
+  ```
+  after:
+  ```
+  .mic-status[data-state="processing"]{color:var(--amber-ink);font-weight:600}
+  .mic-status[data-state="done"]{color:var(--success-ink);font-weight:600}
+  ```
+
+### css/style.css — modified
+- 2026-12-26 22:14 IST · `css/style.css` · line 4 (before) → line 4 (after)
+
+  before:
+  ```
+    --amber:#F59E0B; --amber-soft:#FEF3C7;
+  ```
+  after:
+  ```
+    --amber:#F59E0B; --amber-soft:#FEF3C7; --amber-ink:#92400E; --success-ink:#166534;
+  ```
+
+- 2026-12-26 22:14 IST · `css/style.css` · line 23 (before) → line 23 (after)
+
+  before:
+  ```
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+  ```
+  after:
+  ```
+  :focus-visible{outline:3px solid var(--teal-dark);outline-offset:2px;border-radius:6px}
+  ```
+
+- 2026-12-26 22:14 IST · `css/style.css` · line 41 (before) → line 41 (after)
+
+  before:
+  ```
+  .app-header select{width:auto;min-height:40px;padding:.35rem .5rem;font-size:.9rem}
+  ```
+  after:
+  ```
+  .app-header select{width:auto;min-height:44px;padding:.35rem .5rem;font-size:.9rem}
+  ```
+
+- 2026-12-26 22:14 IST · `css/style.css` · line 69 (before) → line 69 (after)
+
+  before:
+  ```
+  .btn-sm{min-height:36px;padding:.3rem .7rem;font-size:.85rem;border-radius:10px}
+  ```
+  after:
+  ```
+  .btn-sm{min-height:44px;padding:.3rem .7rem;font-size:.85rem;border-radius:10px}
+  ```
+
+- 2026-12-26 22:14 IST · `css/style.css` · line 136 (before) → line 137 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  
+  .btn-primary:focus-visible,.record-btn:focus-visible,.mic-btn:focus-visible{outline-color:#fff}
+  ```
+
+- 2026-12-26 22:14 IST · `docs/i18n_qa/bn.notes.md` · NEW file (42 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/kn.notes.md` · NEW file (37 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/ml.notes.md` · NEW file (36 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/mr.notes.md` · NEW file (37 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/or.notes.md` · NEW file (54 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/pa.notes.md` · NEW file (31 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/ta.notes.md` · NEW file (71 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/i18n_qa/te.notes.md` · NEW file (31 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/0006_engine_tenant_guard.sql` · NEW file (74 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/01-quota-rls.md` · NEW file (69 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/02-service-engine-tenant.md` · NEW file (70 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/03-readme-fix.md` · NEW file (58 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/04-a11y-fixes.md` · NEW file (70 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/05-i18n-dates.md` · NEW file (60 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/06-memory-extract.md` · NEW file (69 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/07-reminders-fixes.md` · NEW file (70 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/patches/08-pwa-fixes.md` · NEW file (60 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/accessibility.md` · NEW file (36 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/docs-accuracy.md` · NEW file (42 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/i18n-coverage.md` · NEW file (29 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/memory-reminders.md` · NEW file (44 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/performance.md` · NEW file (34 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/pwa-offline.md` · NEW file (33 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/security.md` · NEW file (32 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/review/service-engine.md` · NEW file (43 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/bulbul-tts.md` · NEW file (59 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/content-studio-managed-agents.md` · NEW file (60 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/dictate-cloning-dubbing.md` · NEW file (49 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/document-ai.md` · NEW file (55 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/gst-quote-fields.md` · NEW file (40 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/indic-voice-ux.md` · NEW file (41 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/language-support-matrix.md` · NEW file (43 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/prism-embeddings.md` · NEW file (54 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/pwa-install-ux.md` · NEW file (45 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/saaras-stt.md` · NEW file (60 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/sarvam-105b-token-factory.md` · NEW file (59 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/telephony-india.md` · NEW file (54 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/threat-model.md` · NEW file (51 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/voice-agents.md` · NEW file (50 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/wcag-checklist.md` · NEW file (22 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/sarvam/whatsapp-channel.md` · NEW file (45 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/dictate-long-voice.md` · NEW file (55 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/export-backup.md` · NEW file (52 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/global-search.md` · NEW file (55 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/notifications-v2.md` · NEW file (55 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/receipt-to-expense.md` · NEW file (48 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/recurring-tasks.md` · NEW file (50 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/reports-page.md` · NEW file (60 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `docs/specs/savings-insights.md` · NEW file (54 lines) — before: (did not exist) → after: new file
+### i18n/bn.json — modified
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 19 (before) → line 19 (after)
+
+  before:
+  ```
+   "amount": "টাকা",
+  ```
+  after:
+  ```
+   "amount": "পরিমাণ",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 103 (before) → line 103 (after)
+
+  before:
+  ```
+   "money_followup": "মনে করানোর বার্তা বানান",
+  ```
+  after:
+  ```
+   "money_followup": "মনে করিয়ে দেওয়ার বার্তা তৈরি করুন",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 108 (before) → line 108 (after)
+
+  before:
+  ```
+   "money_due": "সময়সীমা",
+  ```
+  after:
+  ```
+   "money_due": "মেয়াদ",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 131 (before) → line 131 (after)
+
+  before:
+  ```
+   "ws_create": "নতুন ওয়ার্কস্পেস বানান",
+  ```
+  after:
+  ```
+   "ws_create": "নতুন ওয়ার্কস্পেস তৈরি করুন",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 183 (before) → line 183 (after)
+
+  before:
+  ```
+   "sv_demo_note": "ডেমো: আসল ফোন যায় না — কল সিমুলেট হয়।",
+  ```
+  after:
+  ```
+   "sv_demo_note": "ডেমো: আসল ফোন করা হয় না — কল সিমুলেট হয়।",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 193 (before) → line 193 (after)
+
+  before:
+  ```
+   "sv_budget_target": "লক্ষ্য টাকা (₹)",
+  ```
+  after:
+  ```
+   "sv_budget_target": "লক্ষ্য পরিমাণ (₹)",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 215 (before) → line 215 (after)
+
+  before:
+  ```
+   "sv_availability": "প্রাপ্যতা",
+  ```
+  after:
+  ```
+   "sv_availability": "উপলব্ধতা",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 230 (before) → line 230 (after)
+
+  before:
+  ```
+   "rem_due": "স্মৃতি",
+  ```
+  after:
+  ```
+   "rem_due": "রিমাইন্ডার",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/bn.json` · line 232 (before) → line 232 (after)
+
+  before:
+  ```
+   "rem_snooze": "পরে (৩০ মিনিট)",
+   "rem_snoozed": "৩০ মিনিট পর মনে করিয়ে দেবে",
+  ```
+  after:
+  ```
+   "rem_snooze": "পরে (30 মিনিট)",
+   "rem_snoozed": "30 মিনিট পর মনে করিয়ে দেবে",
+  ```
+
+### i18n/kn.json — modified
+- 2026-12-26 22:14 IST · `i18n/kn.json` · line 48 (before) → line 48 (after)
+
+  before:
+  ```
+   "f_save_d": "ದಿನನಿತ್ಯದ ಖರ್ಚು, ಬಜೆಟ್, ಸ್ವೀಕಾರ-ಪಾವತಿ ಹಣ.",
+  ```
+  after:
+  ```
+   "f_save_d": "ದಿನನಿತ್ಯದ ಖರ್ಚು, ಬಜೆಟ್, ಪಡೆಯುವ-ಕೊಡುವ ಪಾವತಿಗಳು.",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/kn.json` · line 99 (before) → line 99 (after)
+
+  before:
+  ```
+   "money_receivable": "ಸ್ವೀಕಾರ (receivable)",
+   "money_payable": "ಪಾವತಿ (payable)",
+  ```
+  after:
+  ```
+   "money_receivable": "ಪಡೆಯಬೇಕಾದದ್ದು (receivable)",
+   "money_payable": "ಕೊಡಬೇಕಾದದ್ದು (payable)",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/kn.json` · line 112 (before) → line 112 (after)
+
+  before:
+  ```
+   "money_whatsapp": "WhatsApp ಗೆ ಕಳುಹಿಸಿ",
+  ```
+  after:
+  ```
+   "money_whatsapp": "WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸಿ",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/kn.json` · line 230 (before) → line 230 (after)
+
+  before:
+  ```
+   "rem_due": "ನೆನಪಿದೆ",
+  ```
+  after:
+  ```
+   "rem_due": "ಜ್ಞಾಪನೆ",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/kn.json` · line 234 (before) → line 234 (after)
+
+  before:
+  ```
+   "memory_title": "ಮೆಮೊರಿ (ಮೆಮೊರಿ)",
+  ```
+  after:
+  ```
+   "memory_title": "ನೆನಪು (ಮೆಮೊರಿ)",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/kn.json` · line 240 (before) → line 240 (after)
+
+  before:
+  ```
+   "q_min_experience": "ಮಾರಾಟಗಾರರ ಕನಿಷ್ಠ ಅನುಭವ ಎಷ್ಟು ವರ್ಷ ಇರಬೇಕು?",
+   "q_time_window": "ಫೋನ್ ಮಾಡಲು ನಿಮಗೆ ಯಾವ ಸಮಯ ಅನುಕೂಲಕರವಾಗಿದೆ?",
+  ```
+  after:
+  ```
+   "q_min_experience": "ವೆಂಡರ್‌ನ ಕನಿಷ್ಠ ಅನುಭವ ಎಷ್ಟು ವರ್ಷ ಇರಬೇಕು?",
+   "q_time_window": "ಫೋನ್ ಮಾಡಲು ನಿಮಗೆ ಯಾವ ಸಮಯ ಅನುಕೂಲ?",
+  ```
+
+### i18n/ml.json — modified
+- 2026-12-26 22:14 IST · `i18n/ml.json` · line 84 (before) → line 84 (after)
+
+  before:
+  ```
+   "home_overdue": "കാലഹരണപ്പെട്ടു",
+  ```
+  after:
+  ```
+   "home_overdue": "സമയം കഴിഞ്ഞു",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ml.json` · line 92 (before) → line 92 (after)
+
+  before:
+  ```
+   "money_set_budget": "ബജറ്റ് സജ്ജീകരിക്കുക",
+  ```
+  after:
+  ```
+   "money_set_budget": "ബജറ്റ് നിശ്ചയിക്കുക",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ml.json` · line 124 (before) → line 124 (after)
+
+  before:
+  ```
+   "ws_unassigned": "ആർക്കും അല്ല",
+  ```
+  after:
+  ```
+   "ws_unassigned": "ആർക്കും നൽകിയിട്ടില്ല",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ml.json` · line 134 (before) → line 134 (after)
+
+  before:
+  ```
+   "ws_kind_personal": "വ്യക്തിഗതം",
+  ```
+  after:
+  ```
+   "ws_kind_personal": "വ്യക്തിപരം",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ml.json` · line 139 (before) → line 139 (after)
+
+  before:
+  ```
+   "org_per_member": "അംഗം അനുസരിച്ച്",
+  ```
+  after:
+  ```
+   "org_per_member": "അംഗം തിരിച്ച്",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ml.json` · line 145 (before) → line 145 (after)
+
+  before:
+  ```
+   "learn_get_feedback": "ഫീഡ്ബാക്ക് വാങ്ങുക",
+  ```
+  after:
+  ```
+   "learn_get_feedback": "ഫീഡ്ബാക്ക് നേടുക",
+  ```
+
+### i18n/mr.json — modified
+- 2026-12-26 22:14 IST · `i18n/mr.json` · line 48 (before) → line 48 (after)
+
+  before:
+  ```
+   "f_save_d": "दैनंदिन खर्च, बजेट, घ्यायची-द्यायची पेमेंट्स.",
+  ```
+  after:
+  ```
+   "f_save_d": "दैनंदिन खर्च, बजेट, घ्यायची-द्यायची पेमेंट.",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/mr.json` · line 240 (before) → line 240 (after)
+
+  before:
+  ```
+   "q_min_experience": "व्हेंडरचा किमान अनुभव किती वर्षे असावा?",
+  ```
+  after:
+  ```
+   "q_min_experience": "वेंडरचा किमान अनुभव किती वर्षे असावा?",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/mr.json` · line 242 (before) → line 242 (after)
+
+  before:
+  ```
+   "q_locality": "तुमचा भाग कोणता आहे?"
+  ```
+  after:
+  ```
+   "q_locality": "तुमचा परिसर कोणता आहे?"
+  ```
+
+### i18n/or.json — modified
+- 2026-12-26 22:14 IST · `i18n/or.json` · line 67 (before) → line 67 (after)
+
+  before:
+  ```
+   "mic_error": "ସ୍ୱର ବୁଝିପାରିଲା ନାହିଁ — ତଳେ ଲେଖନ୍ତୁ।",
+  ```
+  after:
+  ```
+   "mic_error": "ସ୍ୱର ବୁଝିହେଲା ନାହିଁ — ତଳେ ଲେଖନ୍ତୁ।",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/or.json` · line 111 (before) → line 111 (after)
+
+  before:
+  ```
+   "money_payment_paid": "ଦିଆଗଲା",
+  ```
+  after:
+  ```
+   "money_payment_paid": "ଦିଆଯାଇଛି",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/or.json` · line 188 (before) → line 188 (after)
+
+  before:
+  ```
+   "sv_service_ac": "AC",
+   "sv_service_tv": "TV / କେବୁଲ୍",
+  ```
+  after:
+  ```
+   "sv_service_ac": "ଏସି",
+   "sv_service_tv": "ଟିଭି / କେବୁଲ୍",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/or.json` · line 205 (before) → line 205 (after)
+
+  before:
+  ```
+   "sv_gate_fail": "ବାହାରେ",
+  ```
+  after:
+  ```
+   "sv_gate_fail": "ବାହାର",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/or.json` · line 230 (before) → line 230 (after)
+
+  before:
+  ```
+   "rem_due": "ସ୍ମୃତି",
+  ```
+  after:
+  ```
+   "rem_due": "ମନେ ପକାଇବା",
+  ```
+
+### i18n/pa.json — modified
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 2 (before) → line 2 (after)
+
+  before:
+  ```
+   "app_tagline": "ਤੁਹਾਡੀ ਰੋਜ਼ਾਨਾ ਜ਼ਿੰਦਗੀ ਦੀ ਯਾਦਸ਼ਕਤੀ — ਬੋਲੋ, ਸੰਗਠਿਤ ਕਰੋ, ਪੂਰਾ ਕਰੋ।",
+  ```
+  after:
+  ```
+   "app_tagline": "ਤੁਹਾਡੀ ਰੋਜ਼ਮਰ੍ਹਾ ਜ਼ਿੰਦਗੀ ਦੀ ਯਾਦਸ਼ਕਤੀ — ਬੋਲੋ, ਤਰਤੀਬ ਦਿਓ, ਪੂਰਾ ਕਰੋ।",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 30 (before) → line 30 (after)
+
+  before:
+  ```
+   "processing": "ਕਾਰਵਾਈ ਚੱਲ ਰਹੀ ਹੈ…",
+  ```
+  after:
+  ```
+   "processing": "ਪ੍ਰਕਿਰਿਆ ਚੱਲ ਰਹੀ ਹੈ…",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 65 (before) → line 65 (after)
+
+  before:
+  ```
+   "mic_processing": "ਕਾਰਵਾਈ ਚੱਲ ਰਹੀ ਹੈ…",
+  ```
+  after:
+  ```
+   "mic_processing": "ਪ੍ਰਕਿਰਿਆ ਚੱਲ ਰਹੀ ਹੈ…",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 74 (before) → line 74 (after)
+
+  before:
+  ```
+   "confirm_add_row": "ਇੱਕ ਲਾਈਨ ਸ਼ਾਮਲ ਕਰੋ",
+  ```
+  after:
+  ```
+   "confirm_add_row": "ਇੱਕ ਕਤਾਰ ਸ਼ਾਮਲ ਕਰੋ",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 83 (before) → line 83 (after)
+
+  before:
+  ```
+   "home_empty_example": "ਹੇਠਾਂ 🎤 ਦਬਾ ਕੇ ਬੋਲੋ — ਐਪ ਆਪਣੇ ਆਪ ਸੰਗਠਿਤ ਕਰ ਦੇਵੇਗੀ।",
+  ```
+  after:
+  ```
+   "home_empty_example": "ਹੇਠਾਂ 🎤 ਦਬਾ ਕੇ ਬੋਲੋ — ਐਪ ਆਪਣੇ ਆਪ ਤਰਤੀਬ ਦੇ ਦੇਵੇਗੀ।",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 93 (before) → line 93 (after)
+
+  before:
+  ```
+   "money_budget_used": "{pct}% ਵਰਤਿਆ",
+  ```
+  after:
+  ```
+   "money_budget_used": "{pct}% ਵਰਤਿਆ ਗਿਆ",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/pa.json` · line 235 (before) → line 235 (after)
+
+  before:
+  ```
+   "memory_empty": "ਅਜੇ ਤੱਕ ਕੋਈ ਯਾਦ ਨਹੀਂ ਹੈ — ਬੋਲੋ ਜਾਂ ਲਿਖੋ ਅਤੇ ਇਹ ਯਾਦ ਰਹੇਗੀ।",
+  ```
+  after:
+  ```
+   "memory_empty": "ਅਜੇ ਤੱਕ ਕੋਈ ਮੈਮਰੀ ਨਹੀਂ — ਬੋਲੋ ਜਾਂ ਲਿਖੋ, ਇਹ ਯਾਦ ਰਹੇਗੀ।",
+  ```
+
+### i18n/ta.json — modified
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 9 (before) → line 9 (after)
+
+  before:
+  ```
+   "back": "பின்",
+  ```
+  after:
+  ```
+   "back": "பின்செல்",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 51 (before) → line 51 (after)
+
+  before:
+  ```
+   "f_learn_t": "கற்று (LEARN)",
+  ```
+  after:
+  ```
+   "f_learn_t": "கற்றுக்கொள் (LEARN)",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 56 (before) → line 56 (after)
+
+  before:
+  ```
+   "nav_learn": "கற்று",
+  ```
+  after:
+  ```
+   "nav_learn": "கற்றுக்கொள்",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 140 (before) → line 140 (after)
+
+  before:
+  ```
+   "learn_title": "கற்று — 5 நிமிட roleplay",
+  ```
+  after:
+  ```
+   "learn_title": "கற்றுக்கொள் — 5 நிமிட roleplay",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 187 (before) → line 187 (after)
+
+  before:
+  ```
+   "sv_service_electrical": "மின்சாரம்",
+  ```
+  after:
+  ```
+   "sv_service_electrical": "மின்சார வேலை",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 224 (before) → line 224 (after)
+
+  before:
+  ```
+   "sv_exhausted": "அனைத்து விற்பனையாளர்களும் முடிந்தனர் — பொருத்தம் இல்லை",
+  ```
+  after:
+  ```
+   "sv_exhausted": "அனைத்து விற்பனையாளர்களும் தீர்ந்துவிட்டனர் — பொருத்தம் இல்லை",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 235 (before) → line 235 (after)
+
+  before:
+  ```
+   "memory_empty": "இன்னும் எந்த நினைவுகளும் இல்லை — பேசி அல்லது டைப் செய்து சேமித்து வையுங்கள், அது நினைவில் இருக்கும்.",
+  ```
+  after:
+  ```
+   "memory_empty": "இன்னும் நினைவுகள் இல்லை — பேசுங்கள் அல்லது எழுதுங்கள், அது நினைவில் இருக்கும்.",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/ta.json` · line 242 (before) → line 242 (after)
+
+  before:
+  ```
+   "q_locality": "நீங்கள் எந்தப் பகுதியிலிருந்து அழைக்கிறீர்கள்?"
+  ```
+  after:
+  ```
+   "q_locality": "உங்கள் பகுதி எது?"
+  ```
+
+### i18n/te.json — modified
+- 2026-12-26 22:14 IST · `i18n/te.json` · line 189 (before) → line 189 (after)
+
+  before:
+  ```
+   "sv_service_tv": "TV / కేబుల్",
+  ```
+  after:
+  ```
+   "sv_service_tv": "టీవీ / కేబుల్",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/te.json` · line 224 (before) → line 224 (after)
+
+  before:
+  ```
+   "sv_exhausted": "అందరు వెండర్లు అయిపోయారు — మ్యాచ్ లేదు",
+  ```
+  after:
+  ```
+   "sv_exhausted": "అందరూ వెండర్లు అయిపోయారు — మ్యాచ్ లేదు",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/te.json` · line 230 (before) → line 230 (after)
+
+  before:
+  ```
+   "rem_due": "జ్ఞాపకం",
+  ```
+  after:
+  ```
+   "rem_due": "గుర్తు",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/te.json` · line 235 (before) → line 235 (after)
+
+  before:
+  ```
+   "memory_empty": "ఇంకా ఎలాంటి జ్ఞాపకాలు లేవు — ఏదైనా చెబితే లేదా రాస్తే గుర్తుంచుకుంటుంది.",
+   "memory_forget": "మర్చిపోవడం",
+  ```
+  after:
+  ```
+   "memory_empty": "ఇంకా జ్ఞాపకాలు లేవు — ఏదైనా చెబితే లేదా రాస్తే గుర్తుంచుకుంటుంది.",
+   "memory_forget": "మర్చిపోండి",
+  ```
+
+- 2026-12-26 22:14 IST · `i18n/te.json` · line 240 (before) → line 240 (after)
+
+  before:
+  ```
+   "q_min_experience": "వెండర్ కు కనీసం ఎన్ని సంవత్సరాల అనుభవం ఉండాలి?",
+  ```
+  after:
+  ```
+   "q_min_experience": "వెండర్‌కు కనీసం ఎన్ని సంవత్సరాల అనుభవం ఉండాలి?",
+  ```
+
+### js/app.js — modified
+- 2026-12-26 22:14 IST · `js/app.js` · line 34 (before) → line 34 (after)
+
+  before:
+  ```
+  function bindSheet(backdrop) {
+  ```
+  after:
+  ```
+  const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+  function trapTab(box) {
+    return (e) => {
+      if (e.key !== 'Tab') return;
+      const f = [...box.querySelectorAll(FOCUSABLE)].filter((n) => !n.disabled && n.offsetParent !== null);
+      if (!f.length) return;
+      const a = f[0]; const z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      else if (!box.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+    };
+  }
+  ```
+
+- 2026-12-26 22:14 IST · `js/app.js` · line 44 (before) → line 56 (after)
+
+  before:
+  ```
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  ```
+  after:
+  ```
+    const trap = trapTab(backdrop);
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } else trap(e); };
+  ```
+
+- 2026-12-26 22:14 IST · `js/app.js` · line 45 (before) → line 59 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+    if (initial && typeof initial.focus === 'function') initial.focus();
+  ```
+
+- 2026-12-26 22:14 IST · `research/competitors/assindo.md` · NEW file (37 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/kalki-for-home.md` · NEW file (40 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/mighto-ai.md` · NEW file (44 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/ora-concierge.md` · NEW file (45 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/pickle-ai.md` · NEW file (45 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/service-marketplaces.md` · NEW file (48 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/valo.md` · NEW file (38 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:14 IST · `research/competitors/wise-home-wizy.md` · NEW file (42 lines) — before: (did not exist) → after: new file
