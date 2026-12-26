@@ -70,11 +70,18 @@ export function splitAmountChunks(part) {
   return [s];
 }
 
+// Split a sentence into list items on comma / semicolon / newline / danda, but NEVER
+// on the comma inside a number such as ₹1,200 or ₹1,20,000 (Indian grouping).
+export function splitSegments(text) {
+  const guarded = String(text || '').replace(/(\d),(?=\d)/g, '$1\u0000');
+  return guarded.split(/[,\n;।]+/).map((s) => s.replace(/\u0000/g, ','));
+}
+
 export function parseExpenseText(text, now = new Date()) {
   const out = [];
   const raw = String(text || '').trim();
   if (!raw) return out;
-  for (const seg of raw.split(/[,\n;।]+/)) {
+  for (const seg of splitSegments(raw)) {
     for (const part of splitAmountChunks(seg.trim())) {
       if (!part) continue;
       const amount = parseAmount(part, { allowBare: true });

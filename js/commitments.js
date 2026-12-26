@@ -1,7 +1,7 @@
 // DailySarvam — DO / SHARE core engine logic (pure functions, no DOM, zero dependencies).
 // One commitments table drives all four capabilities: DO=task, SAVE=expense/payment, LEARN=practice.
 
-import { parseAmount, detectCategory, cleanExpenseTitle, dateKey, sumAmounts, splitAmountChunks } from './expenses.js';
+import { parseAmount, detectCategory, cleanExpenseTitle, dateKey, sumAmounts, splitAmountChunks, splitSegments } from './expenses.js';
 
 export const KINDS = ['task', 'expense', 'payment', 'practice'];
 export const STATUSES = ['pending', 'confirmed', 'done', 'verified'];
@@ -203,8 +203,13 @@ function classifyChunk(chunk, now, sourceText) {
 export function localExtract(text, now = new Date()) {
   const raw = String(text || '').trim();
   if (!raw) return [];
+  // A structured payment line: "ABC Stores / INV-001 / ₹12,000 / due 28 Dec / Pending".
+  if (/[\/|]/.test(raw) && PAYMENT_RE.test(raw)) {
+    const line = parsePaymentLine(raw, now);
+    if (line) return [line];
+  }
   const items = [];
-  for (const seg of raw.split(/[,\n;।]+/)) {
+  for (const seg of splitSegments(raw)) {
     const part = seg.trim();
     if (!part) continue;
     const hasAmount = parseAmount(part, { allowBare: true }) != null;

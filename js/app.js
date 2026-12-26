@@ -163,7 +163,7 @@ function renderShell() {
         <select id="ws-select" aria-label="${esc(t('workspace'))}">${wsOptions}</select>
         <select id="lang-select" aria-label="${esc(t('language'))}">${langOptions}</select>
       </div>
-      <nav class="side-nav" aria-label="${esc(t('nav_home'))}">${navLinks().join('')}</nav>`;
+      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}</nav>`;
     header.querySelector('#ws-select').addEventListener('change', (e) => switchWorkspace(e.target.value));
     header.querySelector('#lang-select').addEventListener('change', (e) => setLang(e.target.value));
   }
@@ -171,7 +171,7 @@ function renderShell() {
   const nav = document.getElementById('app-nav');
   if (nav) {
     nav.className = 'bottom-nav';
-    nav.setAttribute('aria-label', t('nav_home'));
+    nav.setAttribute('aria-label', t('nav_main'));
     nav.innerHTML = NAV.map((n) => {
       if (n.key === 'mic') {
         return `<button class="mic-btn" id="mic-btn" aria-label="${esc(t('nav_mic'))}" title="${esc(t('nav_mic'))}">🎤</button>`;
@@ -182,7 +182,9 @@ function renderShell() {
       return `<a href="${href}" data-nav="${n.key}">${esc(t(n.label))}</a>`;
     }).join('');
     nav.querySelector('#mic-btn').addEventListener('click', () => openVoiceSheet({}));
-    const page = document.body.dataset.page || '';
+    // dashboard.html is the "home" item in the nav (data-page="dashboard" vs key "home")
+    const rawPage = document.body.dataset.page || '';
+    const page = rawPage === 'dashboard' ? 'home' : rawPage;
     nav.querySelectorAll('a[data-nav]').forEach((a) => {
       if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');
     });
@@ -312,6 +314,7 @@ export function openVoiceSheet(opts = {}) {
   const textEl = backdrop.querySelector('#vs-text');
   const recBtn = backdrop.querySelector('#vs-rec');
   const goBtn = backdrop.querySelector('#vs-go');
+  const setRecLabel = (recording) => recBtn.setAttribute('aria-label', t(recording ? 'mic_record_stop' : 'mic_record_start'));
   const setStatus = (msg, st) => { statusEl.textContent = msg; statusEl.dataset.state = st || 'idle'; };
   let recorder = null;
 
@@ -333,6 +336,7 @@ export function openVoiceSheet(opts = {}) {
       setStatus(t('mic_processing'), 'processing');
       recBtn.classList.remove('recording');
       recBtn.textContent = '🎤';
+      setRecLabel(false);
       const blob = await recorder.stop();
       recorder = null;
       if (!blob) { setStatus(t('mic_error'), 'error'); return; }
@@ -365,6 +369,7 @@ export function openVoiceSheet(opts = {}) {
       await recorder.start();
       recBtn.classList.add('recording');
       recBtn.textContent = '⏹';
+      setRecLabel(true);
       setStatus(t('mic_listening'), 'listening');
     } catch {
       setStatus(t('mic_error'), 'error');
