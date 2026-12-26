@@ -390,3 +390,183 @@ Why: hackathon points — Indian languages (2 per language, up to 10) and a prop
       for (const l of langs) assert.equal(ph(dicts[l][k]), ph(dicts.gu[k]), `${l}:${k}`);
   ```
 
+
+## 2026-12-26 21:16 IST — commit a40df32 — message: Updated
+
+What: deep user memory (migration 0003 + js/memory.js) saved only after the user confirms the sheet; personalized questions for missing mandatory fields; research docs for the 8 studied repositories, licence audit, reuse matrix, tech-stack migration, ADRs; third-party notices and dependency licences.
+
+Why: master prompt Phase 1 (repository intelligence) + Phase 5/6 (memory + personalized questions), all re-implemented in the locked stack; no third-party code copied.
+
+### DEPENDENCY_LICENSES.md — NEW file (14 lines)
+- 2026-12-26 21:16 IST · `DEPENDENCY_LICENSES.md` · new file added (lines 1–14)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### THIRD_PARTY_NOTICES.md — NEW file (22 lines)
+- 2026-12-26 21:16 IST · `THIRD_PARTY_NOTICES.md` · new file added (lines 1–22)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### js/app.js — modified
+- 2026-12-26 21:16 IST · `js/app.js` · line 7 (before) → line 8 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  import { extractMemory } from './memory.js';
+  ```
+
+- 2026-12-26 21:16 IST · `js/app.js` · line 331 (before) → line 332 (after)
+
+  before:
+  ```
+      openConfirmSheet(items, { source, onSaved: opts.onSaved });
+  ```
+  after:
+  ```
+      openConfirmSheet(items, { source, onSaved: opts.onSaved, text: clean });
+  ```
+
+- 2026-12-26 21:16 IST · `js/app.js` · line 453 (before) → line 455 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+        // memory is saved only after the user confirmed the sheet (never from raw voice)
+        if (opts.text) {
+          try {
+            const mems = extractMemory(opts.text);
+            if (mems.length) await db.memory.upsert(state.workspace.id, state.user.id, mems);
+          } catch { /* memory is best-effort, it must never block the save */ }
+        }
+  ```
+
+### js/memory.js — NEW file (106 lines)
+- 2026-12-26 21:16 IST · `js/memory.js` · new file added (lines 1–106)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### js/supabase.js — modified
+- 2026-12-26 21:16 IST · `js/supabase.js` · line 57 (before) → line 58 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+      memory_items: [],
+  ```
+
+- 2026-12-26 21:16 IST · `js/supabase.js` · line 244 (before) → line 246 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+    /* ---------------------------------------------------------------- deep user memory (0003) */
+  
+    memory: {
+      async list(wsId) {
+        const c = await getClient();
+        if (!c) return localRead().memory_items.filter((m) => m.workspace_id === wsId);
+        const { data, error } = await c.from('memory_items').select('*').eq('workspace_id', wsId).order('updated_at', { ascending: false });
+        if (error) throw error;
+        return data || [];
+      },
+      // One row per fact: update the existing (workspace, kind, key) row, else insert.
+      async upsert(wsId, userId, items) {
+        const c = await getClient();
+        if (!c) {
+          const d = localRead();
+          for (const it of items) {
+            const row = d.memory_items.find((m) => m.workspace_id === wsId && m.kind === it.kind && m.key === it.key && (m.user_id || null) === (userId || null));
+            if (row) Object.assign(row, it, { updated_at: new Date().toISOString() });
+            else d.memory_items.push({ id: localId(), workspace_id: wsId, user_id: userId || null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), value: {}, source: 'text', ...it });
+          }
+          localWrite(d);
+          return items.length;
+        }
+        let saved = 0;
+        for (const it of items) {
+          const row = { workspace_id: wsId, user_id: userId || null, kind: it.kind, key: it.key, text_value: it.text_value, confidence: it.confidence || 0.8, source: it.source || 'text' };
+          let q = c.from('memory_items').select('id').eq('workspace_id', wsId).eq('kind', it.kind).eq('key', it.key);
+          q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+          const { data: found } = await q.limit(1);
+          if (found && found.length) {
+            const { error } = await c.from('memory_items').update(row).eq('id', found[0].id);
+            if (error) throw error;
+          } else {
+            const { error } = await c.from('memory_items').insert(row);
+            if (error) throw error;
+          }
+          saved += 1;
+        }
+        return saved;
+      }
+    },
+  
+  ```
+
+### research/ARCHITECTURE_DECISIONS.md — NEW file (16 lines)
+- 2026-12-26 21:16 IST · `research/ARCHITECTURE_DECISIONS.md` · new file added (lines 1–16)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### research/FEATURE_REUSE_MATRIX.md — NEW file (14 lines)
+- 2026-12-26 21:16 IST · `research/FEATURE_REUSE_MATRIX.md` · new file added (lines 1–14)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### research/LICENSE_AUDIT.md — NEW file (22 lines)
+- 2026-12-26 21:16 IST · `research/LICENSE_AUDIT.md` · new file added (lines 1–22)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### research/REPOSITORY_ANALYSIS.md — NEW file (23 lines)
+- 2026-12-26 21:16 IST · `research/REPOSITORY_ANALYSIS.md` · new file added (lines 1–23)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### research/TECH_STACK_MIGRATION.md — NEW file (30 lines)
+- 2026-12-26 21:16 IST · `research/TECH_STACK_MIGRATION.md` · new file added (lines 1–30)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### service-worker.js — modified
+- 2026-12-26 21:16 IST · `service-worker.js` · line 2 (before) → line 2 (after)
+
+  before:
+  ```
+  const VERSION = 'ds-shell-v5';
+  ```
+  after:
+  ```
+  const VERSION = 'ds-shell-v6';
+  ```
+
+- 2026-12-26 21:16 IST · `service-worker.js` · line 9 (before) → line 9 (after)
+
+  before:
+  ```
+    '/js/service.js', '/js/service-engine.js',
+  ```
+  after:
+  ```
+    '/js/service.js', '/js/service-engine.js', '/js/memory.js',
+  ```
+
+### supabase/migrations/0003_memory.sql — NEW file (55 lines)
+- 2026-12-26 21:16 IST · `supabase/migrations/0003_memory.sql` · new file added (lines 1–55)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### tests/memory.test.js — NEW file (78 lines)
+- 2026-12-26 21:16 IST · `tests/memory.test.js` · new file added (lines 1–78)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
