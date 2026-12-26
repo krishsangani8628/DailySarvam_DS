@@ -1,0 +1,21 @@
+// DailySarvam — public browser config.
+// Fill these two public values from Supabase → Project Settings → API.
+// NEVER put the service_role key or SARVAM_API_KEY in this file — SARVAM_API_KEY
+// lives only in Vercel env and is read only by api/sarvam-proxy.js.
+export const CONFIG = {
+  SUPABASE_URL: 'https://YOUR-PROJECT.supabase.co',
+  SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+  API_BASE: '',            // same-origin Vercel function → /api/sarvam-proxy
+  QUOTA_PER_DAY: 50,
+  DEFAULT_LANG: 'gu'
+};
+
+export const LANGS = ['gu', 'hi', 'en'];
+export const LANG_NAMES = { gu: 'ગુજરાતી', hi: 'हिंदी', en: 'English' };
+export const LANG_BCP = { gu: 'gu-IN', hi: 'hi-IN', en: 'en-IN' };
+
+export function supabaseConfigured() {
+  const u = String(CONFIG.SUPABASE_URL || '');
+  const k = String(CONFIG.SUPABASE_ANON_KEY || '');
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u) && k.length > 20 && !k.startsWith('YOUR_');
+}

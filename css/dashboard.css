@@ -1,0 +1,34 @@
+/* DailySarvam — dashboard, money and workspace components */
+.hero{background:linear-gradient(160deg,var(--teal) 0%,var(--teal-dark) 100%);color:#fff;border-radius:18px;padding:1.1rem;margin-bottom:1rem}
+.hero h1{color:#fff;margin-bottom:.25rem}
+.hero p{color:#D7EEE9;margin:0;font-size:.92rem}
+.hero .hero-amount{font-size:1.9rem;font-weight:600;margin:.35rem 0 0}
+.commit-card{display:flex;gap:.7rem;justify-content:space-between;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--teal);border-radius:12px;padding:.7rem .8rem}
+.commit-card.is-overdue{border-left-color:var(--danger)}
+.commit-card.is-done{opacity:.7;border-left-color:var(--success)}
+.commit-title{font-weight:600;overflow-wrap:anywhere}
+.commit-meta{font-size:.82rem;color:var(--muted);display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.due-badge{font-size:.78rem;font-weight:600;color:var(--amber);background:var(--amber-soft);padding:.1rem .45rem;border-radius:999px}
+.due-badge.overdue{color:#991B1B;background:var(--danger-soft)}
+.expense-row{display:flex;justify-content:space-between;gap:.6rem;padding:.55rem 0;border-bottom:1px solid var(--border)}
+.expense-row:last-child{border-bottom:none}
+.expense-amount{font-weight:600;white-space:nowrap}
+.weekly-card .week-bars{display:flex;align-items:flex-end;gap:.4rem;height:70px;margin-top:.5rem}
+.weekly-card .week-bar{flex:1;background:var(--teal-soft);border-radius:6px 6px 0 0;position:relative;min-height:4px}
+.weekly-card .week-bar>span{position:absolute;left:0;right:0;bottom:0;background:var(--teal);border-radius:6px 6px 0 0}
+.weekly-card .week-day{flex:1;text-align:center;font-size:.7rem;color:var(--muted)}
+.mic-status{font-size:.85rem;color:var(--muted);min-height:1.2rem}
+.mic-status[data-state="listening"]{color:var(--teal);font-weight:600}
+.mic-status[data-state="processing"]{color:var(--amber);font-weight:600}
+.mic-status[data-state="done"]{color:var(--success);font-weight:600}
+.record-btn{width:72px;height:72px;border-radius:50%;border:none;background:var(--amber);font-size:1.7rem;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,.4)}
+.record-btn.recording{background:var(--danger);color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion: reduce){.record-btn.recording{animation:none}}
+.lesson-scenario{background:var(--teal-soft);border-radius:12px;padding:.8rem;margin:.5rem 0}
+.tips{margin:.4rem 0 0;padding-left:1.1rem}
+.tips li{margin:.2rem 0}
+.feedback-box{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--teal);border-radius:12px;padding:.8rem}
+.score-ring{font-size:1.8rem;font-weight:600;color:var(--teal)}
+.payment-card{border-left-color:var(--amber)}
+.payment-card.is-overdue{border-left-color:var(--danger)}

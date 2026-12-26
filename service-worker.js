@@ -1,0 +1,52 @@
+/* DailySarvam service worker — cached shell, network-first API, offline-safe reads */
+const VERSION = 'ds-shell-v1';
+const SHELL = [
+  '/', '/index.html', '/dashboard.html', '/money.html', '/family.html', '/business.html',
+  '/organisation.html', '/learn.html', '/more.html',
+  '/css/style.css', '/css/dashboard.css', '/css/mobile.css',
+  '/js/config.js', '/js/app.js', '/js/i18n.js', '/js/supabase.js', '/js/sarvam.js',
+  '/js/voice.js', '/js/commitments.js', '/js/expenses.js', '/js/workspace.js', '/js/learning.js',
+  '/i18n/gu.json', '/i18n/hi.json', '/i18n/en.json',
+  '/learn-content/lessons.json', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;                       // writes go through the offline queue in the app
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;         // third-party (fonts, Supabase CDN) → browser default
+  if (url.pathname.startsWith('/api/')) {                  // API: network-first, never cached
+    event.respondWith(fetch(req).catch(() => new Response(JSON.stringify({ error: 'OFFLINE' }), { status: 503, headers: { 'Content-Type': 'application/json' } })));
+    return;
+  }
+  if (req.mode === 'navigate') {                           // pages: cache-first shell, then network
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(VERSION).then((c) => c.put(req, copy));
+        return res;
+      }).catch(() => caches.match('/dashboard.html')))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+      return res;
+    }))
+  );
+});
