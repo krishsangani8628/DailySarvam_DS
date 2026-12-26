@@ -20,6 +20,35 @@ English — built for mobile, opens even without internet. No paid service.
 - **Services** — speak a problem; vendors are found, called one at a time (demo calls), quotes
   compared and a booking made only after you release your address.
 
+## Sarvam products used
+
+| Product | Model | Where in the code | What it does |
+|---|---|---|---|
+| Saaras — speech to text | `saaras:v4` | `api/sarvam-proxy.js:19`, `:226` · `js/voice.js:61` | voice → text, mic on every screen |
+| Sarvam 105B — chat | `sarvam-105b` | `api/sarvam-proxy.js:20`, `:166` | one sentence → structured commitments (strict JSON), roleplay feedback, payment follow-up draft |
+| Bulbul — text to speech | `bulbul:v3` | `api/sarvam-proxy.js:21`, `:248` · `js/voice.js:92` | the app speaks its answers |
+| Mayura — translate | `mayura:v1` | `api/sarvam-proxy.js:23`, `:264` · `js/sarvam.js:44` | text translation between languages |
+
+All four calls go through `api/sarvam-proxy.js` (Supabase JWT check → 50 calls per user per day →
+size limit → masked errors). The API key never reaches the browser.
+
+## Languages
+
+- **UI + voice, end to end:** Gujarati (default), Hindi, English — `i18n/gu.json`, `i18n/hi.json`,
+  `i18n/en.json`; the language code is mapped in `js/config.js:15` and sent to Saaras and Bulbul in
+  `js/voice.js:61` and `js/voice.js:92`.
+- **Voice:** the proxy accepts any Indian language code (`api/sarvam-proxy.js:227`), so Saaras
+  covers the 22 Indian languages it supports. Adding one UI language is one `i18n/<code>.json` file
+  plus one line in `js/config.js`.
+- Today 2 Indian languages (Gujarati, Hindi) plus English work end to end in the UI.
+
+## End-to-end flow
+
+1. 🎤 on any screen → `js/voice.js` records → `api/sarvam-proxy.js` (Saaras) → text
+2. `js/commitments.js` (or Sarvam 105B) extracts → confirmation sheet → you confirm → Supabase (RLS)
+3. Dashboard, Money, Workspace, Learn and Services read the same `commitments` table
+4. Services: hard gates → one vendor call at a time → quote → booking only after you release the address
+
 ## How to use
 
 1. Open `index.html` → log in with the code sent to your email.
