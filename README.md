@@ -167,6 +167,12 @@ Try these (say them in Gujarati):
 - "પ્લમ્બરે ગઈકાલે આવવાનું કહ્યું હતું પણ આવ્યો નહીં." → an overdue promise, issue still open
 - "ગ્રાહક પાસે ₹12,000 બાકી છે, આજે ₹4,000 આપ્યા." → ₹8,000 outstanding
 
+## Try it
+
+**Live demo:** <https://krishsangani8628.github.io/DailySarvam_DS/> — opens in demo mode (no Supabase
+is configured there, so data stays in your browser and the issue understanding uses the local rules
+instead of Sarvam 105B). Add `?demo=1` to any page to load four sample issues.
+
 ## Download
 
 ```bash

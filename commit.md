@@ -59,8 +59,17 @@ Every commit on `main`, oldest first. Times are IST (Asia/Kolkata).
 | 50 | `1551e60` | 2026-12-27 00:46 | updated |
 
 | 50 | `1551e60` | 2026-12-27 00:46 | updated |
+| 51 | `359fa0b` | 2026-12-27 00:46 | updated |
+| 52 | `5c9986b` | 2026-12-27 00:46 | updated |
 
 ## Notes on the latest change
+
+**Live demo (GitHub Pages)** — the app is published from `main` at
+<https://krishsangani8628.github.io/DailySarvam_DS/>. No Supabase is configured there, so it runs in
+demo mode: data stays in the browser, and the issue understanding uses the local rules instead of
+Sarvam 105B. `service-worker.js` now resolves its shell against the worker's scope, so the same file
+works at a domain root and under `/DailySarvam_DS/`.
+
 
 `1551e60` — **updated** (docs only; no behaviour changed)
 

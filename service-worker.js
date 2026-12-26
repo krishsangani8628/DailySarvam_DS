@@ -23,9 +23,16 @@ const SHELL = [
   '/learn-content/lessons.json', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'
 ];
 
+// The shell list is written from the site root. Resolve it against this worker's scope so the
+// same file works at https://host/ and at https://user.github.io/repo/ alike.
+function shellUrl(path) {
+  return new URL(String(path).replace(/^\//, ''), self.registration.scope).href;
+}
+const SHELL_URLS = SHELL.map(shellUrl);
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(VERSION).then((cache) => cache.addAll(SHELL_URLS)).then(() => self.skipWaiting())
   );
 });
 
@@ -51,7 +58,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }  // never cache a 404/5xx page
         return res;
-      }).catch(() => caches.match(url.pathname).then((page) => page || caches.match('/dashboard.html'))))
+      }).catch(() => caches.match(req).then((page) => page || caches.match(shellUrl('/dashboard.html')))))
     );
     return;
   }
