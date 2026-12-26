@@ -7,12 +7,18 @@ money adds up right, and five minutes of learning happens every day.
 **DailySarvam** is a free, open-source (AGPL-3.0), voice-first web app in Gujarati, Hindi and
 English — built for mobile, opens even without internet. No paid service.
 
+![DailySarvam architecture](docs/assets/architecture.svg)
+
+![DailySarvam screens](docs/assets/screens.svg)
+
 ## What you can do
 
 - **To do** — many tasks from one sentence, with date and person; mark what is done.
 - **Spending** — daily spending, categories, monthly budget, money to receive and to pay, and a reminder message.
 - **Share** — one workspace for family, business or an organisation: members, task assignment, weekly account.
 - **Learn** — a 5-minute speaking practice every day, with feedback and a score.
+- **Services** — speak a problem; vendors are found, called one at a time (demo calls), quotes
+  compared and a booking made only after you release your address.
 
 ## How to use
 
@@ -56,4 +62,4 @@ on any static host with a self-hosted Supabase.
 
 ## License
 
-AGPL-3.0 — see `LICENSE`.
+AGPL-3.0 — see `LICENSE`. Architecture and full specs: `docs/architecture/`.
