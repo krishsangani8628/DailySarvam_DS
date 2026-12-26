@@ -17,6 +17,9 @@ import { remindersForCommitments, dueReminders, snooze } from './reminders.js';
 import { buildInsights } from './insights.js';
 import { searchAll } from './search.js';
 import { isSupported, notifyDue } from './notify.js';
+import { issueService } from './issue-store.js';
+import { seedDemoIfAsked } from './demo-seed.js';
+import { attentionToday, categoryOf, isOpen, commitmentState } from './issue-engine.js';
 import {
   formatINR, sumAmounts, sumByCategory, monthlyTotal, budgetStatus, pendingPayments,
   paymentDirection, dateKey, CATEGORIES, CATEGORY_LABEL_KEYS
@@ -95,6 +98,9 @@ export async function boot() {
   try { localStorage.setItem('ds_ws', state.workspace.id); } catch { /* ignore */ }
   await loadMembers();
 
+  // ?demo=1 in demo mode writes four sample issues to this device only
+  try { await seedDemoIfAsked(state); } catch { /* a demo seed must never block the app */ }
+
   renderShell();
   if (isLocal()) showDemoBanner();
   document.addEventListener('ds:lang', () => {
@@ -152,12 +158,26 @@ function showDemoBanner() {
 
 /* ------------------------------------------------------------------ shell */
 
+// Repositioned around the Open Initiative identity: the centre is reporting a
+// problem and moving it to a verified resolution. Money, learning and the
+// shared workspace remain reachable — as outcomes of that, not as the product.
 const NAV = [
   { key: 'home', href: 'dashboard.html', label: 'nav_home' },
-  { key: 'money', href: 'money.html', label: 'nav_money' },
-  { key: 'mic' },
-  { key: 'workspace', href: 'family.html', label: 'nav_workspace' },
-  { key: 'learn', href: 'learn.html', label: 'nav_learn' },
+  { key: 'issues', href: 'issues.html', label: 'nav_issues' },
+  { key: 'mic' },                                    // → report.html: report a problem
+  { key: 'service', href: 'service.html', label: 'nav_home_services' },
+  { key: 'more', href: 'more.html', label: 'nav_more' }
+];
+
+// The full map, shown in the header (workspace-dependent sections included).
+export const SIDE_NAV = [
+  { key: 'home', href: 'dashboard.html', label: 'nav_home' },
+  { key: 'report', href: 'report.html', label: 'nav_report' },
+  { key: 'issues', href: 'issues.html', label: 'nav_issues' },
+  { key: 'service', href: 'service.html', label: 'nav_home_services' },
+  { key: 'society', href: 'family.html', label: 'nav_society' },
+  { key: 'business', href: 'business.html', label: 'nav_business' },
+  { key: 'records', href: 'records.html', label: 'nav_records' },
   { key: 'more', href: 'more.html', label: 'nav_more' }
 ];
 
@@ -169,14 +189,7 @@ export function pageForKind(kind) {
 }
 
 function navLinks() {
-  return NAV.filter((n) => n.key !== 'mic').map((n) => {
-    let href = n.href;
-    if (n.key === 'workspace' && state.workspace) {
-      const k = state.workspace.kind;
-      href = k === 'business' ? 'business.html' : k === 'organisation' ? 'organisation.html' : 'family.html';
-    }
-    return `<a href="${href}" data-nav="${n.key}">${esc(t(n.label))}</a>`;
-  });
+  return SIDE_NAV.map((n) => `<a href="${n.href}" data-nav="${n.key}">${esc(t(n.label))}</a>`);
 }
 
 function renderShell() {
@@ -193,7 +206,7 @@ function renderShell() {
         <select id="ws-select" aria-label="${esc(t('workspace'))}">${wsOptions}</select>
         <select id="lang-select" aria-label="${esc(t('language'))}">${langOptions}</select>
       </div>
-      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}<a href="service.html" data-nav="service">${esc(t('nav_service'))}</a><a href="reports.html" data-nav="reports">${esc(t('rep_title'))}</a></nav>`;
+      <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}</nav>`;
     header.querySelector('#ws-select').addEventListener('change', (e) => switchWorkspace(e.target.value));
     header.querySelector('#lang-select').addEventListener('change', (e) => setLang(e.target.value));
   }
@@ -204,14 +217,11 @@ function renderShell() {
     nav.setAttribute('aria-label', t('nav_main'));
     nav.innerHTML = NAV.map((n) => {
       if (n.key === 'mic') {
-        return `<button class="mic-btn" id="mic-btn" aria-label="${esc(t('nav_mic'))}" title="${esc(t('nav_mic'))}">🎤</button>`;
+        // the primary action of the product: report a problem, by voice
+        return `<a class="mic-btn" id="mic-btn" href="report.html" aria-label="${esc(t('nav_report'))}" title="${esc(t('nav_report'))}">🎤</a>`;
       }
-      const href = n.key === 'workspace' && state.workspace
-        ? (state.workspace.kind === 'business' ? 'business.html' : state.workspace.kind === 'organisation' ? 'organisation.html' : 'family.html')
-        : n.href;
-      return `<a href="${href}" data-nav="${n.key}">${esc(t(n.label))}</a>`;
+      return `<a href="${n.href}" data-nav="${n.key}">${esc(t(n.label))}</a>`;
     }).join('');
-    nav.querySelector('#mic-btn').addEventListener('click', () => openVoiceSheet({}));
     // dashboard.html is the "home" item in the nav (data-page="dashboard" vs key "home")
     const rawPage = document.body.dataset.page || '';
     const page = rawPage === 'dashboard' ? 'home' : rawPage;
@@ -580,6 +590,38 @@ export async function renderDashboard() {
   onRerender(() => renderDashboard());
   main.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:.6rem"></div>';
 
+  // --- the Open Initiative home: what needs attention today, who is being waited on ---
+  let issues = []; let issueCmts = [];
+  try {
+    issues = await issueService.list(state.workspace.id);
+    issueCmts = await issueService.commitments(state.workspace.id);
+  } catch { /* the rest of the home page still works */ }
+  const att = attentionToday({ issues, commitments: issueCmts }, new Date());
+  const issueRow = (i) => `<a class="commit-card" href="issue.html?id=${encodeURIComponent(i.id)}">
+      <span class="item-main">
+        <span class="commit-title">${esc(i.title)}</span>
+        <span class="commit-meta">
+          <span class="chip chip-muted">${esc(t(categoryOf(i.category).labelKey))}</span>
+          <span class="chip">${esc(t('st_' + String(i.status).toLowerCase()))}</span>
+        </span>
+      </span></a>`;
+  const issueHome = `
+    <section class="card section" id="home-issue-card">
+      <div class="row-between">
+        <h2>${esc(t('home_attention'))}</h2>
+        <a class="btn btn-sm btn-primary" href="report.html">🎤 ${esc(t('nav_report'))}</a>
+      </div>
+      <p class="muted">${esc(t('home_ask_sub'))}</p>
+      ${att.dueToday.concat(att.overdue).length
+        ? `<div class="list">${att.dueToday.concat(att.overdue).slice(0, 4).map(issueRow).join('')}</div>`
+        : `<p class="muted">${issues.length ? esc(t('issues_nothing_today')) : esc(t('home_no_issues'))}</p>`}
+      ${att.waitingOn.length ? `<h3 style="margin-top:.7rem">${esc(t('home_waiting'))}</h3>
+        <div class="list">${att.waitingOn.slice(0, 3).map(issueRow).join('')}</div>` : ''}
+      ${att.recentlyResolved.length ? `<h3 style="margin-top:.7rem">${esc(t('home_recent_resolved'))}</h3>
+        <div class="list">${att.recentlyResolved.slice(0, 3).map(issueRow).join('')}</div>` : ''}
+      <p style="margin-top:.6rem"><a href="issues.html">${esc(t('nav_issues'))} →</a></p>
+    </section>`;
+
   const all = await db.listCommitments(state.workspace.id);
   const now = new Date();
   const todayKey = dateKey(now);
@@ -610,6 +652,8 @@ export async function renderDashboard() {
       <div class="hero-amount">${esc(formatINR(spentToday))}</div>
       <p>${esc(t('home_spending'))}</p>
     </section>
+
+    ${issueHome}
 
     ${due.length ? `<section class="card section" id="rem-card">
       <h2>${esc(t('rem_due'))}</h2>
@@ -904,10 +948,10 @@ function renderLanding() {
       <p>${esc(t('landing_sub'))}</p>
     </section>
     <section class="stat-grid section">
-      <div class="stat"><div class="stat-label">${esc(t('f_do_t'))}</div><div>${esc(t('f_do_d'))}</div></div>
-      <div class="stat"><div class="stat-label">${esc(t('f_save_t'))}</div><div>${esc(t('f_save_d'))}</div></div>
-      <div class="stat"><div class="stat-label">${esc(t('f_share_t'))}</div><div>${esc(t('f_share_d'))}</div></div>
-      <div class="stat"><div class="stat-label">${esc(t('f_learn_t'))}</div><div>${esc(t('f_learn_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_issue_t'))}</div><div>${esc(t('f_issue_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_track_t'))}</div><div>${esc(t('f_track_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_resolve_t'))}</div><div>${esc(t('f_resolve_d'))}</div></div>
+      <div class="stat"><div class="stat-label">${esc(t('f_record_t'))}</div><div>${esc(t('f_record_d'))}</div></div>
     </section>
     <section class="card section">
       <h2>${esc(t('cta_login'))}</h2>

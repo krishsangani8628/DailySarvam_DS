@@ -48,7 +48,7 @@ test('service worker: every precached shell file exists', () => {
 });
 
 test('html pages: skip link, main landmark, nav landmark and module script present', () => {
-  const pages = ['index.html', 'dashboard.html', 'money.html', 'family.html', 'business.html', 'organisation.html', 'learn.html', 'more.html'];
+  const pages = ['index.html', 'dashboard.html', 'money.html', 'family.html', 'business.html', 'organisation.html', 'learn.html', 'more.html', 'report.html', 'issues.html', 'issue.html', 'records.html'];
   for (const p of pages) {
     const html = read(p);
     assert.match(html, /class="skip-link"/, p);
