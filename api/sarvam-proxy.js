@@ -14,7 +14,7 @@
 // Flow: Authorization: Bearer <supabase JWT> → verify user → per-user daily quota (api_usage,
 //       charged by the SECURITY DEFINER RPC consume_api_call) → size limit → Sarvam call → masked error.
 
-export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed'];
+export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed', 'doc_extract', 'dictate', 'decisions'];
 export const QUOTA_PER_DAY = 50;
 export const MAX_TEXT = 4000;
 export const MAX_TTS_TEXT = 2500;
@@ -30,6 +30,9 @@ const TTS_SPEAKER = 'shubh';
 const TRANSLATE_MODEL = 'mayura:v1';
 const TRANSLATE_FORMAL_MODEL = 'sarvam-translate:v1';   // 22 Indian languages, formal mode only
 const EMBED_MODEL = 'embeddinggemma-2';
+const DOC_AI_MODEL = 'sarvam-vision-v1';                // Document AI extract (Sarvam Vision), receipt fields
+const DICTATE_MODEL = 'dictate-v1-2026-11-05';          // Dictate clip → text
+const PRISM_MODEL = 'sarvam-prism';                     // Decisions API (systemone), question types noul / choice / score
 
 export function evaluateQuota(used, limit = QUOTA_PER_DAY) {
   const u = Number.isFinite(Number(used)) ? Number(used) : 0;
@@ -83,7 +86,6 @@ export function parseExtractJson(content) {
     category: x.category ? String(x.category).slice(0, 60) : null
   })).filter((x) => x.title);
 }
-
 export function buildExtractMessages(text, lang, nowIso) {
   const system = [
     'You extract everyday commitments from Indian language text (Gujarati, Hindi, English, code-mixed).',
@@ -97,7 +99,6 @@ export function buildExtractMessages(text, lang, nowIso) {
     { role: 'user', content: `Language: ${lang || 'gu'}. Text: ${text}` }
   ];
 }
-
 // Embeddings API needs one prefix per text: documents use "title: none | text: ".
 export function buildEmbedInputs(texts) {
   const arr = Array.isArray(texts) ? texts : [];
@@ -105,7 +106,6 @@ export function buildEmbedInputs(texts) {
     .map((t) => 'title: none | text: ' + clampText(String(t || ''), 2000))
     .filter((s) => s.length > 'title: none | text: '.length);
 }
-
 export function buildFeedbackMessages(scenario, transcript, lang) {
   const system = [
     'You are a friendly coach for everyday Indian-language speaking practice.',
@@ -320,6 +320,69 @@ export default async function handler(req, res) {
         due: clampText(String(payment.due || ''), 40)
       }, body.lang), 400);
       out = { draft: content.slice(0, 800) };
+    } else if (action === 'doc_extract') {
+      // Document AI extract (Sarvam Vision) — receipt photo (PNG/JPEG) → the five receipt fields.
+      const image = typeof body.image_base64 === 'string' ? body.image_base64 : '';
+      if (!image) return json(res, 400, { error: 'IMAGE_REQUIRED' });
+      if (image.length > MAX_AUDIO_B64) return json(res, 413, { error: 'IMAGE_TOO_LARGE' });   // same 2 MB base64 ceiling
+      const rawMime = String(body.mime || '').toLowerCase().trim();
+      const mime = rawMime === '' ? 'image/jpeg'
+        : (rawMime === 'image/png' ? 'image/png' : ((rawMime === 'image/jpeg' || rawMime === 'image/jpg') ? 'image/jpeg' : ''));
+      if (!mime) return json(res, 400, { error: 'UNSUPPORTED_MIME' });   // jpeg/png only
+      const buf = Buffer.from(image, 'base64');
+      // UNCERTAIN SHAPE: Sarvam's Document AI extract job contract is documented only as
+      // POST /doc-ai/v1/job/extract with the Sarvam Vision model and JSON/CSV/XLSX output — the exact
+      // request field names (file vs base64, where the field schema goes) and the response envelope are
+      // not pinned down in the docs we have. So: send the documented parts (multipart file + model +
+      // JSON output + the receipt field schema), then read the answer defensively (parseDocFields
+      // accepts fields/result/output/data envelopes) and turn ANY non-2xx into { error: 'UPSTREAM_ERROR' }
+      // instead of a Sarvam status code, so a wrong guess here cannot surface upstream detail.
+      const form = new FormData();
+      form.append('file', new Blob([buf], { type: mime }), mime === 'image/png' ? 'receipt.png' : 'receipt.jpg');
+      form.append('model', DOC_AI_MODEL);
+      form.append('output_format', 'json');
+      form.append('schema', JSON.stringify(RECEIPT_SCHEMA));
+      const r = await sarvamFetch('/doc-ai/v1/job/extract', SARVAM_API_KEY, { method: 'POST', body: form });
+      if (!r.ok) return json(res, 502, { error: 'UPSTREAM_ERROR' });
+      let data = null;
+      try { data = await r.json(); } catch { return json(res, 502, { error: 'UPSTREAM_ERROR' }); }
+      out = { fields: parseDocFields(data) };
+    } else if (action === 'dictate') {
+      // Dictate clip (short spoken note) → text. Multipart file + model, mirroring the STT call;
+      // the exact body shape of /v2/dictate is not spelled out in the docs we have.
+      const audio = typeof body.audio_base64 === 'string' ? body.audio_base64 : '';
+      if (!audio) return json(res, 400, { error: 'AUDIO_REQUIRED' });
+      if (audio.length > MAX_AUDIO_B64) return json(res, 413, { error: 'AUDIO_TOO_LARGE' });
+      const mime = /^audio\/[a-z0-9.+-]+$/i.test(String(body.mime || '')) ? body.mime : 'audio/webm';
+      const buf = Buffer.from(audio, 'base64');
+      const form = new FormData();
+      form.append('file', new Blob([buf], { type: mime }), 'dictate.webm');
+      form.append('model', DICTATE_MODEL);
+      form.append('language_code', /^[a-z]{2}-IN$/.test(String(body.language_code || '')) ? body.language_code : 'gu-IN');
+      const r = await sarvamFetch('/v2/dictate', SARVAM_API_KEY, { method: 'POST', body: form });
+      if (!r.ok) throw Object.assign(new Error('SARVAM'), { status: r.status });
+      const data = await r.json();
+      out = { text: String(data.text || data.transcript || '').slice(0, MAX_TEXT) };
+    } else if (action === 'decisions') {
+      // Decisions API (systemone): one question, type noul | choice | score, optional options.
+      const question = clampText(body.question, 1000);
+      if (!question) return json(res, 400, { error: 'TEXT_REQUIRED' });
+      const type = ['noul', 'choice', 'score'].includes(String(body.type)) ? String(body.type) : 'noul';
+      const options = Array.isArray(body.options)
+        ? body.options.slice(0, 10).map((o) => clampText(String(o == null ? '' : o), 200)).filter(Boolean)
+        : [];
+      if (type === 'choice' && options.length < 2) return json(res, 400, { error: 'OPTIONS_REQUIRED' });
+      const payload = { model: PRISM_MODEL, question, type };
+      if (options.length) payload.options = options;
+      const r = await sarvamFetch('/v2/systemone', SARVAM_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw Object.assign(new Error('SARVAM'), { status: r.status });
+      const data = await r.json();
+      const raw = data && typeof data === 'object' && 'result' in data ? data.result : (data === undefined ? null : data);
+      out = { result: typeof raw === 'string' ? raw.slice(0, 2000) : (raw === undefined ? null : raw) };
     }
 
     // 4) nothing to write here: step 3 already charged this call atomically (consume_api_call).
@@ -330,4 +393,58 @@ export default async function handler(req, res) {
     console.error('sarvam-proxy:', action, 'status', status); // no secrets, no PII
     return json(res, 502, { error: maskError(status) });
   }
+}
+
+// --- new upstream helpers (kept below the handler so the README line refs above stay valid) ---
+
+// Receipt field schema for Document AI extract: the five fields the receipt screen reads.
+export const RECEIPT_SCHEMA = {
+  fields: [
+    { name: 'merchant', type: 'string', description: 'Shop or vendor name printed on the receipt' },
+    { name: 'date', type: 'string', description: 'Receipt date, ISO-8601 (YYYY-MM-DD) when readable' },
+    { name: 'amount', type: 'number', description: 'Total amount paid, in rupees' },
+    { name: 'tax', type: 'number', description: 'Tax / GST amount, in rupees' },
+    { name: 'items', type: 'array', description: 'Line items: name, quantity, amount' }
+  ]
+};
+
+// Read a Document AI extract response into the five receipt fields. The response envelope is not
+// documented precisely, so accept the likely shapes: { fields }, { result }, { output },
+// { data: { ... } } — and a [{ key/name, value }] field list — and never throw on a surprise.
+export function parseDocFields(data) {
+  const out = { merchant: null, date: null, amount: null, tax: null, items: [] };
+  if (!data || typeof data !== 'object') return out;
+  const root = data.data && typeof data.data === 'object' && !Array.isArray(data.data) ? data.data : data;
+  let src = root.fields || root.result || root.output || root.extracted || root;
+  if (Array.isArray(src)) {
+    const flat = {};
+    for (const e of src) {
+      if (e && typeof e === 'object') flat[String(e.key || e.name || e.field || '')] = e.value !== undefined ? e.value : e.text;
+    }
+    src = flat;
+  }
+  if (!src || typeof src !== 'object') return out;
+  const str = (v) => (v == null || v === '' ? null : String(typeof v === 'object' ? (v.value !== undefined ? v.value : '') : v).slice(0, 200) || null);
+  const num = (v) => {
+    const raw = v && typeof v === 'object' ? v.value : v;
+    if (raw == null || raw === '') return null;
+    const n = Number(String(raw).replace(/[^0-9.\-]/g, ''));
+    return Number.isFinite(n) ? n : null;
+  };
+  out.merchant = str(src.merchant !== undefined ? src.merchant : src.vendor);
+  out.date = str(src.date !== undefined ? src.date : src.receipt_date);
+  out.amount = num(src.amount !== undefined ? src.amount : src.total);
+  out.tax = num(src.tax !== undefined ? src.tax : src.gst);
+  const items = Array.isArray(src.items) ? src.items.slice(0, 50) : [];
+  out.items = items.map((it) => {
+    if (it && typeof it === 'object') {
+      return {
+        name: String(it.name || it.item || it.description || '').slice(0, 120),
+        quantity: num(it.quantity !== undefined ? it.quantity : it.qty),
+        amount: num(it.amount !== undefined ? it.amount : it.price)
+      };
+    }
+    return { name: String(it == null ? '' : it).slice(0, 120), quantity: null, amount: null };
+  }).filter((it) => it.name);
+  return out;
 }

@@ -267,5 +267,11 @@
  "rep_notify_on": "Notifications are on",
  "rep_notify_no": "Notifications are off on this device",
  "rep_no_data": "No data in this period",
- "rep_goal": "Savings goal (₹)"
+ "rep_goal": "Savings goal (₹)",
+ "rec_label": "Repeat",
+ "rec_none": "Once",
+ "rec_daily": "Daily",
+ "rec_weekly": "Weekly",
+ "rec_monthly": "Monthly",
+ "rec_every_n": "Every {n} days"
 }

@@ -10,6 +10,7 @@ import { db, isLocal } from './supabase.js';
 import { state, esc, toast, onRerender, openVoiceSheet, paymentCard, showFollowup, chipClass, fmtDue, loadMembers } from './app.js';
 import { isOverdue, toInsert } from './commitments.js';
 import { formatINR, pendingPayments, sumAmounts } from './expenses.js';
+import { buildExport, expensesToCsv, downloadText } from './export.js';
 
 function taskRow(c) {
   const over = isOverdue(c, new Date());
@@ -26,6 +27,16 @@ function taskRow(c) {
     </div>
     ${done ? '' : `<button class="btn btn-sm" data-done="${esc(c.id)}">${esc(t('money_mark_done'))}</button>`}
   </div>`;
+}
+
+// Recurrence labels live in i18n as rec_none / rec_daily / rec_weekly / rec_monthly
+// (plus rec_label for the field caption); fall back to the key-free English word if a
+// language file has not been updated yet.
+function recText(kind) {
+  const key = 'rec_' + kind;
+  const s = t(key);
+  if (s !== key) return s;
+  return { label: 'Repeat', none: 'Does not repeat', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' }[kind] || '';
 }
 
 function memberBars(tasks, members, now) {
@@ -99,6 +110,13 @@ export async function renderWorkspace() {
           <label class="field"><span>${esc(t('money_due'))}</span><input type="datetime-local" name="due"></label>
           <label class="field"><span>${esc(t('ws_assign_to'))}</span><select name="assign"><option value="">${esc(t('ws_unassigned'))}</option>${memberOptions}</select></label>
         </div>
+        <label class="field"><span>${esc(recText('label'))}</span>
+          <select name="repeat">
+            <option value="">${esc(recText('none'))}</option>
+            <option value="daily">${esc(recText('daily'))}</option>
+            <option value="weekly">${esc(recText('weekly'))}</option>
+            <option value="monthly">${esc(recText('monthly'))}</option>
+          </select></label>
         <button class="btn btn-primary" type="submit">${esc(t('add'))}</button>
       </form>
     </section>
@@ -122,10 +140,21 @@ export async function renderWorkspace() {
     const f = e.target;
     const title = f.title.value.trim();
     if (!title) return;
+    const dueDate = f.due.value ? new Date(f.due.value) : null;
+    const repeat = f.repeat.value;
+    const meta = {};
+    if (repeat === 'daily' || repeat === 'weekly' || repeat === 'monthly') {
+      const base = dueDate || new Date();
+      const rule = { type: repeat, interval: 1 };
+      if (repeat === 'weekly') rule.weekday = base.getDay();
+      if (repeat === 'monthly') rule.day = base.getDate();
+      meta.recurrence = rule;
+    }
     const row = toInsert({
       kind: 'task', title,
-      due_at: f.due.value ? new Date(f.due.value).toISOString() : null,
-      assigned_to: f.assign.value || null, status: 'pending'
+      due_at: dueDate ? dueDate.toISOString() : null,
+      assigned_to: f.assign.value || null, status: 'pending',
+      meta
     }, { workspace_id: ws.id, created_by: state.user.id, source: 'manual' });
     try { await db.insertCommitments([row]); toast(t('confirm_saved')); renderWorkspace(); }
     catch { toast(t('error_generic')); }
@@ -209,6 +238,14 @@ export async function renderMore() {
     </section>
 
     <section class="card section">
+      <h2>${esc(t('rep_export'))}</h2>
+      <div class="row">
+        <button class="btn btn-sm" id="more-export-json">${esc(t('rep_export_json'))}</button>
+        <button class="btn btn-sm" id="more-export-csv">${esc(t('rep_export_csv'))}</button>
+      </div>
+    </section>
+
+    <section class="card section">
       <h2>${esc(t('nav_service'))}</h2>
       <p class="muted">${esc(t('sv_demo_note'))}</p>
       <a class="btn" href="service.html">${esc(t('sv_title'))}</a>
@@ -245,6 +282,32 @@ export async function renderMore() {
       await db.createWorkspace(f.kind.value, name, state.user.id);
       toast(t('confirm_saved'));
       setTimeout(() => location.reload(), 500);
+    } catch { toast(t('error_generic')); }
+  });
+  main.querySelector('#more-export-json').addEventListener('click', async () => {
+    try {
+      const [commitments, requests, vendors, bookings, memory, sessions] = await Promise.all([
+        db.listCommitments(ws.id).catch(() => []),
+        db.service.listRequests(ws.id).catch(() => []),
+        db.service.listVendors(ws.id).catch(() => []),
+        db.service.listBookings(ws.id).catch(() => []),
+        db.memory.list(ws.id).catch(() => []),
+        db.listSessions(state.user.id).catch(() => [])
+      ]);
+      const text = buildExport(
+        { commitments, service_requests: requests, vendors, bookings, memory_items: memory, learning_sessions: sessions },
+        { workspace: ws.name }
+      );
+      downloadText(`dailysarvam-${Date.now()}.json`, text, 'application/json');
+      toast(t('confirm_saved'));
+    } catch { toast(t('error_generic')); }
+  });
+  main.querySelector('#more-export-csv').addEventListener('click', async () => {
+    try {
+      const commitments = await db.listCommitments(ws.id).catch(() => []);
+      const expenses = commitments.filter((c) => c.kind === 'expense');
+      downloadText(`dailysarvam-expenses-${Date.now()}.csv`, expensesToCsv(expenses), 'text/csv');
+      toast(t('confirm_saved'));
     } catch { toast(t('error_generic')); }
   });
   main.querySelectorAll('[data-forget]').forEach((b) => b.addEventListener('click', async () => {

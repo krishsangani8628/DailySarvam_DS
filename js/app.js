@@ -14,6 +14,9 @@ import { createRecorder, transcribeBlob, browserListen, micSupported } from './v
 import { localExtract, parseExtractResponse, toInsert, summarize, isOverdue, draftFollowup } from './commitments.js';
 import { extractMemory } from './memory.js';
 import { remindersForCommitments, dueReminders, snooze } from './reminders.js';
+import { buildInsights } from './insights.js';
+import { searchAll } from './search.js';
+import { isSupported, notifyDue } from './notify.js';
 import {
   formatINR, sumAmounts, sumByCategory, monthlyTotal, budgetStatus, pendingPayments,
   paymentDirection, dateKey, CATEGORIES, CATEGORY_LABEL_KEYS
@@ -22,6 +25,8 @@ import {
 export const state = { user: null, workspaces: [], workspace: null, members: [] };
 
 let pageRerender = null;
+// Reminders already shown as a system notification this session (notifyDue skips them).
+const notifiedReminders = new Set();
 export function onRerender(fn) { pageRerender = fn; }
 
 export function $(sel, root = document) { return root.querySelector(sel); }
@@ -411,6 +416,8 @@ export function openConfirmSheet(items, opts = {}) {
     `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(t('kind_' + k))}</option>`).join('');
   const catOptions = (sel) => CATEGORIES.map((c) =>
     `<option value="${c}" ${c === sel ? 'selected' : ''}>${esc(t(CATEGORY_LABEL_KEYS[c]))}</option>`).join('');
+  const repeatOptions = (sel) => [['', 'rec_none'], ['daily', 'rec_daily'], ['weekly', 'rec_weekly'], ['monthly', 'rec_monthly']].map(([v, k]) =>
+    `<option value="${v}" ${v === (sel || '') ? 'selected' : ''}>${esc(t(k))}</option>`).join('');
 
   const rowHtml = (r, i) => `
     <div class="sheet-item" data-i="${i}">
@@ -423,7 +430,10 @@ export function openConfirmSheet(items, opts = {}) {
         <label class="field"><span>${esc(t('money_due'))}</span><input type="datetime-local" data-f="due_at" value="${esc(toLocalInput(r.due_at))}"></label>
         <label class="field"><span>${esc(t('person'))}</span><input type="text" data-f="person" value="${esc(r.person || r.counterparty || '')}"></label>
       </div>
-      <label class="field"><span>${esc(t('category'))}</span><select data-f="category">${catOptions(r.category || 'other')}</select></label>
+      <div class="sheet-grid">
+        <label class="field"><span>${esc(t('category'))}</span><select data-f="category">${catOptions(r.category || 'other')}</select></label>
+        <label class="field"><span>${esc(t('rec_label'))}</span><select data-f="repeat">${repeatOptions(r.repeat || '')}</select></label>
+      </div>
       <button class="btn btn-sm btn-ghost" data-del>${esc(t('delete'))}</button>
     </div>`;
 
@@ -466,13 +476,17 @@ export function openConfirmSheet(items, opts = {}) {
       amount: el.querySelector('[data-f="amount"]').value === '' ? null : Number(el.querySelector('[data-f="amount"]').value),
       due_at: fromLocalInput(el.querySelector('[data-f="due_at"]').value),
       person: el.querySelector('[data-f="person"]').value.trim() || null,
-      category: el.querySelector('[data-f="category"]').value || null
+      category: el.querySelector('[data-f="category"]').value || null,
+      repeat: el.querySelector('[data-f="repeat"]').value || ''
     })).filter((r) => r.title);
     if (!read.length) return;
-    const payload = read.map((r) => toInsert({
-      ...r,
-      counterparty: r.kind === 'payment' ? r.person : null
-    }, { workspace_id: state.workspace.id, created_by: state.user.id, source: opts.source || 'text' }));
+    const payload = read.map((r) => {
+      const item = { ...r, counterparty: r.kind === 'payment' ? r.person : null };
+      delete item.repeat;
+      // a chosen repeat is stored on the commitment as meta.recurrence
+      if (r.repeat) item.meta = { recurrence: { type: r.repeat, interval: 1 } };
+      return toInsert(item, { workspace_id: state.workspace.id, created_by: state.user.id, source: opts.source || 'text' });
+    });
     btn.disabled = true;
     try {
       const res = await db.insertCommitments(payload);
@@ -572,6 +586,8 @@ export async function renderDashboard() {
   let rems = [];
   try { rems = await db.reminders.list(state.workspace.id); } catch { rems = []; }
   const due = dueReminders(rems, now);
+  // one system notification per due reminder (never repeats for the same reminder)
+  if (isSupported()) notifyDue(due, Date.now(), notifiedReminders);
   const tasks = all.filter((c) => c.kind === 'task');
   const expenses = all.filter((c) => c.kind === 'expense');
   const payments = pendingPayments(all, now);
@@ -616,6 +632,13 @@ export async function renderDashboard() {
       <div class="stat"><div class="stat-label">${esc(t('home_overdue'))}</div><div class="stat-value">${s.overdue}</div></div>
     </section>
 
+    <section class="card section">
+      <h2>${esc(t('rep_search'))}</h2>
+      <label class="field"><span>${esc(t('rep_search'))}</span>
+        <input type="search" id="home-search" placeholder="${esc(t('rep_search_ph'))}" aria-label="${esc(t('rep_search'))}" autocomplete="off"></label>
+      <div class="list" id="home-search-results"></div>
+    </section>
+
     <section class="section">
       <div class="row-between"><h2>${esc(t('home_tasks'))}</h2>
         <button class="btn btn-sm" id="home-add">${esc(t('home_add_text'))}</button></div>
@@ -638,6 +661,23 @@ export async function renderDashboard() {
     </section>`;
 
   main.querySelector('#home-add').addEventListener('click', () => openVoiceSheet({ onSaved: () => renderDashboard() }));
+
+  const searchInput = main.querySelector('#home-search');
+  const searchOut = main.querySelector('#home-search-results');
+  if (searchInput && searchOut) {
+    searchInput.addEventListener('input', () => {
+      const hits = searchAll(
+        { commitments: all, serviceRequests: [], vendors: [], memory: [], sessions: [] },
+        searchInput.value, 6);
+      searchOut.innerHTML = hits.length ? hits.map((h) => `<a class="commit-card" href="${esc(h.href)}">
+        <span class="item-main">
+          <span class="commit-title">${esc(h.title)}</span>
+          ${h.subtitle ? `<span class="item-sub">${esc(h.subtitle)}</span>` : ''}
+        </span>
+      </a>`).join('') : '';
+    });
+  }
+
   setMainClick(async (e) => {
     const remDone = e.target.closest('[data-rem-done]');
     if (remDone) {
@@ -693,6 +733,7 @@ export async function renderMoney() {
   const payable = pending.filter((p) => paymentDirection(p) === 'payable');
   const cats = sumByCategory(expenses.filter((c) => dateKey(c.due_at || c.created_at).startsWith(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)));
   const maxCat = Math.max(1, ...cats.map((c) => c.total));
+  const insights = buildInsights({ expenses, budget: getBudget() }, new Date());
 
   main.innerHTML = `
     <section class="hero">
@@ -717,6 +758,14 @@ export async function renderMoney() {
         <input type="number" min="0" step="100" id="budget-input" value="${budget || ''}" aria-label="${esc(t('money_budget'))}" placeholder="${esc(t('money_budget'))}">
         <button class="btn" type="submit">${esc(t('money_set_budget'))}</button>
       </form>
+    </section>
+
+    <section class="card section">
+      <h2>${esc(t('rep_insights'))}</h2>
+      ${insights.length ? `<div class="list">${insights.map((i) => `<div class="expense-row">
+        <div>${esc(i.note)}</div>
+        <div class="expense-amount">${esc(i.value)}</div>
+      </div>`).join('')}</div>` : `<p class="muted">${esc(t('rep_no_data'))}</p>`}
     </section>
 
     <section class="card section">
