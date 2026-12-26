@@ -1,0 +1,12 @@
+{
+  "name": "dailysarvam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DailySarvam — free, open-source, voice-first everyday memory (vanilla HTML/CSS/JS PWA).",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "test": "node --test tests/",
+    "check": "node --check js/app.js && node --check js/config.js && node --check js/i18n.js && node --check js/supabase.js && node --check js/sarvam.js && node --check js/voice.js && node --check js/commitments.js && node --check js/expenses.js && node --check js/workspace.js && node --check js/learning.js && node --check api/sarvam-proxy.js && node --check service-worker.js"
+  }
+}
