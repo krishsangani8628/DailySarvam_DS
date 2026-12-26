@@ -5832,3 +5832,539 @@ Why: user asked for 50+ sub-agents in batches of 8 to complete the remaining Sar
 - 2026-12-26 22:14 IST · `research/competitors/service-marketplaces.md` · NEW file (48 lines) — before: (did not exist) → after: new file
 - 2026-12-26 22:14 IST · `research/competitors/valo.md` · NEW file (38 lines) — before: (did not exist) → after: new file
 - 2026-12-26 22:14 IST · `research/competitors/wise-home-wizy.md` · NEW file (42 lines) — before: (did not exist) → after: new file
+
+## 2026-12-26 22:36 IST — commit b7cf070 — message: Updated
+
+### api/sarvam-proxy.js — modified
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 6 (before) → line 6 (after)
+  before:
+  ```
+  //   SUPABASE_ANON_KEY  — public anon key (used with the caller's JWT for RLS-checked reads)
+  ```
+  after:
+  ```
+  //   SUPABASE_ANON_KEY  — public anon key (used with the caller's JWT: /auth/v1/user + the quota RPC)
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 8 (before) → line 8 (after)
+  before:
+  ```
+  // Flow: Authorization: Bearer <supabase JWT> → verify user → per-user daily quota (api_usage)
+  //       → input size limit → Sarvam call → masked error. No audio or text is stored.
+  ```
+  after:
+  ```
+  // Flow: Authorization: Bearer <supabase JWT> → verify user → per-user daily quota (api_usage,
+  //       charged by the SECURITY DEFINER RPC consume_api_call) → size limit → Sarvam call → masked error.
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 147 (before) → line 147 (after)
+  before:
+  ```
+  async function readUsage(url, anonKey, token, userId, day) {
+    try {
+      const res = await supabaseFetch(url, anonKey, token, `/rest/v1/api_usage?user_id=eq.${encodeURIComponent(userId)}&day=eq.${day}&select=calls`);
+      if (!res.ok) return 0;
+      const rows = await res.json();
+      return Array.isArray(rows) && rows[0] ? Number(rows[0].calls) || 0 : 0;
+    } catch { return 0; }
+  ```
+  after:
+  ```
+  export function quotaFromRow(row, limit = QUOTA_PER_DAY) {
+    const r = Array.isArray(row) ? row[0] : row;
+    const used = Number(r && r.used) || 0;
+    const rawLim = Number(r && r.lim);
+    const lim = Number.isFinite(rawLim) && rawLim > 0 ? rawLim : (Number(limit) > 0 ? Number(limit) : QUOTA_PER_DAY);
+    return { allowed: !!(r && r.allowed), used, limit: lim, remaining: Math.max(lim - used, 0) };
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 155 (before) → line 154 (after)
+  before:
+  ```
+  
+  async function bumpUsage(url, anonKey, token, userId, day, calls) {
+  ```
+  after:
+  ```
+  // Charge one call atomically in Postgres (migration 0005): no client write, no race, fails closed.
+  async function consumeApiCall(url, anonKey, token, limit = QUOTA_PER_DAY) {
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 158 (before) → line 157 (after)
+  before:
+  ```
+      await supabaseFetch(url, anonKey, token, '/rest/v1/api_usage?on_conflict=user_id,day', {
+  ```
+  after:
+  ```
+      const res = await supabaseFetch(url, anonKey, token, '/rest/v1/rpc/consume_api_call', {
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 160 (before) → line 159 (after)
+  before:
+  ```
+        headers: { Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ user_id: userId, day, calls })
+  ```
+  after:
+  ```
+        body: JSON.stringify({ p_limit: limit })
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 163 (before) → line 161 (after)
+  before:
+  ```
+    } catch { /* quota bookkeeping must never break a user request */ }
+  ```
+  after:
+  ```
+      if (!res.ok) return { allowed: false, used: limit, limit, remaining: 0 };
+      return quotaFromRow(await res.json(), limit);
+    } catch { return { allowed: false, used: limit, limit, remaining: 0 }; }
+  ```
+- 2026-12-26 22:36 IST · `api/sarvam-proxy.js` · line 223 (before) → line 223 (after)
+  before:
+  ```
+    // 3) quota — per user per day (IST day)
+    const day = istDayString(new Date());
+    const used = await readUsage(SUPABASE_URL, SUPABASE_ANON_KEY, token, user.id, day);
+    const quota = evaluateQuota(used, QUOTA_PER_DAY);
+  ```
+  after:
+  ```
+    // 3) quota — per user per day (IST day). Migration 0005 moved the counter behind a
+    //    SECURITY DEFINER RPC so the caller's JWT can no longer reset api_usage; this charges
+    //    the call atomically and fails closed (429) if the RPC is unreachable.
+    const quota = await consumeApiCall(SUPABASE_URL, SUPABASE_ANON_KEY, token, QUOTA_PER_DAY);
+  ```
+### js/app.js — modified
+- 2026-12-26 22:36 IST · `js/app.js` · line 3 (before) → line 4 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  import { localeFor } from './locale.js';
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 115 (before) → line 117 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+        banner.setAttribute('role', 'status');
+        banner.setAttribute('aria-live', 'polite');
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 253 (before) → line 256 (after)
+  before:
+  ```
+    const time = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  ```
+  after:
+  ```
+    const time = d.toLocaleTimeString(localeFor(), { hour: '2-digit', minute: '2-digit' });
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 255 (before) → line 258 (after)
+  before:
+  ```
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' + time;
+  ```
+  after:
+  ```
+    return d.toLocaleDateString(localeFor(), { day: '2-digit', month: 'short' }) + ' ' + time;
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 440 (before) → line 443 (after)
+  before:
+  ```
+    const close = bindSheet(backdrop);
+  ```
+  after:
+  ```
+    const close = bindSheet(backdrop, backdrop.querySelector('#cs-rows input, #cs-rows select, #cs-rows textarea'));
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 546 (before) → line 549 (after)
+  before:
+  ```
+      const wd = x.d.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN', { weekday: 'short' });
+  ```
+  after:
+  ```
+      const wd = x.d.toLocaleDateString(localeFor(getLang()), { weekday: 'short' });
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 578 (before) → line 581 (after)
+  before:
+  ```
+    const dateStr = now.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN',
+  ```
+  after:
+  ```
+    const dateStr = now.toLocaleDateString(localeFor(getLang()),
+  ```
+- 2026-12-26 22:36 IST · `js/app.js` · line 794 (before) → line 797 (after)
+  before:
+  ```
+          amount: p.amount || 0, due: p.due_at ? new Date(p.due_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
+  ```
+  after:
+  ```
+          amount: p.amount || 0, due: p.due_at ? new Date(p.due_at).toLocaleDateString(localeFor(getLang()), { day: '2-digit', month: 'short', year: 'numeric' }) : ''
+  ```
+### js/commitments.js — modified
+- 2026-12-26 22:36 IST · `js/commitments.js` · line 4 (before) → line 5 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  import { localeFor } from './locale.js';
+  ```
+- 2026-12-26 22:36 IST · `js/commitments.js` · line 280 (before) → line 281 (after)
+  before:
+  ```
+    const dueStr = due ? due.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+  ```
+  after:
+  ```
+    const dueStr = due ? due.toLocaleDateString(localeFor(lang), { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+  ```
+- 2026-12-26 22:36 IST · `js/export.js` · NEW file (130 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `js/insights.js` · NEW file (243 lines) — before: (did not exist) → after: new file
+### js/learning.js — modified
+- 2026-12-26 22:36 IST · `js/learning.js` · line 2 (before) → line 3 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  import { localeFor } from './locale.js';
+  ```
+- 2026-12-26 22:36 IST · `js/learning.js` · line 54 (before) → line 55 (after)
+  before:
+  ```
+        return `<div class="item"><div class="item-main"><div class="item-title">${esc(s.lesson_id)}</div><div class="item-sub">${esc(d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</div></div><div class="item-side"><span class="chip">${Number(s.score) || 0}</span></div></div>`;
+  ```
+  after:
+  ```
+        return `<div class="item"><div class="item-main"><div class="item-title">${esc(s.lesson_id)}</div><div class="item-sub">${esc(d.toLocaleDateString(localeFor(getLang()), { day: '2-digit', month: 'short' }))}</div></div><div class="item-side"><span class="chip">${Number(s.score) || 0}</span></div></div>`;
+  ```
+- 2026-12-26 22:36 IST · `js/learning.js` · line 90 (before) → line 91 (after)
+  before:
+  ```
+          <button class="record-btn" id="learn-rec" aria-label="${esc(t('learn_record'))}">🎤</button>
+  ```
+  after:
+  ```
+          <button class="record-btn" id="learn-rec" aria-label="${esc(t('mic_record_start'))}">🎤</button>
+  ```
+- 2026-12-26 22:36 IST · `js/learning.js` · line 110 (before) → line 112 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+    const setRecLabel = (recording) => recBtn.setAttribute('aria-label', t(recording ? 'mic_record_stop' : 'mic_record_start'));
+  ```
+- 2026-12-26 22:36 IST · `js/learning.js` · line 118 (before) → line 120 (after)
+  before:
+  ```
+        recBtn.classList.remove('recording'); recBtn.textContent = '🎤';
+  ```
+  after:
+  ```
+        recBtn.classList.remove('recording'); recBtn.textContent = '🎤'; setRecLabel(false);
+  ```
+- 2026-12-26 22:36 IST · `js/learning.js` · line 139 (before) → line 141 (after)
+  before:
+  ```
+        recBtn.classList.add('recording'); recBtn.textContent = '⏹';
+  ```
+  after:
+  ```
+        recBtn.classList.add('recording'); recBtn.textContent = '⏹'; setRecLabel(true);
+  ```
+- 2026-12-26 22:36 IST · `js/locale.js` · NEW file (136 lines) — before: (did not exist) → after: new file
+### js/memory.js — modified
+- 2026-12-26 22:36 IST · `js/memory.js` · line 10 (before) → line 10 (after)
+  before:
+  ```
+  const SHOP_RE = /(?:મારી|મારો|मेरी|मेरा|my)\s+(દુકાન|ધંધો|દવાખાનું|પાર્લર|shop|store|business|studio)\s*(?:નું નામ|का नाम|named)?\s*([\p{L}\p{M}\d][\p{L}\p{M}\d\s&.'-]{0,40})?/iu;
+  const FAMILY_WORDS = /(મમ્મી|પપ્પા|દાદા|દાદી|ભાઈ|બહેન|પત્ની|પતિ|દીકરો|દીકરી|मम्मी|पापा|भाई|बहन|पत्नी|पति|mom|dad|wife|husband|son|daughter)/iu;
+  ```
+  after:
+  ```
+  // The shop label must be the actual name: an optional "name is" marker, then a label that
+  // ends at a copula or punctuation — never the rest of the predicate.
+  const SHOP_RE = /(?:મારી|મારો|મારું|मेरी|मेरा|my)\s+(દુકાન|ધંધો|દવાખાનું|પાર્લર|shop|store|business|studio)\s*(?:નું\s+નામ|का\s+नाम|named|name\s+is)?\s*(?:is|છે|है)?\s*[:=]?\s*([\p{L}\p{M}][\p{L}\p{M}\d\s&.'-]{0,40}?)(?=\s*(?:છે|છ|है)|[.,!।]|$)/iu;
+  const NEG_RE = /(?<![\p{L}\p{M}])(?:not|no|never|isn't|wasn't|doesn't|don't|didn't)(?![\p{L}\p{M}])|નથી|नहीं|नही/iu;
+  // Indic family words stay suffix-tolerant ("મમ્મીની" must match); Latin needs word boundaries
+  // so "reason"/"season" are not a son.
+  const FAMILY_WORDS = /(મમ્મી|પપ્પા|દાદા|દાદી|ભાઈ|બહેન|પત્ની|પતિ|દીકરો|દીકરી|मम्मी|पापा|भाई|बहन|पत्नी|पति)/u;
+  const FAMILY_EN_RE = /(?<![\p{L}\p{M}])(mom|dad|wife|husband|son|daughter)(?![\p{L}\p{M}])/iu;
+  const QUESTION_RE = /[?？]/u;
+  const INTERROGATIVE_START_RE = /^\s*(?:do|did|does|can|could|would|will|are|is|was|were|what|when|where|who|which|how|why)\b/iu;
+  ```
+- 2026-12-26 22:36 IST · `js/memory.js` · line 23 (before) → line 32 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+    // A question is never a memory fact — never turn "Do you remember…?" into a commitment.
+    if (QUESTION_RE.test(s) || INTERROGATIVE_START_RE.test(s)) return out;
+  ```
+- 2026-12-26 22:36 IST · `js/memory.js` · line 33 (before) → line 43 (after)
+  before:
+  ```
+      let label = clean(shop[2] || '').replace(/\s+(?:છે|છ|है|hai)$/i, '').trim();
+      if (!label) label = clean(shop[1]);
+      if (label) out.push({ kind: 'business', key: 'business_name', text_value: label, confidence: 0.85 });
+  ```
+  after:
+  ```
+      const label = clean(shop[2] || '').replace(/\s+(?:છે|છ|है|hai)$/i, '').trim();
+      if (label && !NEG_RE.test(label) && label.split(/\s+/).filter(Boolean).length <= 4) {
+        out.push({ kind: 'business', key: 'business_name', text_value: label, confidence: 0.85 });
+      }
+  ```
+- 2026-12-26 22:36 IST · `js/memory.js` · line 38 (before) → line 49 (after)
+  before:
+  ```
+    if (FAMILY_WORDS.test(s)) {
+      const person = s.match(FAMILY_WORDS)[1];
+      if (person) out.push({ kind: 'household', key: 'person', text_value: person, confidence: 0.6 });
+  ```
+  after:
+  ```
+    // One household key per person, so one family member never overwrites another.
+    const persons = new Set();
+    for (const re of [FAMILY_WORDS, FAMILY_EN_RE]) {
+      for (const m of s.matchAll(new RegExp(re.source, `${re.flags}g`))) if (m[1]) persons.add(m[1]);
+    }
+    for (const person of persons) {
+      out.push({ kind: 'household', key: `household:person:${person.toLowerCase()}`, text_value: person, confidence: 0.6 });
+  ```
+- 2026-12-26 22:36 IST · `js/notify.js` · NEW file (104 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `js/receipt.js` · NEW file (503 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `js/recurrence.js` · NEW file (155 lines) — before: (did not exist) → after: new file
+### js/reminders.js — modified
+- 2026-12-26 22:36 IST · `js/reminders.js` · line 2 (before) → line 2 (after)
+  before:
+  ```
+  // A task with a due date gets one reminder at that time; the dashboard shows what is due.
+  ```
+  after:
+  ```
+  // A task or a payment with a due date gets one reminder at that time; the dashboard shows what is due.
+  ```
+- 2026-12-26 22:36 IST · `js/reminders.js` · line 6 (before) → line 6 (after)
+  before:
+  ```
+  // Build the reminder rows for newly saved commitments (tasks with a due date only).
+  export function remindersForCommitments(rows, now = new Date()) {
+    const out = [];
+    for (const r of rows || []) {
+      if (!r || r.kind !== 'task' || !r.due_at) continue;
+      const at = new Date(r.due_at);
+      if (Number.isNaN(at.getTime())) continue;
+      if (at.getTime() < now.getTime() - 24 * 3600 * 1000) continue; // a long-past task needs no ping
+      out.push({
+        workspace_id: r.workspace_id,
+  ```
+  after:
+  ```
+  // Build one reminder row for a commitment (a task, or a payment) that has a due date.
+  export function reminderFor(row, now = new Date()) {  // task, or a payment, with a due date
+    if (!row || !row.id || !row.due_at || (row.kind !== 'task' && row.kind !== 'payment')) return null;
+    const at = new Date(row.due_at);
+    if (Number.isNaN(at.getTime()) || at.getTime() < now.getTime() - 24 * 3600 * 1000) return null; // long-past needs no ping
+    return {
+      workspace_id: row.workspace_id,
+      commitment_id: row.id,
+      title: String(row.title || 'કામ').slice(0, 120),
+      remind_at: at.toISOString(),
+  ```
+- 2026-12-26 22:36 IST · `js/reminders.js` · line 25 (before) → line 21 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  // Build the reminder rows for newly saved commitments.
+  export const remindersForCommitments = (rows, now = new Date()) => (rows || []).map((r) => reminderFor(r, now)).filter(Boolean);
+  
+  // The still-open reminders (scheduled or snoozed) of one commitment — used to cancel them when
+  // the task is marked done. Returns [] for a missing id, so a null commitment_id never matches.
+  export const openRemindersFor = (list, id) => !id ? [] : (list || []).filter((r) => r.commitment_id === id && (r.status === 'scheduled' || r.status === 'snoozed'));
+  
+  ```
+- 2026-12-26 22:36 IST · `js/reminders.js` · line 43 (before) → line 46 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  // Snoozing moves remind_at forward but keeps the first remind_at in original_remind_at (set once,
+  // so a second snooze does not overwrite the original time).
+  ```
+- 2026-12-26 22:36 IST · `js/reminders.js` · line 45 (before) → line 49 (after)
+  before:
+  ```
+    return { ...reminder, status: 'snoozed', remind_at: new Date(now.getTime() + minutes * 60000).toISOString() };
+  ```
+  after:
+  ```
+    return { ...reminder, status: 'snoozed',
+      original_remind_at: reminder.original_remind_at || reminder.remind_at, // set once
+      remind_at: new Date(now.getTime() + minutes * 60000).toISOString() };
+  ```
+- 2026-12-26 22:36 IST · `js/reports.js` · NEW file (179 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `js/search.js` · NEW file (298 lines) — before: (did not exist) → after: new file
+### js/service.js — modified
+- 2026-12-26 22:36 IST · `js/service.js` · line 5 (before) → line 5 (after)
+  before:
+  ```
+  import { t } from './i18n.js';
+  ```
+  after:
+  ```
+  import { t, getLang } from './i18n.js';
+  import { localeFor } from './locale.js';
+  ```
+- 2026-12-26 22:36 IST · `js/service.js` · line 24 (before) → line 25 (after)
+  before:
+  ```
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  ```
+  after:
+  ```
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(localeFor(getLang()), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  ```
+### js/supabase.js — modified
+- 2026-12-26 22:36 IST · `js/supabase.js` · line 273 (before) → line 273 (after)
+  before:
+  ```
+          let q = c.from('memory_items').select('id').eq('workspace_id', wsId).eq('kind', it.kind).eq('key', it.key);
+          q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+          const { data: found } = await q.limit(1);
+          if (found && found.length) {
+            const { error } = await c.from('memory_items').update(row).eq('id', found[0].id);
+  ```
+  after:
+  ```
+          const findId = async () => {
+            let q = c.from('memory_items').select('id').eq('workspace_id', wsId).eq('kind', it.kind).eq('key', it.key);
+            q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+            const { data } = await q.limit(1);
+            return data && data.length ? data[0].id : null;
+          };
+          const id = await findId();
+          if (id) {
+            const { error } = await c.from('memory_items').update(row).eq('id', id);
+  ```
+- 2026-12-26 22:36 IST · `js/supabase.js` · line 281 (before) → line 285 (after)
+  before:
+  ```
+            if (error) throw error;
+  ```
+  after:
+  ```
+            if (error && error.code === '23505') {          // lost the race to a concurrent writer
+              const raced = await findId();
+              if (!raced) throw error;
+              const { error: retryErr } = await c.from('memory_items').update(row).eq('id', raced);
+              if (retryErr) throw retryErr;
+            } else if (error) throw error;
+  ```
+### manifest.json — modified
+- 2026-12-26 22:36 IST · `manifest.json` · line 1 (before) → line 2 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+    "id": "/dashboard.html",
+  ```
+- 2026-12-26 22:36 IST · `manifest.json` · line 14 (before) → line 15 (after)
+  before:
+  ```
+      { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+      { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ```
+  after:
+  ```
+      {
+        "src": "icons/icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+  ```
+- 2026-12-26 22:36 IST · `manifest.json` · line 17 (before) → line 40 (after)
+  before:
+  ```
+  }
+  ```
+  after:
+  ```
+  }
+  ```
+### service-worker.js — modified
+- 2026-12-26 22:36 IST · `service-worker.js` · line 9 (before) → line 10 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+    '/js/reports.js', '/js/insights.js', '/js/export.js', '/js/search.js',
+    '/js/recurrence.js', '/js/receipt.js', '/js/notify.js', '/js/locale.js',
+  ```
+- 2026-12-26 22:36 IST · `service-worker.js` · line 41 (before) → line 43 (after)
+  before:
+  ```
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy));
+  ```
+  after:
+  ```
+          if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }  // never cache a 404/5xx page
+  ```
+- 2026-12-26 22:36 IST · `service-worker.js` · line 44 (before) → line 45 (after)
+  before:
+  ```
+        }).catch(() => caches.match('/dashboard.html')))
+  ```
+  after:
+  ```
+        }).catch(() => caches.match(url.pathname).then((page) => page || caches.match('/dashboard.html'))))
+  ```
+- 2026-12-26 22:36 IST · `service-worker.js` · line 52 (before) → line 53 (after)
+  before:
+  ```
+      }))
+  ```
+  after:
+  ```
+      }).catch(() => new Response('', { status: 504, statusText: 'OFFLINE' })))
+  ```
+- 2026-12-26 22:36 IST · `supabase/migrations/0005_quota_guard.sql` · NEW file (77 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `supabase/migrations/0006_engine_tenant_guard.sql` · NEW file (206 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `supabase/migrations/0007_reminder_guards.sql` · NEW file (28 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/export.test.js` · NEW file (140 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-commitments.test.js` · NEW file (337 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-expenses.test.js` · NEW file (251 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-i18n.test.js` · NEW file (156 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-memory.test.js` · NEW file (331 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-reminders.test.js` · NEW file (233 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-security.test.js` · NEW file (389 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/extra-service-engine.test.js` · NEW file (394 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/insights.test.js` · NEW file (204 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/locale.test.js` · NEW file (142 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/memory.extra.test.js` · NEW file (24 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/notify.test.js` · NEW file (213 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/receipt.test.js` · NEW file (304 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/recurrence.test.js` · NEW file (215 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/reports.test.js` · NEW file (201 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:36 IST · `tests/search.test.js` · NEW file (390 lines) — before: (did not exist) → after: new file
+
+## 2026-12-26 22:37 IST — commit cb0ba01 — message: Updated
+
+- 2026-12-26 22:37 IST · `tests/extra-modules-smoke.test.js` · NEW file (303 lines) — before: (did not exist) → after: new file
