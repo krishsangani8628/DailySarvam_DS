@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — Reports page logic (pure functions, no DOM, zero dependencies).
 // The helpers below mirror js/expenses.js (dateKey, sumByCategory, paymentDirection)
 // and js/commitments.js (isOverdue), kept local so this module runs standalone.

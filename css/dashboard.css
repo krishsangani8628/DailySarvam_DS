@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 /* DailySarvam — dashboard, money and workspace components */
 .hero{background:linear-gradient(160deg,var(--teal) 0%,var(--teal-dark) 100%);color:#fff;border-radius:18px;padding:1.1rem;margin-bottom:1rem}
 .hero h1{color:#fff;margin-bottom:.25rem}

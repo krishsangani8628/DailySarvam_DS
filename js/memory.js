@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — deep user memory + personalized questions (pure logic, no DOM).
 // Memory categories follow the product spec: profile, preference, household,
 // business, commitment, conversation, learning. One row per fact in memory_items.

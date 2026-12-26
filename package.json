@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "DailySarvam — free, open-source, voice-first everyday memory (vanilla HTML/CSS/JS PWA).",
-  "license": "AGPL-3.0-only",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "test": "node --test tests/",
     "check": "for f in js/*.js api/*.js service-worker.js; do node --check \"$f\" || exit 1; done && echo \"syntax ok\""

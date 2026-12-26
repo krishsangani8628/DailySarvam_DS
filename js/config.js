@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — public browser config.
 // Fill these two public values from Supabase → Project Settings → API.
 // NEVER put the service_role key or SARVAM_API_KEY in this file — SARVAM_API_KEY

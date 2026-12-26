@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — recurrence engine (pure functions, no DOM, zero dependencies).
 // A recurrence lives in commitments.meta.recurrence:
 //   { type: 'daily' | 'weekly' | 'monthly' | 'every_n_days', interval, weekday (0-6), day (1-31) }

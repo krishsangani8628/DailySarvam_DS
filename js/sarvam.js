@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — Sarvam API client. Every call goes through /api/sarvam-proxy.js
 // (the only place the SARVAM_API_KEY lives). No key, no direct Sarvam URL here.
 

@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — LEARN capability: one 5-minute voice roleplay a day + feedback + progress.
 import { t, getLang } from './i18n.js';
 import { localeFor } from './locale.js';

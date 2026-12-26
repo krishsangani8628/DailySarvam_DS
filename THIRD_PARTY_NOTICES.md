@@ -1,6 +1,6 @@
 # Third-party notices
 
-DailySarvam itself is licensed AGPL-3.0-only (`LICENSE`). No third-party source code is copied into
+DailySarvam itself is licensed under the DailySarvam Public Fork & Attribution Licence v1.0 (`LICENSE`, `COPYRIGHT.md`). No third-party source code is copied into
 this repository. The projects below were studied for ideas (see `research/`).
 
 | Project | Licence | Used how |

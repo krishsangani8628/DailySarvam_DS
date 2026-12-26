@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Krish Sangani.
+# Project: DailySarvam
+# Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+# See the root LICENSE file for applicable terms.
 """DailySarvam — vendor screening (Python serverless function on Vercel).
 
 POST /api/vendor_search

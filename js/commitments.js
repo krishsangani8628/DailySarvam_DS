@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — DO / SHARE core engine logic (pure functions, no DOM, zero dependencies).
 // One commitments table drives all four capabilities: DO=task, SAVE=expense/payment, LEARN=practice.
 

@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — local notifications (thin, safe wrapper around the browser Notification API).
 // Pure ES module, no dependencies, no DOM. Safe to import in Node where Notification is undefined:
 // every export degrades to a no-op / 'unsupported' instead of throwing.

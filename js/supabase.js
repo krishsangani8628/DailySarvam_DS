@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — data layer. Supabase (Auth + Postgres + RLS) when configured,
 // otherwise a localStorage "demo mode" adapter with the same API so the app
 // (and the acceptance tests) still work with ₹0 and no backend.

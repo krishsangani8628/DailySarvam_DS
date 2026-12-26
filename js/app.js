@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — app shell, dashboard (DO) and money (SAVE) pages, voice + confirm sheets.
 import { LANGS, LANG_NAMES } from './config.js';
 import { initI18n, t, getLang, setLang, applyI18n } from './i18n.js';

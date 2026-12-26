@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — SAVE capability logic (pure functions, no DOM, zero dependencies).
 // Used by the money page and by the tests in tests/expenses.test.js.
 

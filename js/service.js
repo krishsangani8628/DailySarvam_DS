@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 // DailySarvam — Service Execution Engine page (service.html).
 // Demo mode: vendor calls are simulated (no telephony). The state machine,
 // hard gates, ranking and the one-active-call rule follow docs/architecture.

@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
 /* DailySarvam — theme tokens + base components (warm minimal, mobile-first) */
 :root{
   --teal:#0F766E; --teal-dark:#0B5C56; --teal-soft:#E6F4F1;
