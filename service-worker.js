@@ -1,5 +1,5 @@
 /* DailySarvam service worker — cached shell, network-first API, offline-safe reads */
-const VERSION = 'ds-shell-v7';
+const VERSION = 'ds-shell-v8';
 const SHELL = [
   '/', '/index.html', '/dashboard.html', '/money.html', '/family.html', '/business.html',
   '/organisation.html', '/learn.html', '/more.html', '/service.html',
