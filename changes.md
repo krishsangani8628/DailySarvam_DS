@@ -6538,3 +6538,150 @@ Why: MODE=BUILD — wire the 8 new modules into the UI (first page using reports
   ```
     '/js/recurrence.js', '/js/receipt.js', '/js/notify.js', '/js/locale.js', '/js/reports-ui.js', '/reports.html',
   ```
+
+## 2026-12-26 23:44 IST — commit 8cf049b — message: Updated
+
+What: UI wiring for the new modules — money page insights card (js/insights.js), dashboard search card (js/search.js), dashboard notification for due reminders (js/notify.js), repeat selector in the confirm sheet (js/recurrence.js), More page export buttons (js/export.js) + repeat in the task form; 6 new i18n keys (rec_*) in 11 languages; proxy adds doc_extract (Document AI), dictate, decisions (Prism) actions.
+
+Why: MODE=BUILD — continue wiring every new module into the UI, no filtering.
+
+### README.md — modified
+- 2026-12-26 23:44 IST · `README.md` · line 57 (before) → line 57 (after)
+  before:
+  ```
+  - Every language file has the same 269 keys; `tests/i18n.test.js` fails if a language misses a key,
+  ```
+  after:
+  ```
+  - Every language file has the same 275 keys; `tests/i18n.test.js` fails if a language misses a key,
+  ```
+### api/sarvam-proxy.js — modified
+- 2026-12-26 23:44 IST · `api/sarvam-proxy.js` · line 17 (before) → line 17 (after)
+  before:
+  ```
+  export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed'];
+  ```
+  after:
+  ```
+  export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed', 'doc_extract', 'dictate', 'decisions'];
+  ```
+- 2026-12-26 23:44 IST · `api/sarvam-proxy.js` · line 32 (before) → line 33 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  const DOC_AI_MODEL = 'sarvam-vision-v1';                // Document AI extract (Sarvam Vision), receipt fields
+  const DICTATE_MODEL = 'dictate-v1-2026-11-05';          // Dictate clip → text
+  const PRISM_MODEL = 'sarvam-prism';                     // Decisions API (systemone), question types noul / choice / score
+  ```
+- 2026-12-26 23:44 IST · `api/sarvam-proxy.js` · line 86 (before) → line 88 (after)
+  before:
+  ```
+  
+  ```
+  after:
+  ```
+  ```
+- 2026-12-26 23:44 IST · `api/sarvam-proxy.js` · line 100 (before) → line 101 (after)
+  before:
+  ```
+  
+  ```
+  after:
+  ```
+  ```
+- 2026-12-26 23:44 IST · `i18n/bn.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/en.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/gu.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/hi.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/kn.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/ml.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/mr.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/or.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/pa.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/ta.json` · modified (rec_* keys added)
+- 2026-12-26 23:44 IST · `i18n/te.json` · modified (rec_* keys added)
+### js/app.js — modified
+- 2026-12-26 23:44 IST · `js/app.js` · line 16 (before) → line 17 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  import { buildInsights } from './insights.js';
+  import { searchAll } from './search.js';
+  import { isSupported, notifyDue } from './notify.js';
+  ```
+- 2026-12-26 23:44 IST · `js/app.js` · line 24 (before) → line 28 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  // Reminders already shown as a system notification this session (notifyDue skips them).
+  const notifiedReminders = new Set();
+  ```
+- 2026-12-26 23:44 IST · `js/app.js` · line 413 (before) → line 419 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+    const repeatOptions = (sel) => [['', 'rec_none'], ['daily', 'rec_daily'], ['weekly', 'rec_weekly'], ['monthly', 'rec_monthly']].map(([v, k]) =>
+      `<option value="${v}" ${v === (sel || '') ? 'selected' : ''}>${esc(t(k))}</option>`).join('');
+  ```
+- 2026-12-26 23:44 IST · `js/app.js` · line 426 (before) → line 433 (after)
+  before:
+  ```
+        <label class="field"><span>${esc(t('category'))}</span><select data-f="category">${catOptions(r.category || 'other')}</select></label>
+  ```
+  after:
+  ```
+        <div class="sheet-grid">
+          <label class="field"><span>${esc(t('category'))}</span><select data-f="category">${catOptions(r.category || 'other')}</select></label>
+          <label class="field"><span>${esc(t('rec_label'))}</span><select data-f="repeat">${repeatOptions(r.repeat || '')}</select></label>
+        </div>
+  ```
+### js/workspace.js — modified
+- 2026-12-26 23:44 IST · `js/workspace.js` · line 12 (before) → line 13 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  import { buildExport, expensesToCsv, downloadText } from './export.js';
+  ```
+- 2026-12-26 23:44 IST · `js/workspace.js` · line 30 (before) → line 32 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  // Recurrence labels live in i18n as rec_none / rec_daily / rec_weekly / rec_monthly
+  // (plus rec_label for the field caption); fall back to the key-free English word if a
+  // language file has not been updated yet.
+  function recText(kind) {
+  ```
+- 2026-12-26 23:44 IST · `js/workspace.js` · line 101 (before) → line 113 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+          <label class="field"><span>${esc(recText('label'))}</span>
+            <select name="repeat">
+              <option value="">${esc(recText('none'))}</option>
+              <option value="daily">${esc(recText('daily'))}</option>
+  ```
+- 2026-12-26 23:44 IST · `js/workspace.js` · line 124 (before) → line 143 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+      const dueDate = f.due.value ? new Date(f.due.value) : null;
+      const repeat = f.repeat.value;
+      const meta = {};
+      if (repeat === 'daily' || repeat === 'weekly' || repeat === 'monthly') {
+  ```
