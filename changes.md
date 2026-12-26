@@ -6368,3 +6368,50 @@ Why: user asked for 50+ sub-agents in batches of 8 to complete the remaining Sar
 ## 2026-12-26 22:37 IST — commit cb0ba01 — message: Updated
 
 - 2026-12-26 22:37 IST · `tests/extra-modules-smoke.test.js` · NEW file (303 lines) — before: (did not exist) → after: new file
+
+## 2026-12-26 22:57 IST — commit 4fd46a0 — message: Updated
+
+What: README.md gets the permanent 'Copyright and Ownership' block at the end (Krish Sangani, original repo link, licence, attribution, third-party, no endorsement); guard test tests/readme-footer.test.js + tests/readme-footer.txt keeps the block exact at the end.
+
+Why: owner asked for the copyright block at the end of README, to remain unchanged forever.
+
+### README.md — modified
+- 2026-12-26 22:57 IST · `README.md` · line 111 (before) → line 112 (after)
+  before:
+  ```
+  ```
+  after:
+  ```
+  
+  
+  ---
+  
+  ## Copyright and Ownership
+  
+  **DailySarvam — Original Project by Krish Sangani**
+  
+  Copyright © 2026 Krish Sangani. All rights reserved, subject to the project licence.
+  
+  Original Repository:  
+  [https://github.com/krishsangani8628/DailySarvam_DS](https://github.com/krishsangani8628/DailySarvam_DS)
+  
+  ### Project Ownership
+  
+  DailySarvam is an independently developed project. Original code, implementations, documentation and other original materials created by Krish Sangani remain protected by applicable copyright laws.
+  
+  ### Licence
+  
+  This project uses the DailySarvam Public Fork & Attribution Licence v1.0.
+  
+  Public forking and modification are permitted only subject to the terms in the LICENSE file.
+  
+  ### Attribution
+  
+  Derivative projects and authorised commercial deployments must preserve the original project attribution and source repository reference as required by the licence.
+  
+  ### Third-Party Components
+  
+  Third-party libraries, tools, APIs, models and other external components retain their respective licences and ownership rights.
+  ```
+- 2026-12-26 22:57 IST · `tests/readme-footer.test.js` · NEW file (16 lines) — before: (did not exist) → after: new file
+- 2026-12-26 22:57 IST · `tests/readme-footer.txt` · NEW file (34 lines) — before: (did not exist) → after: new file
