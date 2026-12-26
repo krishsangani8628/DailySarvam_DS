@@ -1,76 +1,59 @@
 # DailySarvam
 
-રોજિંદી જિંદગીમાં વારંવાર ભૂલી જવાય તે વસ્તુઓ — કરવાનાં કામ, ખર્ચ, લેવાના-આપવાના પૈસા અને
-બોલવાની પ્રેક્ટિસ — એક જ જગ્યાએ ગોઠવાઈ જાય, અને એ પણ પોતાની ભાષામાં બોલીને.
-એટલે કામ યાદ રહે, પૈસાનો હિસાબ સાચો રહે અને રોજ 5 મિનિટ શીખવાનું થાય.
+The things you keep forgetting every day — tasks to do, spending, money to receive and pay, and
+speaking practice — in one place, in your own language, by voice. So work stays remembered, the
+money adds up right, and five minutes of learning happens every day.
 
-**DailySarvam** એ મફત, open-source (AGPL-3.0), voice-first web app છે — ગુજરાતી, હિંદી અને
-English માં, મોબાઇલ પર ચાલે તેવી, ઇન્ટરનેટ વગર પણ ખૂલે તેવી. કોઈ paid service નથી.
+**DailySarvam** is a free, open-source (AGPL-3.0), voice-first web app in Gujarati, Hindi and
+English — built for mobile, opens even without internet. No paid service.
 
-## શું કરી શકાય
+## What you can do
 
-- **કરવાનું** — એક વાક્યમાંથી ઘણાં કામ, તારીખ અને વ્યક્તિ સાથે; પૂરું થયાનું નિશાની કરો.
-- **ખર્ચ** — રોજનો ખર્ચ, કેટેગરી, માસિક બજેટ, લેવાના-આપવાના અને યાદ કરાવવાનો સંદેશો.
-- **વહેંચો** — પરિવાર, બિઝનેસ કે સંસ્થા માટે એક વર્કસ્પેસ: સભ્યો, કામની સોંપણી, સાપ્તાહિક હિસાબ.
-- **શીખો** — રોજ 5 મિનિટનો બોલવાનો અભ્યાસ, ફીડબેક અને સ્કોર.
+- **To do** — many tasks from one sentence, with date and person; mark what is done.
+- **Spending** — daily spending, categories, monthly budget, money to receive and to pay, and a reminder message.
+- **Share** — one workspace for family, business or an organisation: members, task assignment, weekly account.
+- **Learn** — a 5-minute speaking practice every day, with feedback and a score.
 
-## કેવી રીતે વાપરવું
+## How to use
 
-1. `index.html` ખોલો → ઈમેલ પર આવેલા કોડથી લૉગિન કરો.
-2. નીચે વચ્ચેનું 🎤 દબાવો → બોલો કે લખો → જે સમજાયું તે ચકાસો અને સુધારો → પછી જ સેવ થાય.
-3. **પૈસા** → ખર્ચ, બજેટ, લેવાના-આપવાના, "યાદ કરાવો" સંદેશો.
-4. **વર્કસ્પેસ** → સભ્યો, કોડથી જોડાણ, કામ સોંપો, સાપ્તાહિક હિસાબ.
-5. **શીખો** → આજનો અભ્યાસ, જવાબ બોલો, ફીડબેક અને સ્કોર.
-6. **વધુ** → ભાષા બદલો, નવું વર્કસ્પેસ, એપ ઇન્સ્ટોલ, લૉગ આઉટ.
+1. Open `index.html` → log in with the code sent to your email.
+2. Tap the big 🎤 in the middle → speak or type → check and correct what was understood → only then it saves.
+3. **Money** → spending, budget, to receive / to pay, "remind" message.
+4. **Workspace** → members, join with a code, assign tasks, weekly account.
+5. **Learn** → today's practice, speak your answer, feedback and score.
+6. **More** → change language, new workspace, install app, log out.
 
-આ ટ્રાય કરો:
+Try these (say them in Gujarati):
 
-- "કાલે સવારે 10 વાગ્યે મિટિંગ છે, મમ્મીની દવા લેવાની છે અને Plumberને ફોન કરવો છે."
-- "આજે દૂધ અને કરિયાણું ₹450, પેટ્રોલ ₹300 અને બહારનું ખાવાનું ₹250 થયું."
-- પૈસા પેજ પર પેમેન્ટ: `ABC Stores / INV-001 / ₹12,000 / due 28 Dec / Pending`
+- "કાલે સવારે 10 વાગ્યે મિટિંગ છે, મમ્મીની દવા લેવાની છે અને Plumberને ફોન કરવો છે." → 3 tasks
+- "આજે દૂધ અને કરિયાણું ₹450, પેટ્રોલ ₹300 અને બહારનું ખાવાનું ₹250 થયું." → 3 expenses, total ₹1,000
+- On the Money page, add a payment: `ABC Stores / INV-001 / ₹12,000 / due 28 Dec / Pending`
 
-## ડાઉનલોડ કરો
+## Download
 
 ```bash
 git clone https://github.com/krishsangani8628/DailySarvam_DS.git
 cd DailySarvam_DS
-python3 -m http.server 8080        # પછી બ્રાઉઝરમાં http://localhost:8080/index.html
+python3 -m http.server 8080        # then open http://localhost:8080/index.html
 ```
 
-કોઈ build step નથી, કોઈ package install કરવાની જરૂર નથી. સેટઅપ કર્યા વગર પણ એપ ડેમો મોડમાં
-ચાલે છે (ડેટા ફક્ત એ જ ડિવાઇસમાં સચવાય છે).
+No build step, nothing to install. Without any setup the app runs in demo mode (data stays on
+that device only).
 
-## સેટઅપ (એક વાર)
+## Setup (once)
 
-1. **Supabase** માં નવો project બનાવો → SQL Editor માં `supabase/migrations/0001_init.sql` ચલાવો.
-2. Supabase → Project Settings → API માંથી **Project URL** અને **anon key** લઈને `js/config.js` માં ભરો.
-3. **Vercel** માં આ GitHub repo import કરો (Framework: *Other*, build command ખાલી) અને
-   Environment Variables માં આ નામ ઉમેરો:
+1. Create a new **Supabase** project → run `supabase/migrations/0001_init.sql` in the SQL Editor.
+2. Copy **Project URL** and **anon key** from Supabase → Project Settings → API into `js/config.js`.
+3. Import this GitHub repo into **Vercel** (Framework: *Other*, build command empty) and add these
+   names under Environment Variables:
    - `SARVAM_API_KEY`
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
-4. Supabase → Authentication → Email (OTP) ચાલુ રાખો અને Site URL માં Vercel નું domain નાખો.
+4. Keep Email (OTP) on in Supabase → Authentication, and set the Site URL to your Vercel domain.
 
-`.env.example` માં ફક્ત variable ના નામ છે — કિંમત ક્યાંય commit ન કરો.
-એ જ code કોઈપણ static host + self-hosted Supabase સાથે પણ ચાલે છે.
-
-## English
-
-DailySarvam is a free, open-source (AGPL-3.0), voice-first web app: speak in Gujarati, Hindi or
-English to track commitments, spending, payments and a daily 5-minute speaking practice. It runs
-in the browser, works offline, and needs no build step.
-
-```bash
-git clone https://github.com/krishsangani8628/DailySarvam_DS.git
-cd DailySarvam_DS
-python3 -m http.server 8080     # http://localhost:8080/index.html — demo mode works with no setup
-```
-
-Setup: create a Supabase project and run `supabase/migrations/0001_init.sql`, paste the Project URL
-and anon key into `js/config.js`, import the repo into Vercel (Framework: Other) with the
-environment variables `SARVAM_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, then enable Email OTP
-in Supabase Auth and set the Site URL to your Vercel domain. `.env.example` lists the names only.
+`.env.example` lists the variable names only — never commit the values. The same code also runs
+on any static host with a self-hosted Supabase.
 
 ## License
 
-AGPL-3.0 — `LICENSE` જુઓ.
+AGPL-3.0 — see `LICENSE`.
