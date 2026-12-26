@@ -56,8 +56,17 @@ Every commit on `main`, oldest first. Times are IST (Asia/Kolkata).
 | 47 | `8cf049b` | 2026-12-26 23:44 | Updated |
 | 48 | `43e4a40` | 2026-12-26 23:44 | Updated |
 | 49 | `090c824` | 2026-12-27 00:40 | Open Initiative: universal issue engine + voice-first problem resolution |
+| 50 | `1551e60` | 2026-12-27 00:46 | updated |
+
+| 50 | `1551e60` | 2026-12-27 00:46 | updated |
 
 ## Notes on the latest change
+
+`1551e60` — **updated** (docs only; no behaviour changed)
+
+- added `architecture.md` — the whole system on one page
+- added `commit.md` — this commit log (removed from `.gitignore` so it lives in the repo)
+- `README.md` — a "Documents" table pointing at the docs
 
 `090c824` — **Open Initiative: universal issue engine + voice-first problem resolution**
 
