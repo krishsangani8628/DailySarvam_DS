@@ -270,15 +270,24 @@ export const db = {
       let saved = 0;
       for (const it of items) {
         const row = { workspace_id: wsId, user_id: userId || null, kind: it.kind, key: it.key, text_value: it.text_value, confidence: it.confidence || 0.8, source: it.source || 'text' };
-        let q = c.from('memory_items').select('id').eq('workspace_id', wsId).eq('kind', it.kind).eq('key', it.key);
-        q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
-        const { data: found } = await q.limit(1);
-        if (found && found.length) {
-          const { error } = await c.from('memory_items').update(row).eq('id', found[0].id);
+        const findId = async () => {
+          let q = c.from('memory_items').select('id').eq('workspace_id', wsId).eq('kind', it.kind).eq('key', it.key);
+          q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+          const { data } = await q.limit(1);
+          return data && data.length ? data[0].id : null;
+        };
+        const id = await findId();
+        if (id) {
+          const { error } = await c.from('memory_items').update(row).eq('id', id);
           if (error) throw error;
         } else {
           const { error } = await c.from('memory_items').insert(row);
-          if (error) throw error;
+          if (error && error.code === '23505') {          // lost the race to a concurrent writer
+            const raced = await findId();
+            if (!raced) throw error;
+            const { error: retryErr } = await c.from('memory_items').update(row).eq('id', raced);
+            if (retryErr) throw retryErr;
+          } else if (error) throw error;
         }
         saved += 1;
       }

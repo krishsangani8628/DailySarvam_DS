@@ -7,6 +7,8 @@ const SHELL = [
   '/js/config.js', '/js/app.js', '/js/i18n.js', '/js/supabase.js', '/js/sarvam.js',
   '/js/voice.js', '/js/commitments.js', '/js/expenses.js', '/js/workspace.js', '/js/learning.js',
   '/js/service.js', '/js/service-engine.js', '/js/memory.js', '/js/reminders.js',
+  '/js/reports.js', '/js/insights.js', '/js/export.js', '/js/search.js',
+  '/js/recurrence.js', '/js/receipt.js', '/js/notify.js', '/js/locale.js',
   '/i18n/gu.json', '/i18n/hi.json', '/i18n/en.json', '/i18n/bn.json', '/i18n/ta.json',
   '/i18n/te.json', '/i18n/mr.json', '/i18n/kn.json', '/i18n/ml.json', '/i18n/pa.json', '/i18n/or.json',
   '/learn-content/lessons.json', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'
@@ -38,10 +40,9 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {                           // pages: cache-first shell, then network
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(req, copy));
+        if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }  // never cache a 404/5xx page
         return res;
-      }).catch(() => caches.match('/dashboard.html')))
+      }).catch(() => caches.match(url.pathname).then((page) => page || caches.match('/dashboard.html'))))
     );
     return;
   }
@@ -49,6 +50,6 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
-    }))
+    }).catch(() => new Response('', { status: 504, statusText: 'OFFLINE' })))
   );
 });

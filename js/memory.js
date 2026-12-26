@@ -7,8 +7,16 @@ export const MEMORY_KINDS = ['profile', 'preference', 'household', 'business', '
 const NAME_RE = /(?:મારું નામ|मेरा नाम|my name is)\s+([\p{L}\p{M}][\p{L}\p{M}\s.'-]{0,40}?)(?:\s+(?:છે|छ|है)|[.,!।]|$)/iu;
 const LIKE_GU_RE = /(?:મને|मुझे)\s+(\S+(?:\s\S+){0,3}?)\s+(?:ગમે છે|ગમે|पसंद है|पसंद)/u;
 const LIKE_EN_RE = /\bi\s+(?:like|love)\s+(.+)$/iu;
-const SHOP_RE = /(?:મારી|મારો|मेरी|मेरा|my)\s+(દુકાન|ધંધો|દવાખાનું|પાર્લર|shop|store|business|studio)\s*(?:નું નામ|का नाम|named)?\s*([\p{L}\p{M}\d][\p{L}\p{M}\d\s&.'-]{0,40})?/iu;
-const FAMILY_WORDS = /(મમ્મી|પપ્પા|દાદા|દાદી|ભાઈ|બહેન|પત્ની|પતિ|દીકરો|દીકરી|मम्मी|पापा|भाई|बहन|पत्नी|पति|mom|dad|wife|husband|son|daughter)/iu;
+// The shop label must be the actual name: an optional "name is" marker, then a label that
+// ends at a copula or punctuation — never the rest of the predicate.
+const SHOP_RE = /(?:મારી|મારો|મારું|मेरी|मेरा|my)\s+(દુકાન|ધંધો|દવાખાનું|પાર્લર|shop|store|business|studio)\s*(?:નું\s+નામ|का\s+नाम|named|name\s+is)?\s*(?:is|છે|है)?\s*[:=]?\s*([\p{L}\p{M}][\p{L}\p{M}\d\s&.'-]{0,40}?)(?=\s*(?:છે|છ|है)|[.,!।]|$)/iu;
+const NEG_RE = /(?<![\p{L}\p{M}])(?:not|no|never|isn't|wasn't|doesn't|don't|didn't)(?![\p{L}\p{M}])|નથી|नहीं|नही/iu;
+// Indic family words stay suffix-tolerant ("મમ્મીની" must match); Latin needs word boundaries
+// so "reason"/"season" are not a son.
+const FAMILY_WORDS = /(મમ્મી|પપ્પા|દાદા|દાદી|ભાઈ|બહેન|પત્ની|પતિ|દીકરો|દીકરી|मम्मी|पापा|भाई|बहन|पत्नी|पति)/u;
+const FAMILY_EN_RE = /(?<![\p{L}\p{M}])(mom|dad|wife|husband|son|daughter)(?![\p{L}\p{M}])/iu;
+const QUESTION_RE = /[?？]/u;
+const INTERROGATIVE_START_RE = /^\s*(?:do|did|does|can|could|would|will|are|is|was|were|what|when|where|who|which|how|why)\b/iu;
 const REMIND_RE = /(યાદ કરાવ|યાદ રાખ|remember|याद रख|रिमाइंड)/iu;
 const LEARN_RE = /(શીખવું છે|શીખવા છે|want to learn|सीखना चाहता)/iu;
 
@@ -21,6 +29,8 @@ export function extractMemory(text) {
   const s = String(text || '');
   const out = [];
   if (!s.trim()) return out;
+  // A question is never a memory fact — never turn "Do you remember…?" into a commitment.
+  if (QUESTION_RE.test(s) || INTERROGATIVE_START_RE.test(s)) return out;
 
   const name = s.match(NAME_RE);
   if (name) out.push({ kind: 'profile', key: 'name', text_value: clean(name[1]), confidence: 0.9 });
@@ -30,14 +40,19 @@ export function extractMemory(text) {
 
   const shop = s.match(SHOP_RE);
   if (shop) {
-    let label = clean(shop[2] || '').replace(/\s+(?:છે|છ|है|hai)$/i, '').trim();
-    if (!label) label = clean(shop[1]);
-    if (label) out.push({ kind: 'business', key: 'business_name', text_value: label, confidence: 0.85 });
+    const label = clean(shop[2] || '').replace(/\s+(?:છે|છ|है|hai)$/i, '').trim();
+    if (label && !NEG_RE.test(label) && label.split(/\s+/).filter(Boolean).length <= 4) {
+      out.push({ kind: 'business', key: 'business_name', text_value: label, confidence: 0.85 });
+    }
   }
 
-  if (FAMILY_WORDS.test(s)) {
-    const person = s.match(FAMILY_WORDS)[1];
-    if (person) out.push({ kind: 'household', key: 'person', text_value: person, confidence: 0.6 });
+  // One household key per person, so one family member never overwrites another.
+  const persons = new Set();
+  for (const re of [FAMILY_WORDS, FAMILY_EN_RE]) {
+    for (const m of s.matchAll(new RegExp(re.source, `${re.flags}g`))) if (m[1]) persons.add(m[1]);
+  }
+  for (const person of persons) {
+    out.push({ kind: 'household', key: `household:person:${person.toLowerCase()}`, text_value: person, confidence: 0.6 });
   }
 
   if (REMIND_RE.test(s)) out.push({ kind: 'commitment', key: 'reminder', text_value: clean(s).slice(0, 120), confidence: 0.5 });

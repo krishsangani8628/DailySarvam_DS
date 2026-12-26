@@ -1,27 +1,29 @@
 // DailySarvam — in-app reminders (pure logic, no DOM).
-// A task with a due date gets one reminder at that time; the dashboard shows what is due.
+// A task or a payment with a due date gets one reminder at that time; the dashboard shows what is due.
 
 export const REMINDER_STATUS = ['scheduled', 'sent', 'snoozed', 'cancelled'];
 
-// Build the reminder rows for newly saved commitments (tasks with a due date only).
-export function remindersForCommitments(rows, now = new Date()) {
-  const out = [];
-  for (const r of rows || []) {
-    if (!r || r.kind !== 'task' || !r.due_at) continue;
-    const at = new Date(r.due_at);
-    if (Number.isNaN(at.getTime())) continue;
-    if (at.getTime() < now.getTime() - 24 * 3600 * 1000) continue; // a long-past task needs no ping
-    out.push({
-      workspace_id: r.workspace_id,
-      commitment_id: r.id || null,
-      title: String(r.title || 'કામ').slice(0, 120),
-      remind_at: at.toISOString(),
-      channel: 'in_app',
-      status: 'scheduled'
-    });
-  }
-  return out;
+// Build one reminder row for a commitment (a task, or a payment) that has a due date.
+export function reminderFor(row, now = new Date()) {  // task, or a payment, with a due date
+  if (!row || !row.id || !row.due_at || (row.kind !== 'task' && row.kind !== 'payment')) return null;
+  const at = new Date(row.due_at);
+  if (Number.isNaN(at.getTime()) || at.getTime() < now.getTime() - 24 * 3600 * 1000) return null; // long-past needs no ping
+  return {
+    workspace_id: row.workspace_id,
+    commitment_id: row.id,
+    title: String(row.title || 'કામ').slice(0, 120),
+    remind_at: at.toISOString(),
+    channel: 'in_app',
+    status: 'scheduled'
+  };
 }
+
+// Build the reminder rows for newly saved commitments.
+export const remindersForCommitments = (rows, now = new Date()) => (rows || []).map((r) => reminderFor(r, now)).filter(Boolean);
+
+// The still-open reminders (scheduled or snoozed) of one commitment — used to cancel them when
+// the task is marked done. Returns [] for a missing id, so a null commitment_id never matches.
+export const openRemindersFor = (list, id) => !id ? [] : (list || []).filter((r) => r.commitment_id === id && (r.status === 'scheduled' || r.status === 'snoozed'));
 
 export function isDue(reminder, now = new Date()) {
   if (!reminder) return false;
@@ -41,8 +43,12 @@ export function upcomingReminders(list, now = new Date(), hours = 24) {
     .sort((a, b) => new Date(a.remind_at) - new Date(b.remind_at));
 }
 
+// Snoozing moves remind_at forward but keeps the first remind_at in original_remind_at (set once,
+// so a second snooze does not overwrite the original time).
 export function snooze(reminder, minutes = 30, now = new Date()) {
-  return { ...reminder, status: 'snoozed', remind_at: new Date(now.getTime() + minutes * 60000).toISOString() };
+  return { ...reminder, status: 'snoozed',
+    original_remind_at: reminder.original_remind_at || reminder.remind_at, // set once
+    remind_at: new Date(now.getTime() + minutes * 60000).toISOString() };
 }
 
 export function markSent(reminder) {

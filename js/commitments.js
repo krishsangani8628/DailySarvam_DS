@@ -2,6 +2,7 @@
 // One commitments table drives all four capabilities: DO=task, SAVE=expense/payment, LEARN=practice.
 
 import { parseAmount, detectCategory, cleanExpenseTitle, dateKey, sumAmounts, splitAmountChunks, splitSegments } from './expenses.js';
+import { localeFor } from './locale.js';
 
 export const KINDS = ['task', 'expense', 'payment', 'practice'];
 export const STATUSES = ['pending', 'confirmed', 'done', 'verified'];
@@ -277,7 +278,7 @@ export function draftFollowup(payment, lang = 'gu') {
   const amount = Number(payment.amount) || 0;
   const inv = payment.meta && payment.meta.invoice ? payment.meta.invoice : '';
   const due = payment.due_at ? new Date(payment.due_at) : null;
-  const dueStr = due ? due.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+  const dueStr = due ? due.toLocaleDateString(localeFor(lang), { day: '2-digit', month: 'short', year: 'numeric' }) : '';
   const amt = '₹' + amount.toLocaleString('en-IN');
   if (lang === 'en') {
     return `Hello${name ? ' ' + name : ''},\n\nInvoice ${inv ? inv + ' for ' : ''}${amt} is pending${dueStr ? ' and was due on ' + dueStr : ''}. Kindly arrange the payment at the earliest.\n\nThank you.`;

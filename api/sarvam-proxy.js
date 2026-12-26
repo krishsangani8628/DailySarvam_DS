@@ -3,10 +3,10 @@
 // Env (Vercel dashboard → Settings → Environment Variables, server-side only):
 //   SARVAM_API_KEY     — Sarvam API key. NEVER in the repo, NEVER sent to the browser.
 //   SUPABASE_URL       — https://<project>.supabase.co
-//   SUPABASE_ANON_KEY  — public anon key (used with the caller's JWT for RLS-checked reads)
+//   SUPABASE_ANON_KEY  — public anon key (used with the caller's JWT: /auth/v1/user + the quota RPC)
 //
-// Flow: Authorization: Bearer <supabase JWT> → verify user → per-user daily quota (api_usage)
-//       → input size limit → Sarvam call → masked error. No audio or text is stored.
+// Flow: Authorization: Bearer <supabase JWT> → verify user → per-user daily quota (api_usage,
+//       charged by the SECURITY DEFINER RPC consume_api_call) → size limit → Sarvam call → masked error.
 
 export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed'];
 export const QUOTA_PER_DAY = 50;
@@ -144,23 +144,23 @@ async function supabaseFetch(url, anonKey, token, path, init = {}) {
   return res;
 }
 
-async function readUsage(url, anonKey, token, userId, day) {
-  try {
-    const res = await supabaseFetch(url, anonKey, token, `/rest/v1/api_usage?user_id=eq.${encodeURIComponent(userId)}&day=eq.${day}&select=calls`);
-    if (!res.ok) return 0;
-    const rows = await res.json();
-    return Array.isArray(rows) && rows[0] ? Number(rows[0].calls) || 0 : 0;
-  } catch { return 0; }
+export function quotaFromRow(row, limit = QUOTA_PER_DAY) {
+  const r = Array.isArray(row) ? row[0] : row;
+  const used = Number(r && r.used) || 0;
+  const rawLim = Number(r && r.lim);
+  const lim = Number.isFinite(rawLim) && rawLim > 0 ? rawLim : (Number(limit) > 0 ? Number(limit) : QUOTA_PER_DAY);
+  return { allowed: !!(r && r.allowed), used, limit: lim, remaining: Math.max(lim - used, 0) };
 }
-
-async function bumpUsage(url, anonKey, token, userId, day, calls) {
+// Charge one call atomically in Postgres (migration 0005): no client write, no race, fails closed.
+async function consumeApiCall(url, anonKey, token, limit = QUOTA_PER_DAY) {
   try {
-    await supabaseFetch(url, anonKey, token, '/rest/v1/api_usage?on_conflict=user_id,day', {
+    const res = await supabaseFetch(url, anonKey, token, '/rest/v1/rpc/consume_api_call', {
       method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ user_id: userId, day, calls })
+      body: JSON.stringify({ p_limit: limit })
     });
-  } catch { /* quota bookkeeping must never break a user request */ }
+    if (!res.ok) return { allowed: false, used: limit, limit, remaining: 0 };
+    return quotaFromRow(await res.json(), limit);
+  } catch { return { allowed: false, used: limit, limit, remaining: 0 }; }
 }
 
 async function sarvamFetch(path, apiKey, init) {
@@ -220,10 +220,10 @@ export default async function handler(req, res) {
   const action = body.action;
   if (!isAllowedAction(action)) return json(res, 400, { error: 'UNKNOWN_ACTION' });
 
-  // 3) quota — per user per day (IST day)
-  const day = istDayString(new Date());
-  const used = await readUsage(SUPABASE_URL, SUPABASE_ANON_KEY, token, user.id, day);
-  const quota = evaluateQuota(used, QUOTA_PER_DAY);
+  // 3) quota — per user per day (IST day). Migration 0005 moved the counter behind a
+  //    SECURITY DEFINER RPC so the caller's JWT can no longer reset api_usage; this charges
+  //    the call atomically and fails closed (429) if the RPC is unreachable.
+  const quota = await consumeApiCall(SUPABASE_URL, SUPABASE_ANON_KEY, token, QUOTA_PER_DAY);
   if (!quota.allowed) return json(res, 429, { error: 'QUOTA_EXCEEDED', limit: quota.limit });
 
   try {
@@ -316,8 +316,8 @@ export default async function handler(req, res) {
       out = { draft: content.slice(0, 800) };
     }
 
-    // 4) count the call only after it succeeded
-    await bumpUsage(SUPABASE_URL, SUPABASE_ANON_KEY, token, user.id, day, quota.used + 1);
+    // 4) nothing to write here: step 3 already charged this call atomically (consume_api_call).
+    //    Upstream failures therefore cost quota — see the risks in docs/patches/01-quota-rls.md.
     return json(res, 200, out);
   } catch (err) {
     const status = err && err.status ? err.status : 502;

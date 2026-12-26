@@ -1,6 +1,7 @@
 // DailySarvam — app shell, dashboard (DO) and money (SAVE) pages, voice + confirm sheets.
 import { LANGS, LANG_NAMES } from './config.js';
 import { initI18n, t, getLang, setLang, applyI18n } from './i18n.js';
+import { localeFor } from './locale.js';
 import { db, isLocal, flushQueue, queueSize } from './supabase.js';
 import * as sarvam from './sarvam.js';
 import { createRecorder, transcribeBlob, browserListen, micSupported } from './voice.js';
@@ -113,6 +114,8 @@ function setupOffline() {
   const update = async () => {
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (banner) {
+      banner.setAttribute('role', 'status');
+      banner.setAttribute('aria-live', 'polite');
       banner.hidden = !offline;
       const q = queueSize();
       banner.textContent = q ? `${t('offline')} (${q})` : t('offline');
@@ -250,9 +253,9 @@ export function fmtDue(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const now = new Date();
-  const time = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  const time = d.toLocaleTimeString(localeFor(), { hour: '2-digit', minute: '2-digit' });
   if (dateKey(d) === dateKey(now)) return time;
-  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' + time;
+  return d.toLocaleDateString(localeFor(), { day: '2-digit', month: 'short' }) + ' ' + time;
 }
 
 export function chipClass(status) {
@@ -437,7 +440,7 @@ export function openConfirmSheet(items, opts = {}) {
   const renderRows = () => { rowsEl.innerHTML = items.map(rowHtml).join(''); };
   renderRows();
 
-  const close = bindSheet(backdrop);
+  const close = bindSheet(backdrop, backdrop.querySelector('#cs-rows input, #cs-rows select, #cs-rows textarea'));
 
   rowsEl.addEventListener('click', (e) => {
     const del = e.target.closest('[data-del]');
@@ -543,7 +546,7 @@ function weeklyBars(commitments, now) {
   const cols = days.map((x) => {
     const total = x.done + x.pending;
     const h = Math.round((total / max) * 100);
-    const wd = x.d.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN', { weekday: 'short' });
+    const wd = x.d.toLocaleDateString(localeFor(getLang()), { weekday: 'short' });
     return `<div class="week-col"><div class="week-track"><div class="week-bar" title="${esc(dateKey(x.d))}" style="height:${Math.max(h, 4)}%"><span style="height:${total ? Math.round((x.done / total) * 100) : 0}%"></span></div></div><div class="week-day">${esc(wd)}</div></div>`;
   });
   return `<div class="week-bars" role="img" aria-label="${esc(t('ws_weekly'))}">${cols.join('')}</div>`;
@@ -575,7 +578,7 @@ export async function renderDashboard() {
   const b = budgetStatus(monthlyTotal(expenses, now), budget);
   const s = summarize(tasks, now);
 
-  const dateStr = now.toLocaleDateString(getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'gu-IN',
+  const dateStr = now.toLocaleDateString(localeFor(getLang()),
     { weekday: 'long', day: 'numeric', month: 'long' });
 
   main.innerHTML = `
@@ -791,7 +794,7 @@ export async function showFollowup(id) {
     if (await sarvam.proxyReady()) {
       const res = await sarvam.draft({
         counterparty: p.counterparty || '', invoice: (p.meta && p.meta.invoice) || '',
-        amount: p.amount || 0, due: p.due_at ? new Date(p.due_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
+        amount: p.amount || 0, due: p.due_at ? new Date(p.due_at).toLocaleDateString(localeFor(getLang()), { day: '2-digit', month: 'short', year: 'numeric' }) : ''
       }, getLang());
       text = String((res && res.draft) || '').trim();
     }
@@ -812,7 +815,7 @@ export async function showFollowup(id) {
       <p class="muted">${esc(t('money_followup_copied'))}</p>
     </div>`;
   document.body.appendChild(backdrop);
-  const close = bindSheet(backdrop);
+  const close = bindSheet(backdrop, backdrop.querySelector('#fd-text'));
   backdrop.querySelector('#fd-copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(text); toast(t('copied')); }
     catch { const ta = backdrop.querySelector('#fd-text'); ta.select(); try { document.execCommand('copy'); toast(t('copied')); } catch { toast(t('error_generic')); } }

@@ -1,5 +1,6 @@
 // DailySarvam — LEARN capability: one 5-minute voice roleplay a day + feedback + progress.
 import { t, getLang } from './i18n.js';
+import { localeFor } from './locale.js';
 import { db } from './supabase.js';
 import * as sarvam from './sarvam.js';
 import { state, esc, toast, onRerender } from './app.js';
@@ -51,7 +52,7 @@ async function renderProgress() {
     </div>
     ${sessions.length ? `<div class="list" style="margin-top:.6rem">${sessions.slice(0, 5).map((s) => {
       const d = new Date(s.created_at);
-      return `<div class="item"><div class="item-main"><div class="item-title">${esc(s.lesson_id)}</div><div class="item-sub">${esc(d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</div></div><div class="item-side"><span class="chip">${Number(s.score) || 0}</span></div></div>`;
+      return `<div class="item"><div class="item-main"><div class="item-title">${esc(s.lesson_id)}</div><div class="item-sub">${esc(d.toLocaleDateString(localeFor(getLang()), { day: '2-digit', month: 'short' }))}</div></div><div class="item-side"><span class="chip">${Number(s.score) || 0}</span></div></div>`;
     }).join('')}</div>` : `<p class="muted">${esc(t('learn_empty'))}</p>`}`;
 }
 
@@ -87,7 +88,7 @@ export async function renderLearn() {
     <section class="card section">
       <h2>${esc(t('learn_answer'))}</h2>
       <div class="row" style="justify-content:center;margin:.4rem 0 .6rem">
-        <button class="record-btn" id="learn-rec" aria-label="${esc(t('learn_record'))}">🎤</button>
+        <button class="record-btn" id="learn-rec" aria-label="${esc(t('mic_record_start'))}">🎤</button>
       </div>
       <p class="mic-status" id="learn-status" data-state="idle" aria-live="polite"></p>
       <label class="field"><span>${esc(t('learn_answer'))}</span>
@@ -108,6 +109,7 @@ export async function renderLearn() {
   const recBtn = main.querySelector('#learn-rec');
   const goBtn = main.querySelector('#learn-go');
   const setStatus = (msg, st) => { statusEl.textContent = msg; statusEl.dataset.state = st || 'idle'; };
+  const setRecLabel = (recording) => recBtn.setAttribute('aria-label', t(recording ? 'mic_record_stop' : 'mic_record_start'));
   let recorder = null;
 
   main.querySelector('#learn-listen').addEventListener('click', () => { speak(scenario); });
@@ -115,7 +117,7 @@ export async function renderLearn() {
   recBtn.addEventListener('click', async () => {
     if (recorder && recorder.isRecording()) {
       setStatus(t('mic_processing'), 'processing');
-      recBtn.classList.remove('recording'); recBtn.textContent = '🎤';
+      recBtn.classList.remove('recording'); recBtn.textContent = '🎤'; setRecLabel(false);
       const blob = await recorder.stop();
       recorder = null;
       try {
@@ -136,7 +138,7 @@ export async function renderLearn() {
     try {
       recorder = createRecorder();
       await recorder.start();
-      recBtn.classList.add('recording'); recBtn.textContent = '⏹';
+      recBtn.classList.add('recording'); recBtn.textContent = '⏹'; setRecLabel(true);
       setStatus(t('mic_listening'), 'listening');
     } catch { setStatus(t('mic_error'), 'error'); }
   });

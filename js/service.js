@@ -2,7 +2,8 @@
 // Demo mode: vendor calls are simulated (no telephony). The state machine,
 // hard gates, ranking and the one-active-call rule follow docs/architecture.
 
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
+import { localeFor } from './locale.js';
 import { db, getAccessToken } from './supabase.js';
 import { state, esc, toast, onRerender } from './app.js';
 import {
@@ -21,7 +22,7 @@ function fmtINR(n) {
 function when(iso) {
   if (!iso) return '';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(localeFor(getLang()), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 async function ensureVendors() {
