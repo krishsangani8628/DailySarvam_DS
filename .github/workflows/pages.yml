@@ -1,0 +1,43 @@
+# DailySarvam — publish the static app to GitHub Pages.
+#
+# The app is plain HTML + ES modules, so Pages serves it as-is from the repository root:
+#   https://<owner>.github.io/DailySarvam_DS/
+#
+# With no Supabase configured on that URL the app runs in demo mode (data stays in the browser and
+# the issue understanding uses the local rules). `configure-pages` with `enablement: true` turns
+# Pages on for the repository if it is not on already.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
