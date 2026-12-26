@@ -63,7 +63,7 @@ Productનું goal લોકોને વધુ કામ એકસાથે 
 - Service quote comparison and actual final invoice vs quote.
 - No autonomous transfer/payment in MVP; payments are read/record/prepare only unless separately approved integration and explicit authorization are implemented.
 
-### E. Stop Procrastinating / Next Action (P1)
+### E. Next Action (P1)
 - Detect user-stated pending tasks and blockers.
 - Break into next actionable step.
 - Remind at user-configured time; do not nag excessively.

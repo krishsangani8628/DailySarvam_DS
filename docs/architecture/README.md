@@ -42,8 +42,7 @@
 27. `db/001_initial_schema.sql` and `db/002_daily_life_modules.sql` — PostgreSQL starter migrations.
 28. `config/.env.example` — environment variable inventory.
 29. `docs/23_DATA_MODEL_AND_ERD.md` — entity relationships and data ownership.
-30. `docs/24_TRACKS_CLARITY.md` — ચારેય tracks ની સ્પષ્ટતા: 10 મુખ્ય બાબતો, હેતુ અને ચકાસણી.
-31. `ui/tokens.css` — initial CSS theme tokens.
+30. `ui/tokens.css` — initial CSS theme tokens.
 
 ## Core architecture decision
 

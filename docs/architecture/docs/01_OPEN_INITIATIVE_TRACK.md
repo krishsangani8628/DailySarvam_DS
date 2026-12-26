@@ -10,18 +10,18 @@
 
 **DailySarvamનું ઉકેલ:** વ્યક્તિ પોતાની ભાષામાં એક વાર બોલે; DailySarvam request સમજે, people/tasks/money/time/location/documents વચ્ચેનો context સાચવે, મંજૂર agentsથી જરૂરી action કરે, commitmentsને track કરે અને completion સુધી follow-up કરે.
 
-## Why this is not simply a bundle of three other tracks
+## Why this is one problem, not a bundle of features
 
-DailySarvamના features Stop Procrastinating, Save More Money અને Learn a New Skillને ટેકો આપે છે. પરંતુ Open Initiative માટે submissionનો કેન્દ્રબિંદુ આ હોવો જોઈએ:
+DailySarvamમાં કાર્ય, પૈસા અને શીખવાની જવાબદારીઓ એક જ commitment memory થી ચાલે છે. પરંતુ Open Initiative માટે submissionનો કેન્દ્રબિંદુ આ હોવો જોઈએ:
 
 > **Fragmented everyday responsibility and commitment management — voice-first capture, shared context, ownership, execution and verified completion across personal life, family and micro-business.**
 
-- Stop Procrastinating: overdue tasks/next actionsને યાદ અપાવવા અને actionમાં ફેરવવા માટે supporting capability.
-- Save More Money: expense, quote, budget, dues અને supplier/payment commitmentsને જોડવા માટે supporting capability.
-- Learn a New Skill: રોજિંદા learning commitments અને short voice-guided practice માટે supporting capability.
+- Next actions: overdue tasks/next actionsને યાદ અપાવવા અને actionમાં ફેરવવા માટે supporting capability.
+- Money: expense, quote, budget, dues અને supplier/payment commitmentsને જોડવા માટે supporting capability.
+- Learning: રોજિંદા learning commitments અને short voice-guided practice માટે supporting capability.
 - Service execution: plumber/electrician/technician/supplier શોધવા, એક પછી એક કોલ, terms મેળવવા, budget match અને booking સુધીની repeatable real-world execution.
 
-આ ત્રણ tracksને product capability તરીકે બતાવો, ત્રણ અલગ products તરીકે નહીં.
+આ બધું product capability તરીકે બતાવો, અલગ products તરીકે નહીં.
 
 ## Hackathon demo માટે સૌથી સ્પષ્ટ use case
 

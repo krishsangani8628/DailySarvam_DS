@@ -7,17 +7,10 @@ money adds up right, and five minutes of learning happens every day.
 **DailySarvam** is a free, open-source (AGPL-3.0), voice-first web app in Gujarati, Hindi and
 English — built for mobile, opens even without internet. No paid service.
 
-## The four tracks
+## Track
 
-| Track | The problem it answers | What you get |
-|---|---|---|
-| **Open Initiative** | An everyday problem that eats time and phone calls | Speak the problem in your own language; it gets solved |
-| **Stop Procrastinating** | Half-done work, forgotten duties, missed follow-ups | Every pending task, its date and its person in one place |
-| **Save More Money** | Not knowing where the money goes | Spending, budget, dues and a reminder message |
-| **Learn a New Skill** | No daily practice, no feedback | Five minutes of speaking practice with a score |
-
-One rule runs through all four: you should never have to learn to use the technology. Say your
-need in your own language — the rest should be simple, personal and trustworthy.
+**Open Initiative** — an everyday problem solved in your own language, by voice. Say the problem
+the way you would say it to a person; the rest should be simple, personal and trustworthy.
 
 ![DailySarvam architecture](docs/assets/architecture.svg)
 

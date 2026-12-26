@@ -16,12 +16,12 @@ The product is not only a chatbot, task list or plumber marketplace. It is a sha
 
 **Proposed primary track: Open Initiative.** Present one overarching problem: fragmented everyday responsibilities and commitments lack continuity, ownership, context and follow-through across personal life, family and micro-business.
 
-- Stop Procrastinating is supported by next-action capture, blockers and reminders.
-- Save More Money is supported by expenses, budgets, supplier quotes, dues and payment commitments.
-- Learn a New Skill is supported by daily voice-guided practice and learning goals.
+- Next actions are supported by task capture, blockers and reminders.
+- Money is supported by expenses, budgets, supplier quotes, dues and payment commitments.
+- Learning is supported by daily voice-guided practice and learning goals.
 - Service Execution demonstrates an agent converting spoken intent into real-world research, calls, negotiation, booking and follow-up.
 
-These are connected capabilities of one product, not three unrelated mini-apps. Open Initiative eligibility is not guaranteed; obtain written confirmation from hackathon organisers.
+These are connected capabilities of one product, not unrelated mini-apps. Open Initiative eligibility is not guaranteed; obtain written confirmation from hackathon organisers.
 
 ## 3. User segments and workspaces
 
