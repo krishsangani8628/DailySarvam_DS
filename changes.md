@@ -4777,3 +4777,248 @@ Why: master prompt Phase 4 (tasks + reminders) and Phase 6 (personalized questio
 - before: (file did not exist)
 - after: new file (see the commit above for the full content).
 
+
+## 2026-12-26 21:38 IST — commit 40bf1de — message: Updated
+
+What: Sarvam integration audit (all products, model IDs, endpoints, status), competitor analysis (Mighto AI, Valo, A Wise Home, ORA, Kalki, Pickle, Assindo, marketplaces), proxy adds Sarvam 105B Conversations for learn feedback, sarvam-translate:v1 formal option, new `embed` action (EmbeddingGemma 2) with cosine helpers in js/memory.js.
+
+Why: user's 10 Sarvam-ecosystem rules + competitor research; only real uses, blocked ones marked BLOCKED.
+
+### api/sarvam-proxy.js — modified
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 11 (before) → line 11 (after)
+
+  before:
+  ```
+  export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft'];
+  ```
+  after:
+  ```
+  export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed'];
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 20 (before) → line 21 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  const CHAT_CONV_MODEL = 'sarvam-105b-conversations';   // conversational tasks (learn roleplay)
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 23 (before) → line 25 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  const TRANSLATE_FORMAL_MODEL = 'sarvam-translate:v1';   // 22 Indian languages, formal mode only
+  const EMBED_MODEL = 'embeddinggemma-2';
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 91 (before) → line 95 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  // Embeddings API needs one prefix per text: documents use "title: none | text: ".
+  export function buildEmbedInputs(texts) {
+    const arr = Array.isArray(texts) ? texts : [];
+    return arr.slice(0, 32)
+      .map((t) => 'title: none | text: ' + clampText(String(t || ''), 2000))
+      .filter((s) => s.length > 'title: none | text: '.length);
+  }
+  
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 162 (before) → line 173 (after)
+
+  before:
+  ```
+  async function chat(apiKey, messages, maxTokens = 900) {
+  ```
+  after:
+  ```
+  async function chat(apiKey, messages, maxTokens = 900, model = CHAT_MODEL) {
+    const body = { model, messages, temperature: 0.2, max_tokens: maxTokens };
+    if (model === CHAT_MODEL) body.reasoning_effort = 'low';   // conversations model has no reasoning
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 166 (before) → line 179 (after)
+
+  before:
+  ```
+      body: JSON.stringify({ model: CHAT_MODEL, messages, temperature: 0.2, max_tokens: maxTokens, reasoning_effort: 'low' })
+  ```
+  after:
+  ```
+      body: JSON.stringify(body)
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 264 (before) → line 277 (after)
+
+  before:
+  ```
+            model: TRANSLATE_MODEL
+  ```
+  after:
+  ```
+            model: body.formal === true ? TRANSLATE_FORMAL_MODEL : TRANSLATE_MODEL
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 274 (before) → line 287 (after)
+
+  before:
+  ```
+        const content = await chat(SARVAM_API_KEY, buildFeedbackMessages(scenario, transcript, body.lang), 700);
+  ```
+  after:
+  ```
+        const content = await chat(SARVAM_API_KEY, buildFeedbackMessages(scenario, transcript, body.lang), 700, CHAT_CONV_MODEL);
+  ```
+
+- 2026-12-26 21:38 IST · `api/sarvam-proxy.js` · line 283 (before) → line 297 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+      } else if (action === 'embed') {
+        const input = buildEmbedInputs(body.texts);
+        if (!input.length) return json(res, 400, { error: 'TEXT_REQUIRED' });
+        const r = await sarvamFetch('/v2/embeddings', SARVAM_API_KEY, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: EMBED_MODEL, input })
+        });
+        if (!r.ok) throw Object.assign(new Error('SARVAM'), { status: r.status });
+        const data = await r.json();
+        out = { vectors: (data.data || []).map((d) => d.embedding) };
+  ```
+
+### docs/SARVAM_COMPLETE_INTEGRATION_AUDIT.md — NEW file (59 lines)
+- 2026-12-26 21:38 IST · `docs/SARVAM_COMPLETE_INTEGRATION_AUDIT.md` · new file added (lines 1–59)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### js/memory.js — modified
+- 2026-12-26 21:38 IST · `js/memory.js` · line 106 (before) → line 107 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  
+  /* ------------------------------------------------------------------ semantic retrieval (EmbeddingGemma 2) */
+  
+  export function cosineSimilarity(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length) return 0;
+    let dot = 0; let na = 0; let nb = 0;
+    for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+    if (na === 0 || nb === 0) return 0;
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+  
+  // items: [{ ...memory, vector }] · queryVector from sarvam.embed([query])[0]
+  export function rankByEmbedding(items, queryVector) {
+    return (items || [])
+      .map((m) => ({ ...m, score: Math.round(cosineSimilarity(m.vector || [], queryVector) * 1000) / 1000 }))
+      .sort((a, b) => b.score - a.score);
+  }
+  ```
+
+### js/sarvam.js — modified
+- 2026-12-26 21:38 IST · `js/sarvam.js` · line 44 (before) → line 44 (after)
+
+  before:
+  ```
+  export async function translate(text, target) {
+    return callProxy('translate', { text, target });
+  ```
+  after:
+  ```
+  export async function translate(text, target, formal) {
+    return callProxy('translate', { text, target, formal: formal === true });
+  }
+  
+  // Embeddings (EmbeddingGemma 2) — semantic memory retrieval; returns one 768-dim vector per text.
+  export async function embed(texts) {
+    return callProxy('embed', { texts });
+  ```
+
+### research/COMPETITOR_ANALYSIS.md — NEW file (41 lines)
+- 2026-12-26 21:38 IST · `research/COMPETITOR_ANALYSIS.md` · new file added (lines 1–41)
+- before: (file did not exist)
+- after: new file (see the commit above for the full content).
+
+### tests/memory.test.js — modified
+- 2026-12-26 21:38 IST · `tests/memory.test.js` · line 3 (before) → line 3 (after)
+
+  before:
+  ```
+  import { extractMemory, mergeMemory, rankMemory, buildPersonalizedQuestions, memorySummary, MEMORY_KINDS } from '../js/memory.js';
+  ```
+  after:
+  ```
+  import { extractMemory, mergeMemory, rankMemory, buildPersonalizedQuestions, memorySummary, cosineSimilarity, rankByEmbedding, MEMORY_KINDS } from '../js/memory.js';
+  ```
+
+- 2026-12-26 21:38 IST · `tests/memory.test.js` · line 78 (before) → line 79 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  
+  test('semantic retrieval: cosine similarity + rankByEmbedding', () => {
+    assert.equal(cosineSimilarity([1, 0], [1, 0]), 1);
+    assert.equal(cosineSimilarity([1, 0], [0, 1]), 0);
+    assert.equal(cosineSimilarity([], [1]), 0);
+    assert.equal(cosineSimilarity([0, 0], [1, 1]), 0);
+    const items = [
+      { key: 'a', vector: [0.1, 0.9] },
+      { key: 'b', vector: [0.9, 0.1] }
+    ];
+    const ranked = rankByEmbedding(items, [1, 0]);
+    assert.equal(ranked[0].key, 'b');
+    assert.ok(ranked[0].score > ranked[1].score);
+    assert.deepEqual(rankByEmbedding(null, [1]), []);
+  });
+  ```
+
+### tests/quota.test.js — modified
+- 2026-12-26 21:38 IST · `tests/quota.test.js` · line 5 (before) → line 5 (after)
+
+  before:
+  ```
+    parseExtractJson, buildExtractMessages, ALLOWED_ACTIONS, QUOTA_PER_DAY, MAX_TEXT
+  ```
+  after:
+  ```
+    parseExtractJson, buildExtractMessages, buildEmbedInputs, ALLOWED_ACTIONS, QUOTA_PER_DAY, MAX_TEXT
+  ```
+
+- 2026-12-26 21:38 IST · `tests/quota.test.js` · line 68 (before) → line 69 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  
+  test('embeddings: inputs get the document prefix and empty strings are dropped', () => {
+    const out = buildEmbedInputs(['દૂધ લાવવું છે', '', null, 'x'.repeat(5000)]);
+    assert.equal(out.length, 2);
+    assert.ok(out[0].startsWith('title: none | text: '));
+    assert.ok(out[1].length <= 'title: none | text: '.length + 2000);
+    assert.deepEqual(buildEmbedInputs('not-an-array'), []);
+    assert.equal(buildEmbedInputs(Array.from({ length: 50 }, (_, i) => 'text ' + i)).length, 32);
+  });
+  ```
+
