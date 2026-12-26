@@ -208,6 +208,18 @@ extraction, returning to an old issue, user-confirmed closure, a repeat issue, w
 Sarvam unavailable) plus the lifecycle, event and RLS rules. What is built, partial, demo or still
 missing: `docs/IMPLEMENTATION_AUDIT.md`.
 
+## Documents
+
+| File | What it is |
+|---|---|
+| `architecture.md` | the whole system on one page: layers, modules, data model, flows, security |
+| `docs/ISSUE_ENGINE.md` | the universal issue engine in detail |
+| `docs/DEPLOYMENT.md` | Supabase, Vercel, local run, checks, screenshots |
+| `docs/IMPLEMENTATION_AUDIT.md` | Working · Partial · Demo · Missing |
+| `commit.md` | the commit log |
+| `changes.md` | the line-by-line change log |
+| `audit.md` | the earlier baseline audit |
+
 ## License
 
 DailySarvam Public Fork & Attribution Licence v1.0 — see `LICENSE` and `COPYRIGHT.md`.
