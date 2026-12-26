@@ -173,6 +173,16 @@ Try these (say them in Gujarati):
 is configured there, so data stays in your browser and the issue understanding uses the local rules
 instead of Sarvam 105B). Add `?demo=1` to any page to load four sample issues.
 
+That address goes live the moment GitHub Pages is switched on for this repository (it is off by
+default, and only the repository owner can switch it on):
+
+1. Repository → **Settings → Pages**
+2. **Source: Deploy from a branch** → Branch: **main** → folder **/ (root)** → Save
+3. Wait about a minute, then open the address above.
+
+(Or choose **Source: GitHub Actions** and run the *Deploy to GitHub Pages* workflow from the
+Actions tab — `.github/workflows/pages.yml` is already in the repo.)
+
 ## Download
 
 ```bash

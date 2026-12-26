@@ -12,8 +12,9 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
+  # Manual only: this workflow cannot switch Pages on by itself (creating the Pages site needs a
+  # user token with admin). Enable Pages once in Settings → Pages, then run this workflow, or
+  # choose "Deploy from a branch → main → /" and skip the workflow entirely.
   workflow_dispatch:
 
 permissions:
