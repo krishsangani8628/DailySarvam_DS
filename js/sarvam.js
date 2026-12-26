@@ -1,0 +1,54 @@
+// DailySarvam — Sarvam API client. Every call goes through /api/sarvam-proxy.js
+// (the only place the SARVAM_API_KEY lives). No key, no direct Sarvam URL here.
+
+import { CONFIG } from './config.js';
+import { getAccessToken, isLocal } from './supabase.js';
+
+export async function proxyReady() {
+  if (isLocal()) return false;
+  const token = await getAccessToken();
+  return !!token;
+}
+
+export async function callProxy(action, payload = {}) {
+  const token = await getAccessToken();
+  if (!token) throw new Error('NO_AUTH');
+  const res = await fetch(`${CONFIG.API_BASE}/api/sarvam-proxy`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ action, ...payload })
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* empty body */ }
+  if (!res.ok) {
+    const err = new Error(data.error || `HTTP_${res.status}`);
+    err.status = res.status;
+    err.code = data.error || '';
+    throw err;
+  }
+  return data;
+}
+
+export async function stt(audioBase64, mime, languageCode) {
+  return callProxy('stt', { audio_base64: audioBase64, mime, language_code: languageCode });
+}
+
+export async function extract(text, lang) {
+  return callProxy('extract', { text, lang });
+}
+
+export async function tts(text, languageCode) {
+  return callProxy('tts', { text, language_code: languageCode });
+}
+
+export async function translate(text, target) {
+  return callProxy('translate', { text, target });
+}
+
+export async function feedback(payload) {
+  return callProxy('feedback', payload);
+}
+
+export async function draft(payment, lang) {
+  return callProxy('draft', { payment, lang });
+}

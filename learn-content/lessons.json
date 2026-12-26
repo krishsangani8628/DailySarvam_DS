@@ -1,0 +1,66 @@
+[
+  {
+    "id": "l01",
+    "minutes": 5,
+    "title": { "gu": "ગ્રાહકને પેમેન્ટની યાદ કરાવો", "hi": "ग्राहक को भुगतान की याद दिलाएँ", "en": "Remind a customer about payment" },
+    "scenario": { "gu": "તમારી દુકાનમાંથી ABC Stores એ ₹12,000 નો માલ લીધો છે. બિલ INV-001, મુદત 28 ડિસેમ્બર. તમે દુકાનદારને ફોન કરીને નમ્રતાથી યાદ કરાવો.", "hi": "आपकी दुकान से ABC Stores ने ₹12,000 का माल लिया है। बिल INV-001, मियाद 28 दिसंबर। आप दुकानदार को फ़ोन करके विनम्रता से याद दिलाएँ।", "en": "ABC Stores took goods worth ₹12,000 from your shop. Invoice INV-001, due 28 December. Call and remind them politely." },
+    "tips": { "gu": ["નમસ્તે કહો", "બિલ નંબર અને રકમ બોલો", "મુદત યાદ કરાવો", "આભાર કહો"], "hi": ["नमस्ते कहें", "बिल नंबर और रकम बोलें", "मियाद याद दिलाएँ", "धन्यवाद कहें"], "en": ["Say hello", "Say the invoice number and amount", "Mention the due date", "Thank them"] },
+    "keywords": ["નમસ્તે", "₹", "12000", "બિલ", "ડિસેમ્બર", "આભાર"]
+  },
+  {
+    "id": "l02",
+    "minutes": 5,
+    "title": { "gu": "પરિવારને કામ સોંપો", "hi": "परिवार को काम सौंपें", "en": "Assign chores to family" },
+    "scenario": { "gu": "તમારા ઘરમાં ત્રણ કામ છે: દૂધ લાવવું, મમ્મીની દવા લેવી અને વીજળીનું બિલ ભરવું. પરિવારના સભ્યોને કોને શું કરવું તે સમજાવો.", "hi": "घर में तीन काम हैं: दूध लाना, माँ की दवा लेनी और बिजली का बिल भरना। परिवार के सदस्यों को किसे क्या करना है समझाएँ।", "en": "Three tasks at home: get milk, pick up mother's medicine, pay the electricity bill. Assign them to family members." },
+    "tips": { "gu": ["નામ લઈને કામ સોંપો", "સમય કહો", "બધા કામ એક વાક્યમાં કહો"], "hi": ["नाम लेकर काम सौंपें", "समय बताएँ", "सारे काम एक वाक्य में कहें"], "en": ["Name the person", "Say the time", "Cover every task"] },
+    "keywords": ["દૂધ", "દવા", "બિલ", "કાલે", "સવારે"]
+  },
+  {
+    "id": "l03",
+    "minutes": 5,
+    "title": { "gu": "વીજળીનું બિલ વધારે આવ્યું — ફરિયાદ કરો", "hi": "बिजली का बिल ज़्यादा आया — शिकायत करें", "en": "Complain about a high electricity bill" },
+    "scenario": { "gu": "આ મહિને વીજળીનું બિલ ₹2,400 આવ્યું છે જ્યારે સામાન્ય ₹900 હોય છે. ઓફિસમાં ફોન કરીને ફરિયાદ નોંધાવો.", "hi": "इस महीने बिजली का बिल ₹2,400 आया है जबकि आमतौर पर ₹900 होता है। ऑफिस में फ़ोन करके शिकायत दर्ज कराएँ।", "en": "This month's electricity bill is ₹2,400 against the usual ₹900. Call the office and file a complaint." },
+    "tips": { "gu": ["રકમ બોલો", "બિલ નંબર આપો", "શું જોઈએ છે તે સ્પષ્ટ કહો"], "hi": ["रकम बोलें", "बिल नंबर दें", "साफ़ कहें कि क्या चाहिए"], "en": ["State the amount", "Give the bill number", "Say what you want"] },
+    "keywords": ["બિલ", "2400", "ફરિયાદ", "ચેક", "બિલ નંબર"]
+  },
+  {
+    "id": "l04",
+    "minutes": 5,
+    "title": { "gu": "નવા ગ્રાહકને ભાવ સમજાવો", "hi": "नए ग्राहक को कीमत समझाएँ", "en": "Explain your price to a new customer" },
+    "scenario": { "gu": "નવો ગ્રાહક તમારા હાથના સાબુ વિશે પૂછે છે. ભાવ ₹40 પ્રતિ નંગ, 10 નંગ પર ₹350. કેમ સારો છે તે પણ કહો.", "hi": "नया ग्राहक आपके हाथ के साबुन के बारे में पूछता है। भाव ₹40 प्रति नग, 10 नग पर ₹350। क्यों अच्छा है यह भी बताएँ।", "en": "A new customer asks about your handmade soap. ₹40 each, ₹350 for ten. Explain why it is good." },
+    "tips": { "gu": ["ભાવ સ્પષ્ટ કહો", "ડિસ્કાઉન્ટ જણાવો", "એક ફાયદો કહો"], "hi": ["कीमत साफ़ बताएँ", "छूट बताएँ", "एक फ़ायदा बताएँ"], "en": ["Give the price clearly", "Mention the discount", "Give one benefit"] },
+    "keywords": ["40", "350", "સાબુ", "નંગ", "ભાવ"]
+  },
+  {
+    "id": "l05",
+    "minutes": 5,
+    "title": { "gu": "ડૉક્ટરને લક્ષણ જણાવો", "hi": "डॉक्टर को लक्षण बताएँ", "en": "Describe symptoms to a doctor" },
+    "scenario": { "gu": "તમને બે દિવસથી તાવ અને માથું દુખે છે. ડૉક્ટરને ફોન પર તારીખ, લક્ષણ અને દવા વિશે જણાવો.", "hi": "आपको दो दिन से बुखार और सिरदर्द है। डॉक्टर को फ़ोन पर तारीख़, लक्षण और दवा के बारे में बताएँ।", "en": "You have had fever and a headache for two days. Tell the doctor the dates, symptoms and any medicine taken." },
+    "tips": { "gu": ["ક્યારથી છે તે કહો", "લક્ષણ ગણાવો", "કઈ દવા લીધી તે કહો"], "hi": ["कब से है बताएँ", "लक्षण गिनाएँ", "कौन सी दवा ली बताएँ"], "en": ["Say since when", "List the symptoms", "Name any medicine taken"] },
+    "keywords": ["તાવ", "માથું", "દિવસ", "દવા", "ડૉક્ટર"]
+  },
+  {
+    "id": "l06",
+    "minutes": 5,
+    "title": { "gu": "કામની મુલાકાત માટે સમય માંગો", "hi": "काम की मुलाक़ात के लिए समय माँगें", "en": "Ask for a meeting slot" },
+    "scenario": { "gu": "તમારે સપ્લાયર સાથે ભાવની વાત કરવી છે. ફોન કરીને કાલે સવારે 11 વાગ્યે મુલાકાત માંગો.", "hi": "आपको सप्लायर से भाव की बात करनी है। फ़ोन करके कल सुबह 11 बजे मुलाक़ात माँगें।", "en": "You want to discuss rates with a supplier. Call and ask for a meeting tomorrow at 11 am." },
+    "tips": { "gu": ["તમે કોણ છો કહો", "મુદ્દો એક લીટીમાં કહો", "સમય સૂચવો"], "hi": ["आप कौन हैं बताएँ", "मुद्दा एक पंक्ति में कहें", "समय सुझाएँ"], "en": ["Say who you are", "State the topic in one line", "Propose a time"] },
+    "keywords": ["કાલે", "સવારે", "11", "મુલાકાત", "વાત"]
+  },
+  {
+    "id": "l07",
+    "minutes": 5,
+    "title": { "gu": "કરિયાણાનો ઓર્ડર ફોન પર આપો", "hi": "किराने का ऑर्डर फ़ोन पर दें", "en": "Place a grocery order by phone" },
+    "scenario": { "gu": "દુકાનદારને ફોન કરીને 5 કિલો ઘઉં, 2 કિલો દાળ અને 1 લિટર તેલ ઓર્ડર કરો. સરનામું પણ કહો.", "hi": "दुकानदार को फ़ोन करके 5 किलो आटा, 2 किलो दाल और 1 लीटर तेल का ऑर्डर दें। पता भी बताएँ।", "en": "Call the shop and order 5 kg atta, 2 kg dal and 1 litre oil. Give your address too." },
+    "tips": { "gu": ["વસ્તુ અને જથ્થો બોલો", "સરનામું કહો", "ડિલિવરીનો સમય પૂછો"], "hi": ["चीज़ और मात्रा बोलें", "पता बताएँ", "डिलीवरी का समय पूछें"], "en": ["Item and quantity", "Your address", "Ask the delivery time"] },
+    "keywords": ["કિલો", "લિટર", "ઘઉં", "દાળ", "તેલ"]
+  },
+  {
+    "id": "l08",
+    "minutes": 5,
+    "title": { "gu": "સહકાર્યકર્તાને કામ સોંપો", "hi": "सहकर्मी को काम सौंपें", "en": "Hand a task to a colleague" },
+    "scenario": { "gu": "સંસ્થાના સ્વયંસેવકને કહો કે શનિવારે સવારે 9 વાગ્યે શિબિર માટે 20 ખુરશી અને પાણી ગોઠવવાના છે.", "hi": "संस्था के स्वयंसेवक को बताएँ कि शनिवार सुबह 9 बजे शिविर के लिए 20 कुर्सी और पानी लगाना है।", "en": "Tell a volunteer that for Saturday 9 am camp they must arrange 20 chairs and water." },
+    "tips": { "gu": ["ક્યારે કહો", "કેટલું કહો", "કોના માટે કહો"], "hi": ["कब बताएँ", "कितना बताएँ", "किसके लिए बताएँ"], "en": ["When", "How much", "For what"] },
+    "keywords": ["શનિવારે", "9", "ખુરશી", "પાણી", "શિબિર"]
+  }
+]
