@@ -104,3 +104,20 @@ export function memorySummary(items) {
   for (const m of list) byKind[m.kind] = (byKind[m.kind] || 0) + 1;
   return { total: list.length, byKind };
 }
+
+/* ------------------------------------------------------------------ semantic retrieval (EmbeddingGemma 2) */
+
+export function cosineSimilarity(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length) return 0;
+  let dot = 0; let na = 0; let nb = 0;
+  for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  if (na === 0 || nb === 0) return 0;
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+
+// items: [{ ...memory, vector }] · queryVector from sarvam.embed([query])[0]
+export function rankByEmbedding(items, queryVector) {
+  return (items || [])
+    .map((m) => ({ ...m, score: Math.round(cosineSimilarity(m.vector || [], queryVector) * 1000) / 1000 }))
+    .sort((a, b) => b.score - a.score);
+}

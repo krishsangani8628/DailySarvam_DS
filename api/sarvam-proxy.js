@@ -8,7 +8,7 @@
 // Flow: Authorization: Bearer <supabase JWT> → verify user → per-user daily quota (api_usage)
 //       → input size limit → Sarvam call → masked error. No audio or text is stored.
 
-export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft'];
+export const ALLOWED_ACTIONS = ['stt', 'extract', 'tts', 'translate', 'feedback', 'draft', 'embed'];
 export const QUOTA_PER_DAY = 50;
 export const MAX_TEXT = 4000;
 export const MAX_TTS_TEXT = 2500;
@@ -18,9 +18,12 @@ export const MAX_BODY_CHARS = 3 * 1024 * 1024;
 const SARVAM_BASE = 'https://api.sarvam.ai';
 const STT_MODEL = 'saaras:v4';
 const CHAT_MODEL = 'sarvam-105b';
+const CHAT_CONV_MODEL = 'sarvam-105b-conversations';   // conversational tasks (learn roleplay)
 const TTS_MODEL = 'bulbul:v3';
 const TTS_SPEAKER = 'shubh';
 const TRANSLATE_MODEL = 'mayura:v1';
+const TRANSLATE_FORMAL_MODEL = 'sarvam-translate:v1';   // 22 Indian languages, formal mode only
+const EMBED_MODEL = 'embeddinggemma-2';
 
 export function evaluateQuota(used, limit = QUOTA_PER_DAY) {
   const u = Number.isFinite(Number(used)) ? Number(used) : 0;
@@ -87,6 +90,14 @@ export function buildExtractMessages(text, lang, nowIso) {
     { role: 'system', content: system },
     { role: 'user', content: `Language: ${lang || 'gu'}. Text: ${text}` }
   ];
+}
+
+// Embeddings API needs one prefix per text: documents use "title: none | text: ".
+export function buildEmbedInputs(texts) {
+  const arr = Array.isArray(texts) ? texts : [];
+  return arr.slice(0, 32)
+    .map((t) => 'title: none | text: ' + clampText(String(t || ''), 2000))
+    .filter((s) => s.length > 'title: none | text: '.length);
 }
 
 export function buildFeedbackMessages(scenario, transcript, lang) {
@@ -159,11 +170,13 @@ async function sarvamFetch(path, apiKey, init) {
   });
 }
 
-async function chat(apiKey, messages, maxTokens = 900) {
+async function chat(apiKey, messages, maxTokens = 900, model = CHAT_MODEL) {
+  const body = { model, messages, temperature: 0.2, max_tokens: maxTokens };
+  if (model === CHAT_MODEL) body.reasoning_effort = 'low';   // conversations model has no reasoning
   const res = await sarvamFetch('/v1/chat/completions', apiKey, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: CHAT_MODEL, messages, temperature: 0.2, max_tokens: maxTokens, reasoning_effort: 'low' })
+    body: JSON.stringify(body)
   });
   if (!res.ok) throw Object.assign(new Error('SARVAM'), { status: res.status });
   const data = await res.json();
@@ -261,7 +274,7 @@ export default async function handler(req, res) {
           input,
           source_language_code: 'auto',
           target_language_code: /^[a-z]{2}-IN$/.test(String(body.target || '')) ? body.target : 'gu-IN',
-          model: TRANSLATE_MODEL
+          model: body.formal === true ? TRANSLATE_FORMAL_MODEL : TRANSLATE_MODEL
         })
       });
       if (!r.ok) throw Object.assign(new Error('SARVAM'), { status: r.status });
@@ -271,7 +284,7 @@ export default async function handler(req, res) {
       const transcript = clampText(body.transcript, MAX_TEXT);
       const scenario = clampText(body.scenario, 1000);
       if (!transcript) return json(res, 400, { error: 'TEXT_REQUIRED' });
-      const content = await chat(SARVAM_API_KEY, buildFeedbackMessages(scenario, transcript, body.lang), 700);
+      const content = await chat(SARVAM_API_KEY, buildFeedbackMessages(scenario, transcript, body.lang), 700, CHAT_CONV_MODEL);
       let parsed = null;
       try {
         const a = content.indexOf('{'); const b = content.lastIndexOf('}');
@@ -281,6 +294,17 @@ export default async function handler(req, res) {
         feedback: parsed && parsed.feedback ? String(parsed.feedback).slice(0, 1500) : content.slice(0, 1500),
         score: parsed && Number.isFinite(Number(parsed.score)) ? Math.max(0, Math.min(100, Math.round(Number(parsed.score)))) : null
       };
+    } else if (action === 'embed') {
+      const input = buildEmbedInputs(body.texts);
+      if (!input.length) return json(res, 400, { error: 'TEXT_REQUIRED' });
+      const r = await sarvamFetch('/v2/embeddings', SARVAM_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: EMBED_MODEL, input })
+      });
+      if (!r.ok) throw Object.assign(new Error('SARVAM'), { status: r.status });
+      const data = await r.json();
+      out = { vectors: (data.data || []).map((d) => d.embedding) };
     } else if (action === 'draft') {
       const payment = body.payment && typeof body.payment === 'object' ? body.payment : {};
       const content = await chat(SARVAM_API_KEY, buildDraftMessages({

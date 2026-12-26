@@ -41,8 +41,13 @@ export async function tts(text, languageCode) {
   return callProxy('tts', { text, language_code: languageCode });
 }
 
-export async function translate(text, target) {
-  return callProxy('translate', { text, target });
+export async function translate(text, target, formal) {
+  return callProxy('translate', { text, target, formal: formal === true });
+}
+
+// Embeddings (EmbeddingGemma 2) — semantic memory retrieval; returns one 768-dim vector per text.
+export async function embed(texts) {
+  return callProxy('embed', { texts });
 }
 
 export async function feedback(payload) {

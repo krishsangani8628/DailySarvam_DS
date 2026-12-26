@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractMemory, mergeMemory, rankMemory, buildPersonalizedQuestions, memorySummary, MEMORY_KINDS } from '../js/memory.js';
+import { extractMemory, mergeMemory, rankMemory, buildPersonalizedQuestions, memorySummary, cosineSimilarity, rankByEmbedding, MEMORY_KINDS } from '../js/memory.js';
 
 test('extractMemory: profile name in Gujarati, Hindi and English', () => {
   assert.deepEqual(extractMemory('મારું નામ ઉમાશંકર છે')[0], { kind: 'profile', key: 'name', text_value: 'ઉમાશંકર', confidence: 0.9 });
@@ -75,4 +75,19 @@ test('memorySummary counts facts per kind', () => {
   assert.equal(s.total, 3);
   assert.equal(s.byKind.profile, 2);
   assert.equal(memorySummary(null).total, 0);
+});
+
+test('semantic retrieval: cosine similarity + rankByEmbedding', () => {
+  assert.equal(cosineSimilarity([1, 0], [1, 0]), 1);
+  assert.equal(cosineSimilarity([1, 0], [0, 1]), 0);
+  assert.equal(cosineSimilarity([], [1]), 0);
+  assert.equal(cosineSimilarity([0, 0], [1, 1]), 0);
+  const items = [
+    { key: 'a', vector: [0.1, 0.9] },
+    { key: 'b', vector: [0.9, 0.1] }
+  ];
+  const ranked = rankByEmbedding(items, [1, 0]);
+  assert.equal(ranked[0].key, 'b');
+  assert.ok(ranked[0].score > ranked[1].score);
+  assert.deepEqual(rankByEmbedding(null, [1]), []);
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   evaluateQuota, clampText, isAllowedAction, maskError, istDayString,
-  parseExtractJson, buildExtractMessages, ALLOWED_ACTIONS, QUOTA_PER_DAY, MAX_TEXT
+  parseExtractJson, buildExtractMessages, buildEmbedInputs, ALLOWED_ACTIONS, QUOTA_PER_DAY, MAX_TEXT
 } from '../api/sarvam-proxy.js';
 
 test('quota: under limit is allowed, at limit is blocked', () => {
@@ -65,4 +65,13 @@ test('extract prompt asks for strict JSON and carries the current time', () => {
   assert.match(msgs[0].content, /strict JSON/i);
   assert.match(msgs[0].content, /2026-12-26T03:30:00.000Z/);
   assert.match(msgs[1].content, /કાલે મિટિંગ/);
+});
+
+test('embeddings: inputs get the document prefix and empty strings are dropped', () => {
+  const out = buildEmbedInputs(['દૂધ લાવવું છે', '', null, 'x'.repeat(5000)]);
+  assert.equal(out.length, 2);
+  assert.ok(out[0].startsWith('title: none | text: '));
+  assert.ok(out[1].length <= 'title: none | text: '.length + 2000);
+  assert.deepEqual(buildEmbedInputs('not-an-array'), []);
+  assert.equal(buildEmbedInputs(Array.from({ length: 50 }, (_, i) => 'text ' + i)).length, 32);
 });
