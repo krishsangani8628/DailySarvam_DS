@@ -21,7 +21,9 @@ const SHELL = [
   './js/ts/theme/celestial-theme.js',
   './js/ts/motion/constellation-canvas.js',
   './js/ts/motion/soft-motion.js',
+  './js/ts/voice/vad-engine.js',
   './js/ts/voice/microphone-controller.js',
+  './js/ts/voice/voice-loop-helpers.js',
   './js/ts/voice/voice-loop-helpers.js'
 ];
 

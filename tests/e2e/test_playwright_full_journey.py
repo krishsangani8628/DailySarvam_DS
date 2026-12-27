@@ -91,19 +91,24 @@ async def test_e2e_frontend_theme_language_multi_problem_intake_and_reload(tmp_p
             assert await page.get_attribute("html", "data-theme") == "celestial"
             await page.wait_for_selector("#ds-hero-canvas")
 
-            # Verify real getUserMedia + MediaRecorder voice orb activation and clean release
+            # Verify 4-state VAD microphone orb: inactive -> one-click listening/speaking -> clean stopped -> inactive
+            assert await page.get_attribute("#ds-voice-orb", "data-mic-state") == "inactive"
             await page.click("#ds-voice-orb")
             await page.wait_for_function(
                 "document.getElementById('ds-voice-phase')?.textContent?.trim() === 'listening'"
             )
-            assert "Mic Active" in (await page.inner_text("#ds-mic-perm-badge"))
+            assert await page.get_attribute("#ds-voice-orb", "data-mic-state") in {"listening", "speaking"}
+            assert "auto-off" in (await page.inner_text("#ds-vad-timer")) or "timer reset" in (
+                await page.inner_text("#ds-vad-timer")
+            )
             await page.wait_for_timeout(350)
             await page.click("#ds-voice-orb")
             await page.wait_for_function(
                 "document.getElementById('ds-voice-phase')?.textContent?.trim() === 'idle'"
             )
+            assert await page.get_attribute("#ds-voice-orb", "data-mic-state") == "inactive"
             await page.wait_for_selector("#ds-voice-orb")
-            await page.wait_for_selector("#ds-voice-handsfree")
+            await page.wait_for_selector("#ds-vad-timer")
 
             # Verify language switching persists cleanly
             await page.select_option("#ds-lang-select", "hi")

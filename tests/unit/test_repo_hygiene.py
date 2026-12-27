@@ -55,3 +55,9 @@ def test_single_celestial_typescript_theme_in_place():
     mic_ts = (ROOT / "frontend" / "src" / "voice" / "microphone-controller.ts").read_text(encoding="utf-8")
     assert "getUserMedia" in mic_ts
     assert (ROOT / "frontend" / "js" / "ts" / "voice" / "microphone-controller.js").is_file()
+    vad_ts = (ROOT / "frontend" / "src" / "voice" / "vad-engine.ts").read_text(encoding="utf-8")
+    assert "120_000" in vad_ts
+    assert (ROOT / "frontend" / "js" / "ts" / "voice" / "vad-engine.js").is_file()
+    orb_js = (ROOT / "frontend" / "js" / "components" / "voice-orb.js").read_text(encoding="utf-8")
+    assert "ds-vad-timer" in orb_js
+    assert "data-mic-state" in orb_js

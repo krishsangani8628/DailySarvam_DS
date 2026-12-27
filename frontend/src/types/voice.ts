@@ -5,7 +5,9 @@
  * See the root LICENSE file for applicable terms.
  */
 
-export type VoicePhase = 'idle' | 'connecting' | 'listening' | 'processing' | 'speaking' | 'error';
+export type VoicePhase = 'idle' | 'connecting' | 'listening' | 'processing' | 'speaking' | 'stopped' | 'error' | 'blocked';
+
+export type MicVisualState = 'inactive' | 'listening' | 'speaking' | 'stopped';
 
 export interface VoiceDialogueMessage {
   readonly role: 'user' | 'agent';
@@ -35,10 +37,27 @@ export interface VoiceTurnPayload {
 
 export interface VoiceSessionState {
   phase: VoicePhase;
+  micVisual: MicVisualState;
   mode: string;
   handsFree: boolean;
   liveTranscript: string;
+  silenceRemainingMs: number;
   lastError: string | null;
   messages: VoiceDialogueMessage[];
 }
 
+export interface VadConfig {
+  readonly silenceTimeoutMs: number;
+  readonly utterancePauseMs: number;
+  readonly speechOnsetHoldMs: number;
+  readonly minSpeechDurationMs: number;
+  readonly speechRmsThreshold: number;
+}
+
+export interface VadFrameMetrics {
+  readonly rms: number;
+  readonly speechBandEnergy: number;
+  readonly isSpeechActive: boolean;
+  readonly silenceElapsedMs: number;
+  readonly silenceRemainingMs: number;
+}

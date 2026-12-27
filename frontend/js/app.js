@@ -152,9 +152,9 @@ function bindInteractions() {
   const orb = document.getElementById('ds-voice-orb');
   if (orb) {
     orb.onclick = async () => {
-      if (voiceSessionState.phase === 'listening') {
-        await finishListeningAndSend();
-      } else if (voiceSessionState.phase === 'speaking' || voiceSessionState.phase === 'processing') {
+      if (voiceSessionState.phase === 'listening' || voiceSessionState.phase === 'speaking') {
+        await finishListeningAndSend({ reason: 'manual' });
+      } else if (voiceSessionState.phase === 'processing' || voiceSessionState.phase === 'requesting_mic') {
         stopVoiceAgentSession();
       } else {
         await startVoiceAgentSession();
