@@ -1,13 +1,13 @@
 {
   "name": "dailysarvam",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "DailySarvam — free, open-source, voice-first everyday memory (vanilla HTML/CSS/JS PWA).",
+  "description": "DailySarvam — Pan-India multilingual single-or-multi-problem voice-to-action frontend.",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "dev": "node tools/dev-server.mjs",
-    "test": "node --test tests/",
-    "check": "for f in js/*.js api/*.js service-worker.js; do node --check \"$f\" || exit 1; done && echo \"syntax ok\""
+    "dev": "python -m http.server 5173 --directory frontend",
+    "test": "python -m pytest tests/unit tests/integration tests/e2e tests/live-smoke",
+    "check": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync('node',['--check',f],{stdio:'inherit'});}}walk('frontend');console.log('frontend syntax ok')\""
   }
 }

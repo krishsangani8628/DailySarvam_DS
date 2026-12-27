@@ -1,20 +1,6 @@
-# DailySarvam — publish the static app to GitHub Pages.
-#
-# The app is plain HTML + ES modules, so Pages serves it as-is from the repository root:
-#   https://<owner>.github.io/DailySarvam_DS/
-#
-# With no Supabase configured on that URL the app runs in demo mode (data stays in the browser and
-# the issue understanding uses the local rules). `configure-pages` with `enablement: true` turns
-# Pages on for the repository if it is not on already.
-#
-# The site is cloned with plain git rather than actions/checkout: checkout fetches the exact commit
-# SHA and this repository rejects a fetch-by-SHA, while fetching the branch by name works.
 name: Deploy to GitHub Pages
 
 on:
-  # Manual only: this workflow cannot switch Pages on by itself (creating the Pages site needs a
-  # user token with admin). Enable Pages once in Settings → Pages, then run this workflow, or
-  # choose "Deploy from a branch → main → /" and skip the workflow entirely.
   workflow_dispatch:
 
 permissions:
@@ -40,12 +26,11 @@ jobs:
       - name: Prepare static site files
         run: |
           git clone --depth 1 --branch main "https://github.com/${{ github.repository }}.git" site
-          rm -rf site/.git site/.github site/api site/tests site/tools site/supabase site/.env.example site/.mcp.json
-          touch site/.nojekyll
+          touch site/frontend/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: site/frontend
 
       - id: deployment
         uses: actions/deploy-pages@v4

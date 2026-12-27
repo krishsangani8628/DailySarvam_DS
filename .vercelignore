@@ -12,6 +12,7 @@ backend
 tests
 deployment
 scripts
+docs
 pyproject.toml
 alembic.ini
 commit.md
@@ -19,4 +20,12 @@ architecture.md
 ARCHITECTURE.md
 SKILL.md
 AGENTS.md
-
+package.json
+changes.md
+LICENSE
+COPYRIGHT.md
+NOTICE.md
+CONTRIBUTORS.md
+THIRD_PARTY_NOTICES.md
+DEPENDENCY_LICENSES.md
+README.md
