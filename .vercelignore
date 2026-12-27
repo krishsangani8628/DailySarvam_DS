@@ -20,6 +20,9 @@ architecture.md
 ARCHITECTURE.md
 SKILL.md
 AGENTS.md
+tsconfig.json
+package-lock.json
+frontend/src
 package.json
 changes.md
 LICENSE

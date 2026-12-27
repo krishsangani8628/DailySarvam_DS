@@ -7,7 +7,12 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "python -m http.server 5173 --directory frontend",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "test": "python -m pytest tests/unit tests/integration tests/e2e tests/live-smoke",
-    "check": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync('node',['--check',f],{stdio:'inherit'});}}walk('frontend');console.log('frontend syntax ok')\""
+    "check": "npx tsc --noEmit && node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync('node',['--check',f],{stdio:'inherit'});}}walk('frontend');console.log('frontend syntax ok')\""
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
