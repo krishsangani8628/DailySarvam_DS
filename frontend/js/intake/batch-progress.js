@@ -12,7 +12,7 @@ export function renderBatchProgressSummary(batch) {
   const ready = items.filter((i) => i.status === 'READY').length;
   const completed = items.filter((i) => i.status === 'COMPLETED').length;
   return `
-    <div class="ds-card">
+    <div class="ds-card ds-glass-interactive ds-reveal">
       <strong>Batch Status Summary:</strong>
       <span class="ds-badge ds-badge-executing">Working on ${executing}</span>
       <span class="ds-badge ds-badge-waiting">Ready ${ready} · Waiting details ${waiting}</span>

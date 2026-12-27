@@ -5,9 +5,10 @@
  * See the root LICENSE file for applicable terms.
  */
 import { emit } from './event-bus.js';
+import { CELESTIAL_THEME } from '../ts/theme/celestial-theme.js';
 
 export const store = {
-  theme: 'blended',
+  theme: CELESTIAL_THEME.id,
   language: 'gu',
   route: 'dashboard',
   guestSession: null,
@@ -22,4 +23,3 @@ export function setState(patch) {
   Object.assign(store, patch);
   emit('state:changed', store);
 }
-

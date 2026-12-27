@@ -4,39 +4,106 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
-.ds-shell {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  min-height: 100vh;
-}
-.ds-header {
+.ds-header-wrap {
   position: sticky;
-  top: 0;
-  z-index: 30;
+  top: 12px;
+  z-index: 40;
+  max-width: calc(var(--ds-content-width) - 24px);
+  margin: 12px auto 0;
+  padding: 0 12px;
+}
+
+.ds-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .75rem;
-  padding: .75rem 1.25rem;
-  background: var(--ds-panel);
-  border-bottom: 1px solid var(--ds-border);
+  gap: 0.85rem;
+  padding: 0.55rem 0.75rem 0.55rem 1.05rem;
+  border-radius: var(--ds-radius-pill);
+  background: rgba(10, 14, 38, 0.74);
+  border: 1px solid rgba(165, 180, 252, 0.16);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 14px 38px rgba(2, 4, 18, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-.ds-sidebar {
-  background: var(--ds-panel);
-  border-right: 1px solid var(--ds-border);
-  padding: 1rem .75rem;
+
+.ds-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--ds-ink);
+  cursor: pointer;
 }
-.ds-main {
+
+.ds-brand strong {
+  font-size: 1.02rem;
+  letter-spacing: -0.015em;
+}
+
+.ds-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ds-header-link {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--ds-radius-pill);
+  cursor: pointer;
+  transition: color 0.25s var(--ds-ease-silk), background 0.25s var(--ds-ease-silk), border-color 0.25s var(--ds-ease-silk);
+}
+
+.ds-header-link:hover {
+  color: var(--ds-ink);
+  background: rgba(124, 114, 255, 0.1);
+}
+
+.ds-header-link.is-active {
+  color: var(--ds-ink);
+  background: rgba(124, 114, 255, 0.18);
+  border-color: rgba(165, 180, 252, 0.24);
+}
+
+.ds-shell {
+  display: grid;
+  grid-template-columns: 248px 1fr;
   max-width: var(--ds-content-width);
-  width: 100%;
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 1rem 12px 2.5rem;
+  gap: 1.15rem;
+  min-height: calc(100vh - 86px);
 }
+
+.ds-sidebar {
+  position: sticky;
+  top: 90px;
+  align-self: start;
+  border-radius: var(--ds-radius-md);
+  background: rgba(9, 13, 35, 0.66);
+  border: 1px solid var(--ds-border);
+  backdrop-filter: blur(18px);
+  padding: 0.85rem 0.65rem;
+  box-shadow: var(--ds-shadow-card);
+}
+
+.ds-main {
+  width: 100%;
+  min-width: 0;
+}
+
 .ds-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.9rem;
 }
-.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.ds-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.ds-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }

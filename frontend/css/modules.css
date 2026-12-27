@@ -5,15 +5,30 @@
  * See the root LICENSE file for applicable terms.
  */
 .ds-site-group { margin-bottom: 1.25rem; }
+
 .ds-item-card {
-  background: var(--ds-surface);
+  background: rgba(11, 16, 42, 0.72);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
-  padding: .9rem;
-  margin-bottom: .7rem;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  transition: border-color 0.28s var(--ds-ease-silk), background 0.28s var(--ds-ease-silk);
 }
-.ds-item-card.is-emergency { border-left: 5px solid var(--ds-vermilion); }
-.ds-muted { color: var(--ds-muted); font-size: .9rem; }
-.ds-timeline { list-style: none; padding: 0; margin: .5rem 0; }
-.ds-timeline li { padding: .35rem 0 .35rem .9rem; border-left: 2px solid var(--ds-border); }
 
+.ds-item-card:hover {
+  border-color: rgba(165, 180, 252, 0.28);
+  background: rgba(14, 20, 52, 0.84);
+}
+
+.ds-item-card.is-emergency {
+  border-left: 4px solid var(--ds-vermilion);
+}
+
+.ds-muted { color: var(--ds-muted); font-size: 0.9rem; }
+
+.ds-timeline { list-style: none; padding: 0; margin: 0.65rem 0; }
+.ds-timeline li {
+  padding: 0.42rem 0 0.42rem 0.95rem;
+  border-left: 2px solid rgba(165, 180, 252, 0.24);
+  color: var(--ds-ink-soft);
+}

@@ -20,7 +20,7 @@ export async function submitClarificationAnswer(itemId, fieldName, answerText) {
 export function renderClarificationPanel(clar) {
   if (!clar || !clar.pending) return '';
   return `
-    <div class="ds-card" role="region" aria-label="Next Question">
+    <div class="ds-card ds-glass-interactive ds-reveal" role="region" aria-label="Next Question">
       <h3>One Focused Question</h3>
       <p>${clar.question_text}</p>
       <div class="ds-row">

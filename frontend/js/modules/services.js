@@ -16,7 +16,7 @@ export async function discoverDemoService(payload) {
 export function renderServicesView() {
   return `
     <h1>Vendor Discovery & Sequential Calling</h1>
-    <div class="ds-card">
+    <div class="ds-card ds-glass-interactive ds-reveal">
       <p class="ds-muted">Only one active outbound vendor call per service request/workspace is allowed. Synthetic demo fixtures are clearly marked DEMO_ONLY.</p>
       <div class="ds-grid">
         <input id="ds-srv-cat" type="text" value="plumbing" aria-label="Service category">

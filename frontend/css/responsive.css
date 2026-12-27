@@ -6,22 +6,24 @@
  */
 /* Breakpoints: 360px mobile, 768px tablet, 1024px laptop, 1280px+ desktop */
 @media (max-width: 1023px) {
+  .ds-header-nav { display: none; }
   .ds-shell { grid-template-columns: 1fr; }
   .ds-sidebar {
+    position: static;
     display: flex;
     overflow-x: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--ds-border);
-    gap: .35rem;
+    gap: 0.35rem;
+    padding: 0.6rem;
   }
-  .ds-nav-btn { width: auto; white-space: nowrap; }
+  .ds-nav-btn { width: auto; white-space: nowrap; margin-bottom: 0; }
 }
 @media (max-width: 767px) {
-  .ds-main { padding: .85rem; }
-  .ds-hero-band { padding: 1.1rem; }
+  .ds-header-wrap { top: 8px; padding: 0 8px; }
+  .ds-header { border-radius: 20px; padding: 0.55rem 0.75rem; flex-wrap: wrap; }
+  .ds-hero-band { padding: 1.5rem 1.05rem 2.1rem; }
+  .ds-horizon-arc { bottom: -56%; }
 }
 @media (max-width: 360px) {
-  .ds-main { padding: .6rem; }
+  .ds-shell { padding: 0.6rem 8px 1.8rem; }
   .ds-btn { width: 100%; }
 }
-

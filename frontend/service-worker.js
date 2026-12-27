@@ -4,13 +4,12 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
-const CACHE = 'dailysarvam-v2-shell-1';
+const CACHE = 'dailysarvam-celestial-v3';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
   './css/tokens.css',
-  './css/theme-sarvam.css',
-  './css/theme-patola.css',
+  './css/theme.css',
   './css/base.css',
   './css/layout.css',
   './css/components.css',
@@ -18,7 +17,10 @@ const SHELL = [
   './css/responsive.css',
   './css/accessibility.css',
   './js/config.js',
-  './js/app.js'
+  './js/app.js',
+  './js/ts/theme/celestial-theme.js',
+  './js/ts/motion/constellation-canvas.js',
+  './js/ts/motion/soft-motion.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -35,4 +37,3 @@ self.addEventListener('fetch', (e) => {
   if (e.request.url.includes('/api/')) return;
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
 });
-

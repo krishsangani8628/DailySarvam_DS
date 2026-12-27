@@ -7,7 +7,7 @@
 export function renderSettingsView() {
   return `
     <h1>Privacy, Guest Session & Integrations</h1>
-    <div class="ds-card">
+    <div class="ds-card ds-glass-interactive ds-reveal">
       <p class="ds-muted">Guest mode uses a signed server session token for remote background jobs and IndexedDB for local UI state.</p>
       <div class="ds-row">
         <button id="ds-export-local" class="ds-btn" type="button">Export Local Data (JSON)</button>

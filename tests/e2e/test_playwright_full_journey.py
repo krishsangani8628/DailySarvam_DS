@@ -79,11 +79,13 @@ async def test_e2e_frontend_theme_language_multi_problem_intake_and_reload(tmp_p
             await page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle")
             await page.wait_for_selector("#ds-intake-text")
 
-            # Verify theme switching (Blended -> Patola -> Sarvam)
-            await page.select_option("#ds-theme-select", "patola")
-            assert await page.get_attribute("html", "data-theme") == "patola"
-            await page.select_option("#ds-theme-select", "sarvam")
-            assert await page.get_attribute("html", "data-theme") == "sarvam"
+            # Verify single locked Celestial theme (no theme switcher dropdown) and hero canvas
+            assert await page.locator("#ds-theme-select").count() == 0
+            assert await page.get_attribute("html", "data-theme") == "celestial"
+            await page.wait_for_selector("#ds-hero-canvas")
+
+            # Verify language switching persists cleanly
+            await page.select_option("#ds-lang-select", "hi")
 
             # Submit multi-problem Gujarati + English intake dump
             dump = (
@@ -100,10 +102,12 @@ async def test_e2e_frontend_theme_language_multi_problem_intake_and_reload(tmp_p
             assert "TV_REPAIR" in body_text
             assert "SCHOOL_MEETING" in body_text
 
-            # Reload preserves theme & guest session in IndexedDB without page errors
+            # Reload preserves locked celestial theme, language, & guest session without page errors
             await page.reload(wait_until="networkidle")
-            await page.wait_for_selector("#ds-theme-select")
-            assert await page.get_attribute("html", "data-theme") == "sarvam"
+            await page.wait_for_selector("#ds-lang-select")
+            assert await page.get_attribute("html", "data-theme") == "celestial"
+            assert await page.locator("#ds-theme-select").count() == 0
+            assert await page.locator("#ds-lang-select").input_value() == "hi"
             assert page_errors == []
 
             await browser.close()

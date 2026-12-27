@@ -6,6 +6,8 @@
  */
 export function renderErrorBox(err) {
   if (!err) return '';
-  return `<div class="ds-card ds-badge-blocked" role="alert">${String(err)}</div>`;
+  const text = String(err);
+  const isStaticNotice = text.startsWith('Static Preview Mode:');
+  const cls = isStaticNotice ? 'ds-card ds-notice-preview ds-reveal' : 'ds-card ds-badge-blocked ds-reveal';
+  return `<div class="${cls}" role="${isStaticNotice ? 'status' : 'alert'}">${text}</div>`;
 }
-

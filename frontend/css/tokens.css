@@ -4,52 +4,56 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
-/* DailySarvam proposed design tokens — Section 12.2 */
-:root {
-  --ds-ink: #191D46;
-  --ds-indigo: #302B74;
-  --ds-violet: #6254A6;
-  --ds-ivory: #FBF7EE;
-  --ds-paper: #FFFDF8;
-  --ds-surface: #FFFFFF;
-  --ds-vermilion: #B63D36;
-  --ds-peacock: #176C68;
-  --ds-saffron: #D99A2B;
-  --ds-antique-gold: #B88A3B;
-  --ds-charcoal: #272A33;
-  --ds-muted: #525766;
-  --ds-border: #E7DFD0;
-  --ds-success: #237A59;
-  --ds-warning: #8C5A14;
-  --ds-danger: #B63D36;
-  --ds-radius-sm: 10px;
-  --ds-radius-md: 16px;
-  --ds-radius-lg: 24px;
-  --ds-shadow-card: 0 8px 28px rgba(25, 29, 70, .08);
-  --ds-content-width: 1280px;
-}
+/* DailySarvam Unified Celestial Theme Tokens */
+:root,
+[data-theme="celestial"] {
+  color-scheme: dark;
 
-[data-theme="sarvam"] {
-  --ds-page: #F5F6FB;
-  --ds-panel: #FFFFFF;
-  --ds-primary: #302B74;
-  --ds-accent: #6254A6;
-  --ds-decoration-opacity: .035;
-}
+  --ds-void: #040614;
+  --ds-obsidian: #080C22;
+  --ds-page: #040614;
+  --ds-panel: rgba(12, 17, 44, 0.72);
+  --ds-glass: rgba(13, 18, 46, 0.72);
+  --ds-glass-elevated: rgba(18, 25, 62, 0.84);
+  --ds-surface: rgba(10, 14, 36, 0.8);
+  --ds-input-bg: rgba(7, 10, 28, 0.86);
 
-[data-theme="patola"] {
-  --ds-page: #FBF7EE;
-  --ds-panel: #FFFDF8;
-  --ds-primary: #191D46;
-  --ds-accent: #B63D36;
-  --ds-decoration-opacity: .09;
-}
+  --ds-ink: #F4F6FF;
+  --ds-ink-soft: #C7D2FE;
+  --ds-charcoal: #E4E8FF;
+  --ds-muted: #94A0CE;
 
-[data-theme="blended"] {
-  --ds-page: #F7F5F0;
-  --ds-panel: #FFFFFF;
-  --ds-primary: #302B74;
-  --ds-accent: #176C68;
-  --ds-decoration-opacity: .06;
-}
+  --ds-primary: #564DF6;
+  --ds-primary-bright: #7C72FF;
+  --ds-indigo: #4F46E5;
+  --ds-violet: #7C6DF9;
+  --ds-periwinkle: #A5B4FC;
+  --ds-accent: #2DD4BF;
+  --ds-peacock: #2DD4BF;
+  --ds-saffron: #F2C97D;
+  --ds-antique-gold: #D9A95B;
+  --ds-vermilion: #FB7185;
 
+  --ds-border: rgba(148, 163, 255, 0.14);
+  --ds-border-active: rgba(165, 180, 252, 0.34);
+
+  --ds-success: #34D399;
+  --ds-warning: #FBBF24;
+  --ds-danger: #FB7185;
+
+  --ds-radius-xs: 8px;
+  --ds-radius-sm: 12px;
+  --ds-radius-md: 18px;
+  --ds-radius-lg: 28px;
+  --ds-radius-pill: 999px;
+
+  --ds-shadow-card:
+    0 20px 50px rgba(2, 4, 16, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ds-shadow-glow:
+    0 10px 32px rgba(86, 77, 246, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  --ds-ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-content-width: 1320px;
+}

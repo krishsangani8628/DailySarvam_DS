@@ -4,13 +4,11 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
+import { CELESTIAL_THEME } from './ts/theme/celestial-theme.js';
+
 export const FRONTEND_CONFIG = {
   API_BASE: (typeof window !== 'undefined' && window.__DS_API_BASE__) || '',
-  THEMES: [
-    { id: 'blended', label: 'Blended (Sarvam + Patola)' },
-    { id: 'sarvam', label: 'Sarvam Modern' },
-    { id: 'patola', label: 'Patola Heritage' }
-  ],
+  THEME: CELESTIAL_THEME,
   LANGUAGES: [
     { code: 'gu', label: 'ગુજરાતી', bcp: 'gu-IN' },
     { code: 'hi', label: 'हिंदी', bcp: 'hi-IN' },
@@ -25,4 +23,3 @@ export const FRONTEND_CONFIG = {
     { code: 'en', label: 'English (India)', bcp: 'en-IN' }
   ]
 };
-

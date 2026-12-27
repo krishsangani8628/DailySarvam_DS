@@ -94,7 +94,7 @@ async def test_health_guest_session_and_conversation_flow(app_client):
 
     pub = await app_client.get("/api/v1/config/public")
     assert pub.status_code == 200
-    assert "blended" in pub.json()["themes"]
+    assert pub.json()["themes"] == ["celestial"]
 
     gs = await app_client.post("/api/v1/guest/sessions", json={"preferred_language": "gu"})
     assert gs.status_code == 201

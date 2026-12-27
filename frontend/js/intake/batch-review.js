@@ -20,7 +20,7 @@ export function renderBatchReview(batch) {
     .join('');
 
   return `
-    <div class="ds-card">
+    <div class="ds-card ds-glass-interactive ds-reveal">
       <div class="ds-between">
         <h2>Batch v${batch.version} — Grouped Plan (${batch.items.filter((i) => i.status !== 'CANCELLED').length} active)</h2>
         <div class="ds-row">

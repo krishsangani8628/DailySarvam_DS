@@ -47,7 +47,7 @@ async def get_public_config(settings: Settings = Depends(get_settings)) -> dict[
         "default_language": settings.DEFAULT_LANG,
         "quota_per_day": settings.QUOTA_PER_DAY,
         "supported_languages": ["gu", "hi", "mr", "bn", "pa", "or", "ta", "te", "kn", "ml", "en"],
-        "themes": ["blended", "sarvam", "patola"],
+        "themes": ["celestial"],
         "features": {
             "voice_agent_widget": bool(settings.SARVAM_VOICE_SESSION_CONFIG_ID.strip()),
             "medical_module": settings.ENABLE_MEDICAL_MODULE,

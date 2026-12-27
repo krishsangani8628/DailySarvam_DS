@@ -7,7 +7,7 @@
 export function renderFinanceView() {
   return `
     <h1>Finance & Evidence-Backed Savings</h1>
-    <div class="ds-card">
+    <div class="ds-card ds-glass-interactive ds-reveal">
       <p class="ds-muted">Savings require a baseline price, chosen action, and verified evidence.</p>
       <div class="ds-grid">
         <input id="ds-exp-title" type="text" placeholder="Expense title" aria-label="Expense title">

@@ -4,18 +4,33 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .ds-skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--ds-ink);
+  background: var(--ds-primary);
   color: #FFFFFF;
-  padding: .65rem 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--ds-radius-pill);
   z-index: 100;
 }
-.ds-skip-link:focus { left: 8px; top: 8px; }
-:focus-visible { outline: 3px solid var(--ds-saffron); outline-offset: 2px; }
+.ds-skip-link:focus { left: 12px; top: 12px; }
+:focus-visible { outline: 2px solid var(--ds-periwinkle); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ds-reveal { opacity: 1 !important; transform: none !important; }
 }
-

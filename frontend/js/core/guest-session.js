@@ -6,6 +6,7 @@
  */
 import { apiRequest } from './api-client.js';
 import { setState, store } from './state-store.js';
+import { applyCelestialTheme, CELESTIAL_THEME } from '../ts/theme/celestial-theme.js';
 
 const IDB_NAME = 'dailysarvam_guest_v2';
 const IDB_STORE = 'kv';
@@ -60,10 +61,10 @@ async function idbClear() {
 }
 
 export async function ensureGuestSession(preferredLanguage = 'gu') {
+  applyCelestialTheme(document);
   const prefs = await idbGet(KEY_PREFS);
-  if (prefs?.theme) {
-    document.documentElement.setAttribute('data-theme', prefs.theme);
-    setState({ theme: prefs.theme, language: prefs.language || preferredLanguage });
+  if (prefs?.language) {
+    setState({ theme: CELESTIAL_THEME.id, language: prefs.language || preferredLanguage });
   }
   const cached = await idbGet(KEY_SESSION);
   if (cached?.access_token && new Date(cached.expires_at).getTime() > Date.now() + 60_000) {
@@ -99,8 +100,8 @@ export async function ensureGuestSession(preferredLanguage = 'gu') {
   }
 }
 
-export async function saveUiPreferences({ theme, language }) {
-  const next = { theme: theme || store.theme, language: language || store.language };
+export async function saveUiPreferences({ language } = {}) {
+  const next = { theme: CELESTIAL_THEME.id, language: language || store.language };
   await idbSet(KEY_PREFS, next);
 }
 

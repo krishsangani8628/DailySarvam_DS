@@ -44,3 +44,11 @@ def test_readme_keeps_permanent_copyright_footer():
     assert "## Copyright and Ownership" in readme
     assert readme.rstrip().endswith("endorsement by Krish Sangani.")
     assert readme.count("## Copyright and Ownership") == 1
+
+
+def test_single_celestial_typescript_theme_in_place():
+    header_js = (ROOT / "frontend" / "js" / "components" / "header.js").read_text(encoding="utf-8")
+    assert "ds-theme-select" not in header_js
+    assert (ROOT / "frontend" / "css" / "theme.css").is_file()
+    assert (ROOT / "frontend" / "src" / "theme" / "celestial-theme.ts").is_file()
+    assert (ROOT / "frontend" / "js" / "ts" / "theme" / "celestial-theme.js").is_file()

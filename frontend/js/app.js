@@ -9,6 +9,9 @@ import { on } from './core/event-bus.js';
 import { clearLocalGuestState, ensureGuestSession, exportLocalGuestState, saveUiPreferences } from './core/guest-session.js';
 import { navigate } from './core/router.js';
 import { setState, store } from './core/state-store.js';
+import { applyCelestialTheme, QUICK_INTAKE_PROMPTS } from './ts/theme/celestial-theme.js';
+import { mountConstellationCanvas } from './ts/motion/constellation-canvas.js';
+import { initSoftMotion } from './ts/motion/soft-motion.js';
 import { renderHeader } from './components/header.js';
 import { renderSidebar } from './components/sidebar.js';
 import { renderErrorBox } from './core/error-ui.js';
@@ -30,6 +33,8 @@ import { renderMemoryView } from './modules/memory.js';
 import { renderSettingsView } from './modules/settings.js';
 
 let currentClarification = null;
+let heroCanvasHandle = null;
+let softMotionHandle = null;
 
 async function refreshClarification() {
   if (!store.activeBatch?.id) {
@@ -61,24 +66,45 @@ function renderViewHtml() {
 }
 
 function renderAll() {
+  if (heroCanvasHandle) {
+    heroCanvasHandle.destroy();
+    heroCanvasHandle = null;
+  }
   const hdr = document.getElementById('app-header');
   const side = document.getElementById('app-sidebar');
   const main = document.getElementById('main-content');
   if (hdr) hdr.innerHTML = renderHeader();
   if (side) side.innerHTML = renderSidebar();
   if (main) main.innerHTML = `${renderErrorBox(store.lastError)}${renderViewHtml()}`;
+  const canvas = document.getElementById('ds-hero-canvas');
+  if (canvas) {
+    heroCanvasHandle = mountConstellationCanvas(canvas);
+  }
+  if (!softMotionHandle) {
+    softMotionHandle = initSoftMotion(document.body);
+  } else {
+    softMotionHandle.refresh(document.body);
+  }
   bindInteractions();
 }
 
-function bindInteractions() {
-  const themeSel = document.getElementById('ds-theme-select');
-  if (themeSel) {
-    themeSel.onchange = async () => {
-      document.documentElement.setAttribute('data-theme', themeSel.value);
-      setState({ theme: themeSel.value });
-      await saveUiPreferences({ theme: themeSel.value });
-    };
+function focusIntakeArea(prefillText = null) {
+  const focusEl = () => {
+    const inp = document.getElementById('ds-intake-text');
+    if (!inp) return;
+    if (prefillText !== null) inp.value = prefillText;
+    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    inp.focus();
+  };
+  if (store.route !== 'dashboard' && store.route !== 'requests') {
+    navigate('dashboard');
+    window.requestAnimationFrame(focusEl);
+    return;
   }
+  focusEl();
+}
+
+function bindInteractions() {
   const langSel = document.getElementById('ds-lang-select');
   if (langSel) {
     langSel.onchange = async () => {
@@ -88,6 +114,33 @@ function bindInteractions() {
   }
   document.querySelectorAll('[data-route]').forEach((btn) => {
     btn.onclick = () => navigate(btn.getAttribute('data-route'));
+    if (btn.getAttribute('role') === 'button') {
+      btn.onkeydown = (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          navigate(btn.getAttribute('data-route'));
+        }
+      };
+    }
+  });
+
+  const hdrCta = document.getElementById('ds-hdr-cta');
+  if (hdrCta) {
+    hdrCta.onclick = () => focusIntakeArea(null);
+  }
+  const heroPrimary = document.getElementById('ds-hero-cta-primary');
+  if (heroPrimary) {
+    heroPrimary.onclick = () => focusIntakeArea(null);
+  }
+  const heroDemo = document.getElementById('ds-hero-cta-demo');
+  if (heroDemo) {
+    heroDemo.onclick = () => focusIntakeArea(QUICK_INTAKE_PROMPTS[0]?.text || '');
+  }
+  document.querySelectorAll('[data-quick-prompt]').forEach((chip) => {
+    chip.onclick = () => {
+      const text = chip.getAttribute('data-quick-prompt') || '';
+      focusIntakeArea(text);
+    };
   });
 
   const orb = document.getElementById('ds-voice-orb');
@@ -223,6 +276,7 @@ function bindInteractions() {
 }
 
 async function bootApp() {
+  applyCelestialTheme(document);
   on('state:changed', renderAll);
   await ensureGuestSession('gu');
   try {
