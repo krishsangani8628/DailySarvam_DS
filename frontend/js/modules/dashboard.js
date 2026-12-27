@@ -19,10 +19,6 @@ export function renderDashboardView(nextClarification = null) {
       <div class="ds-patola-backdrop" aria-hidden="true"></div>
       <div class="ds-horizon-arc" aria-hidden="true"></div>
       <div class="ds-hero-inner">
-        <div class="ds-eyebrow-pill">
-          <span class="ds-eyebrow-tag">New</span>
-          <span>Multilingual Voice-to-Action Companion · 11 Languages</span>
-        </div>
         <h1 class="ds-hero-title">
           One Voice.<br>
           <span class="ds-hero-accent">Every Everyday Work, Handled.</span>
