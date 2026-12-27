@@ -6685,3 +6685,559 @@ Why: MODE=BUILD — continue wiring every new module into the UI, no filtering.
       const meta = {};
       if (repeat === 'daily' || repeat === 'weekly' || repeat === 'monthly') {
   ```
+
+## 2026-12-27 16:17 IST — commit 037eff2 — message: Updated
+
+### .env.example — modified
+
+- 2026-12-27 16:17 IST · `.env.example` · line 1 (before) → line 1 (after)
+
+  before:
+  ```
+# DailySarvam — environment variable NAMES only. Real values go in the Vercel dashboard
+# (Project → Settings → Environment Variables). Never commit real values.
+  ```
+  after:
+  ```
+# DailySarvam — environment variable NAMES only (safe empty placeholders).
+# Real values go in local .env (gitignored) or the deployment provider's secret manager.
+# Never commit real secrets.
+  ```
+
+- 2026-12-27 16:17 IST · `.env.example` · line 4 (before) → line 5 (after)
+
+  before:
+  ```
+# Sarvam API key — server-side only, read only by api/sarvam-proxy.js
+  ```
+  after:
+  ```
+# App (recommended defaults: APP_ENV=development, APP_NAME=DailySarvam, LOG_LEVEL=INFO)
+APP_ENV=
+APP_NAME=
+PUBLIC_BASE_URL=
+FRONTEND_ORIGIN=
+CORS_ALLOWED_ORIGINS=
+LOG_LEVEL=
+
+# Session / security - generate strong random values locally
+GUEST_SESSION_SIGNING_SECRET=
+APP_ENCRYPTION_KEY=
+COOKIE_SECURE=
+GUEST_SESSION_TTL_HOURS=
+
+# Neon PostgreSQL
+DATABASE_URL=
+DATABASE_DIRECT_URL=
+DB_POOL_SIZE=
+DB_MAX_OVERFLOW=
+
+  ```
+
+- 2026-12-27 16:17 IST · `.env.example` · line 5 (before) → line 32 (after)
+
+  before:
+  ```
+
+  ```
+  after:
+  ```
+SARVAM_API_BASE_URL=
+SARVAM_VOICE_API_BASE_URL=
+
+# Sarvam Voice Agents workspace/app
+SARVAM_ORG_ID=
+SARVAM_WORKSPACE_ID=
+SARVAM_VOICE_AGENT_APP_ID=
+SARVAM_VOICE_AGENT_APP_VERSION=
+SARVAM_TELEPHONY_CONNECTION_ID=
+SARVAM_AGENT_PHONE_NUMBER=
+SARVAM_VOICE_SESSION_CONFIG_ID=
+SARVAM_WEBHOOK_SHARED_SECRET=
+  ```
+
+- 2026-12-27 16:17 IST · `.env.example` · line 7 (before) → line 45 (after)
+
+  before:
+  ```
+# Supabase project URL and public anon key (also needed in js/config.js for the browser)
+  ```
+  after:
+  ```
+# Search and maps (select actual providers after terms/cost review)
+SERVICE_SEARCH_PROVIDER=
+SERVICE_SEARCH_API_KEY=
+MAPS_PROVIDER=
+MAPS_API_KEY=
+
+# Private S3-compatible object storage (e.g. R2)
+OBJECT_STORAGE_ENDPOINT=
+OBJECT_STORAGE_BUCKET=
+OBJECT_STORAGE_REGION=
+OBJECT_STORAGE_ACCESS_KEY_ID=
+OBJECT_STORAGE_SECRET_ACCESS_KEY=
+OBJECT_STORAGE_PUBLIC_BASE_URL=
+
+# Optional provider connectors - only add if actually integrated
+GOOGLE_CALENDAR_CLIENT_ID=
+GOOGLE_CALENDAR_CLIENT_SECRET=
+EMAIL_PROVIDER_API_KEY=
+SMS_PROVIDER_API_KEY=
+TELEPHONY_PROVIDER_ACCOUNT_ID=
+  ```
+
+- 2026-12-27 16:17 IST · `.env.example` · line 10 (before) → line 77 (after)
+
+  before:
+  ```
+
+# NOTE: SUPABASE_SERVICE_ROLE_KEY is NOT used anywhere and must never be added.
+  ```
+  after:
+  ```
+QUOTA_PER_DAY=
+DEFAULT_LANG=
+  ```
+
+### .gitignore — modified
+
+- 2026-12-27 16:17 IST · `.gitignore` · line 3 (before) → line 4 (after)
+
+  before:
+  ```
+
+  ```
+  after:
+  ```
+.env*
+!.env.example
+  ```
+
+- 2026-12-27 16:17 IST · `.gitignore` · line 7 (before) → line 10 (after)
+
+  before:
+  ```
+
+  ```
+  after:
+  ```
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+  ```
+
+- 2026-12-27 16:17 IST · `.gitignore` · line 9 (before) → line 17 (after)
+
+  before:
+  ```
+.env*
+  ```
+  after:
+  ```
+playwright-report/
+test-results/
+commit.md
+ARCHITECTURE.md
+architecture.md
+  ```
+
+### AGENTS.md — NEW file (20 lines)
+
+### SKILL.md — NEW file (2123 lines)
+
+### alembic.ini — NEW file (36 lines)
+
+### architecture.md — untracked from git (moved to private/KB)
+
+### backend/__init__.py — NEW file (5 lines)
+
+### backend/app/__init__.py — NEW file (5 lines)
+
+### backend/app/api/__init__.py — NEW file (5 lines)
+
+### backend/app/api/v1/__init__.py — NEW file (5 lines)
+
+### backend/app/api/v1/bookings_and_web.py — NEW file (237 lines)
+
+### backend/app/api/v1/complaints.py — NEW file (152 lines)
+
+### backend/app/api/v1/documents_and_medical.py — NEW file (276 lines)
+
+### backend/app/api/v1/health.py — NEW file (45 lines)
+
+### backend/app/api/v1/intake.py — NEW file (568 lines)
+
+### backend/app/api/v1/integrations.py — NEW file (72 lines)
+
+### backend/app/api/v1/locations.py — NEW file (112 lines)
+
+### backend/app/api/v1/profile_and_actions.py — NEW file (234 lines)
+
+### backend/app/api/v1/router.py — NEW file (43 lines)
+
+### backend/app/api/v1/services_and_calls.py — NEW file (224 lines)
+
+### backend/app/api/v1/sessions.py — NEW file (216 lines)
+
+### backend/app/api/v1/voice.py — NEW file (55 lines)
+
+### backend/app/api/v1/voice_tools.py — NEW file (230 lines)
+
+### backend/app/api/v1/webhooks.py — NEW file (39 lines)
+
+### backend/app/api/v1/workspaces_and_finance.py — NEW file (430 lines)
+
+### backend/app/config.py — NEW file (230 lines)
+
+### backend/app/core/__init__.py — NEW file (5 lines)
+
+### backend/app/core/action_router.py — NEW file (32 lines)
+
+### backend/app/core/batch_planner.py — NEW file (107 lines)
+
+### backend/app/core/batch_reconciler.py — NEW file (140 lines)
+
+### backend/app/core/clarification.py — NEW file (22 lines)
+
+### backend/app/core/clarification_queue.py — NEW file (46 lines)
+
+### backend/app/core/errors.py — NEW file (63 lines)
+
+### backend/app/core/idempotency.py — NEW file (64 lines)
+
+### backend/app/core/intake_orchestrator.py — NEW file (218 lines)
+
+### backend/app/core/location_resolver.py — NEW file (34 lines)
+
+### backend/app/core/logging.py — NEW file (84 lines)
+
+### backend/app/core/memory.py — NEW file (84 lines)
+
+### backend/app/core/observability.py — NEW file (44 lines)
+
+### backend/app/core/orchestrator.py — NEW file (91 lines)
+
+### backend/app/core/outbox.py — NEW file (34 lines)
+
+### backend/app/core/permissions.py — NEW file (44 lines)
+
+### backend/app/core/problem_decomposer.py — NEW file (312 lines)
+
+### backend/app/core/redis_client.py — NEW file (74 lines)
+
+### backend/app/core/relation_resolver.py — NEW file (96 lines)
+
+### backend/app/core/risk_policy.py — NEW file (72 lines)
+
+### backend/app/core/security.py — NEW file (100 lines)
+
+### backend/app/core/state_machine.py — NEW file (81 lines)
+
+### backend/app/core/urgency_triage.py — NEW file (66 lines)
+
+### __init__.py b/backend/app/db/__init__.py — NEW file (0 lines)
+
+### migrations/env.py b/backend/app/db/migrations/env.py — NEW file (0 lines)
+
+### migrations/script.py.mako b/backend/app/db/migrations/script.py.mako — NEW file (0 lines)
+
+### migrations/versions/0001_initial_dailysarvam.py b/backend/app/db/migrations/versions/0001_initial_dailysarvam.py — NEW file (0 lines)
+
+### models/__init__.py b/backend/app/db/models/__init__.py — NEW file (0 lines)
+
+### models/base.py b/backend/app/db/models/base.py — NEW file (0 lines)
+
+### models/conversation.py b/backend/app/db/models/conversation.py — NEW file (0 lines)
+
+### models/documents.py b/backend/app/db/models/documents.py — NEW file (0 lines)
+
+### models/execution.py b/backend/app/db/models/execution.py — NEW file (0 lines)
+
+### models/identity.py b/backend/app/db/models/identity.py — NEW file (0 lines)
+
+### models/intake.py b/backend/app/db/models/intake.py — NEW file (0 lines)
+
+### models/operations.py b/backend/app/db/models/operations.py — NEW file (0 lines)
+
+### models/service.py b/backend/app/db/models/service.py — NEW file (0 lines)
+
+### models/workspace_domains.py b/backend/app/db/models/workspace_domains.py — NEW file (0 lines)
+
+### session.py b/backend/app/db/session.py — NEW file (0 lines)
+
+### backend/app/dependencies.py — NEW file (80 lines)
+
+### backend/app/integrations/__init__.py — NEW file (5 lines)
+
+### backend/app/integrations/provider_registry.py — NEW file (47 lines)
+
+### backend/app/integrations/sarvam/__init__.py — NEW file (5 lines)
+
+### backend/app/integrations/sarvam/analytics.py — NEW file (31 lines)
+
+### backend/app/integrations/sarvam/chat.py — NEW file (57 lines)
+
+### backend/app/integrations/sarvam/client.py — NEW file (106 lines)
+
+### backend/app/integrations/sarvam/creative.py — NEW file (37 lines)
+
+### backend/app/integrations/sarvam/dictate.py — NEW file (40 lines)
+
+### backend/app/integrations/sarvam/document_ai.py — NEW file (75 lines)
+
+### backend/app/integrations/sarvam/embeddings.py — NEW file (45 lines)
+
+### backend/app/integrations/sarvam/managed_agents.py — NEW file (28 lines)
+
+### backend/app/integrations/sarvam/outbound_calls.py — NEW file (65 lines)
+
+### backend/app/integrations/sarvam/prism.py — NEW file (40 lines)
+
+### backend/app/integrations/sarvam/speech.py — NEW file (60 lines)
+
+### backend/app/integrations/sarvam/translate.py — NEW file (81 lines)
+
+### backend/app/integrations/sarvam/tts.py — NEW file (69 lines)
+
+### backend/app/integrations/sarvam/voice_agents.py — NEW file (49 lines)
+
+### backend/app/integrations/sarvam/webhooks.py — NEW file (131 lines)
+
+### backend/app/integrations/storage/__init__.py — NEW file (10 lines)
+
+### backend/app/integrations/storage/s3.py — NEW file (63 lines)
+
+### backend/app/main.py — NEW file (78 lines)
+
+### backend/app/modules/__init__.py — NEW file (5 lines)
+
+### backend/app/modules/booking/adapter.py — NEW file (95 lines)
+
+### backend/app/modules/browser_automation/base.py — NEW file (140 lines)
+
+### backend/app/modules/intake/__init__.py — NEW file (5 lines)
+
+### backend/app/modules/intake/events.py — NEW file (33 lines)
+
+### backend/app/modules/intake/repository.py — NEW file (32 lines)
+
+### backend/app/modules/intake/schemas.py — NEW file (108 lines)
+
+### backend/app/modules/intake/service.py — NEW file (11 lines)
+
+### backend/app/modules/locations/__init__.py — NEW file (5 lines)
+
+### backend/app/modules/locations/schemas.py — NEW file (53 lines)
+
+### backend/app/modules/locations/service.py — NEW file (130 lines)
+
+### backend/app/modules/locations/vault.py — NEW file (108 lines)
+
+### backend/app/modules/planning/__init__.py — NEW file (5 lines)
+
+### backend/app/modules/planning/dependencies.py — NEW file (31 lines)
+
+### backend/app/modules/planning/service.py — NEW file (11 lines)
+
+### backend/app/schemas/__init__.py — NEW file (5 lines)
+
+### backend/app/schemas/bookings.py — NEW file (77 lines)
+
+### backend/app/schemas/common.py — NEW file (22 lines)
+
+### backend/app/schemas/services.py — NEW file (29 lines)
+
+### backend/app/services/booking_service.py — NEW file (135 lines)
+
+### backend/app/services/sequential_call_service.py — NEW file (84 lines)
+
+### backend/app/services/vendor_discovery_service.py — NEW file (141 lines)
+
+### backend/app/workers/__init__.py — NEW file (5 lines)
+
+### backend/app/workers/call_worker.py — NEW file (60 lines)
+
+### backend/app/workers/domain_workers.py — NEW file (79 lines)
+
+### backend/app/workers/main.py — NEW file (42 lines)
+
+### backend/app/workers/outbox_worker.py — NEW file (38 lines)
+
+### commit.md — untracked from git (moved to private/KB)
+
+### deployment/Dockerfile.api — NEW file (8 lines)
+
+### deployment/Dockerfile.worker — NEW file (7 lines)
+
+### deployment/deploy-checklist.md — NEW file (14 lines)
+
+### deployment/vercel.json — NEW file (20 lines)
+
+### docs/API-ROUTES.md — NEW file (11 lines)
+
+### docs/DATA-MODEL.md — NEW file (8 lines)
+
+### docs/DEMO-SCRIPT.md — NEW file (7 lines)
+
+### docs/OPERATIONS.md — NEW file (7 lines)
+
+### docs/PROVIDER-ADAPTERS.md — NEW file (6 lines)
+
+### docs/SARVAM-CONNECTIONS.md — NEW file (7 lines)
+
+### docs/SECURITY-AND-PRIVACY.md — NEW file (7 lines)
+
+### frontend/assets/brand/dailysarvam-mark.svg — NEW file (6 lines)
+
+### frontend/assets/patola/border-repeat.svg — NEW file (8 lines)
+
+### frontend/assets/patola/diamond-grid.svg — NEW file (7 lines)
+
+### frontend/assets/patola/navratna-star.svg — NEW file (5 lines)
+
+### frontend/assets/patola/parrot-flower.svg — NEW file (6 lines)
+
+### frontend/css/accessibility.css — NEW file (21 lines)
+
+### frontend/css/base.css — NEW file (28 lines)
+
+### frontend/css/components.css — NEW file (92 lines)
+
+### frontend/css/layout.css — NEW file (42 lines)
+
+### frontend/css/modules.css — NEW file (19 lines)
+
+### frontend/css/responsive.css — NEW file (27 lines)
+
+### frontend/css/theme-patola.css — NEW file (40 lines)
+
+### frontend/css/theme-sarvam.css — NEW file (14 lines)
+
+### frontend/css/tokens.css — NEW file (55 lines)
+
+### frontend/index.html — NEW file (39 lines)
+
+### frontend/js/app.js — NEW file (237 lines)
+
+### frontend/js/components/approval-dialog.js — NEW file (20 lines)
+
+### frontend/js/components/empty-state.js — NEW file (10 lines)
+
+### frontend/js/components/header.js — NEW file (29 lines)
+
+### frontend/js/components/sidebar.js — NEW file (15 lines)
+
+### frontend/js/components/status-timeline.js — NEW file (10 lines)
+
+### frontend/js/components/voice-orb.js — NEW file (23 lines)
+
+### frontend/js/config.js — NEW file (28 lines)
+
+### frontend/js/core/api-client.js — NEW file (43 lines)
+
+### frontend/js/core/error-ui.js — NEW file (11 lines)
+
+### frontend/js/core/event-bus.js — NEW file (20 lines)
+
+### frontend/js/core/guest-session.js — NEW file (100 lines)
+
+### frontend/js/core/permissions-ui.js — NEW file (14 lines)
+
+### frontend/js/core/progress-ui.js — NEW file (14 lines)
+
+### frontend/js/core/router.js — NEW file (28 lines)
+
+### frontend/js/core/state-store.js — NEW file (25 lines)
+
+### frontend/js/intake/batch-progress.js — NEW file (23 lines)
+
+### frontend/js/intake/batch-review.js — NEW file (59 lines)
+
+### frontend/js/intake/clarification-panel.js — NEW file (33 lines)
+
+### frontend/js/intake/evidence-viewer.js — NEW file (15 lines)
+
+### frontend/js/intake/item-editor.js — NEW file (15 lines)
+
+### frontend/js/intake/location-selector.js — NEW file (15 lines)
+
+### frontend/js/modules/appointments.js — NEW file (20 lines)
+
+### frontend/js/modules/bookings.js — NEW file (18 lines)
+
+### frontend/js/modules/business.js — NEW file (10 lines)
+
+### frontend/js/modules/calls.js — NEW file (13 lines)
+
+### frontend/js/modules/commitments.js — NEW file (10 lines)
+
+### frontend/js/modules/complaints.js — NEW file (18 lines)
+
+### frontend/js/modules/dashboard.js — NEW file (33 lines)
+
+### frontend/js/modules/documents.js — NEW file (10 lines)
+
+### frontend/js/modules/family.js — NEW file (17 lines)
+
+### frontend/js/modules/finance.js — NEW file (21 lines)
+
+### frontend/js/modules/followups.js — NEW file (10 lines)
+
+### frontend/js/modules/learning.js — NEW file (17 lines)
+
+### frontend/js/modules/medical.js — NEW file (18 lines)
+
+### frontend/js/modules/memory.js — NEW file (28 lines)
+
+### frontend/js/modules/requests.js — NEW file (20 lines)
+
+### frontend/js/modules/service-workboard.js — NEW file (13 lines)
+
+### frontend/js/modules/services.js — NEW file (31 lines)
+
+### frontend/js/modules/settings.js — NEW file (20 lines)
+
+### frontend/js/voice/intake-capture.js — NEW file (34 lines)
+
+### frontend/js/voice/language-state.js — NEW file (12 lines)
+
+### frontend/js/voice/text-intake.js — NEW file (27 lines)
+
+### frontend/js/voice/voice-agent.js — NEW file (49 lines)
+
+### frontend/manifest.webmanifest — NEW file (14 lines)
+
+### frontend/service-worker.js — NEW file (38 lines)
+
+### pyproject.toml — NEW file (50 lines)
+
+### scripts/bootstrap.sh — NEW file (5 lines)
+
+### scripts/create-demo-data.py — NEW file (33 lines)
+
+### scripts/migrate.sh — NEW file (4 lines)
+
+### scripts/smoke-test.py — NEW file (23 lines)
+
+### tests/conftest.py — NEW file (30 lines)
+
+### tests/e2e/test_playwright_full_journey.py — NEW file (115 lines)
+
+### tests/fixtures/intake_scenarios.json — NEW file (7 lines)
+
+### tests/integration/test_failure_injection.py — NEW file (48 lines)
+
+### tests/live-smoke/test_live_capabilities.py — NEW file (19 lines)
+
+### tests/unit/test_batch1_core.py — NEW file (157 lines)
+
+### tests/unit/test_batch2_sarvam.py — NEW file (239 lines)
+
+### tests/unit/test_batch3_intake_locations.py — NEW file (189 lines)
+
+### tests/unit/test_batch4_services_booking_playwright.py — NEW file (140 lines)
+
+### tests/unit/test_batch5_domains_workers.py — NEW file (125 lines)
