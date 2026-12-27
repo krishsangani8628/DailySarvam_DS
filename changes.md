@@ -8422,3 +8422,2488 @@ architecture.md
   - Work on `main` only with commit message `Updated`. Preserve GitHub (`krishsangani8628/DailySarvam_DS`) and Vercel (`https://dailysarvam.vercel.app`) connections serving `frontend/`.
   - Never commit secrets, `.env` values, `commit.md`, `SKILL.md`, or `ARCHITECTURE.md`. `.env.example` keeps `NAME=` placeholders only.
   ```
+
+## 2026-12-27 19:48 IST — commit f09dfba — message: Updated
+
+### .gitignore — modified
+
+- 2026-12-27 19:48 IST · `.gitignore` · line 1 (before) → line 2 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  package-lock.json
+  ```
+
+### .vercelignore — modified
+
+- 2026-12-27 19:48 IST · `.vercelignore` · line 22 (before) → line 23 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  tsconfig.json
+  package-lock.json
+  frontend/src
+  ```
+
+### frontend/css/theme-patola.css — DELETED file (40 lines)
+- 2026-12-27 19:48 IST · `frontend/css/theme-patola.css` · deleted obsolete split-theme stylesheet
+
+### frontend/css/theme-sarvam.css — DELETED file (14 lines)
+- 2026-12-27 19:48 IST · `frontend/css/theme-sarvam.css` · deleted obsolete split-theme stylesheet
+
+### frontend/js/ts/motion/constellation-canvas.js — NEW file (137 lines)
+
+### frontend/js/ts/motion/soft-motion.js — NEW file (118 lines)
+
+### frontend/js/ts/theme/celestial-theme.js — NEW file (85 lines)
+
+### frontend/js/ts/types/ui.js — NEW file (7 lines)
+
+### frontend/src/motion/constellation-canvas.ts — NEW file (170 lines)
+
+### frontend/src/motion/soft-motion.ts — NEW file (148 lines)
+
+### frontend/src/theme/celestial-theme.ts — NEW file (91 lines)
+
+### frontend/src/types/ui.ts — NEW file (70 lines)
+
+### package.json — modified
+
+- 2026-12-27 19:48 IST · `package.json` · line 9 (before) → line 10 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      "build": "tsc",
+      "typecheck": "tsc --noEmit",
+  ```
+
+- 2026-12-27 19:48 IST · `package.json` · line 11 (before) → line 13 (after)
+
+  before:
+  ```
+      "check": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync('node',['--check',f],{stdio:'inherit'});}}walk('frontend');console.log('frontend syntax ok')\""
+  ```
+  after:
+  ```
+      "check": "npx tsc --noEmit && node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync('node',['--check',f],{stdio:'inherit'});}}walk('frontend');console.log('frontend syntax ok')\""
+    },
+    "devDependencies": {
+      "typescript": "^5.9.3"
+  ```
+
+### tsconfig.json — NEW file (18 lines)
+
+## 2026-12-27 19:48 IST — commit 5b59ff7 — message: Updated
+
+### backend/app/api/v1/sessions.py — modified
+
+- 2026-12-27 19:48 IST · `backend/app/api/v1/sessions.py` · line 50 (before) → line 50 (after)
+
+  before:
+  ```
+          "themes": ["blended", "sarvam", "patola"],
+  ```
+  after:
+  ```
+          "themes": ["celestial"],
+  ```
+
+### frontend/css/accessibility.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/accessibility.css` · line 6 (before) → line 7 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/accessibility.css` · line 11 (before) → line 22 (after)
+
+  before:
+  ```
+    background: var(--ds-ink);
+  ```
+  after:
+  ```
+    background: var(--ds-primary);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/accessibility.css` · line 13 (before) → line 24 (after)
+
+  before:
+  ```
+    padding: .65rem 1rem;
+  ```
+  after:
+  ```
+    padding: 0.65rem 1rem;
+    border-radius: var(--ds-radius-pill);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/accessibility.css` · line 16 (before) → line 28 (after)
+
+  before:
+  ```
+  .ds-skip-link:focus { left: 8px; top: 8px; }
+  :focus-visible { outline: 3px solid var(--ds-saffron); outline-offset: 2px; }
+  ```
+  after:
+  ```
+  .ds-skip-link:focus { left: 12px; top: 12px; }
+  :focus-visible { outline: 2px solid var(--ds-periwinkle); outline-offset: 2px; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/accessibility.css` · line 19 (before) → line 31 (after)
+
+  before:
+  ```
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  ```
+  after:
+  ```
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .ds-reveal { opacity: 1 !important; transform: none !important; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/accessibility.css` · line 21 (before) → line 36 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/css/base.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 8 (before) → line 8 (after)
+
+  before:
+  ```
+  html, body { margin: 0; padding: 0; }
+  ```
+  after:
+  ```
+  html, body {
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+    background: var(--ds-void);
+  }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 10 (before) → line 15 (after)
+
+  before:
+  ```
+    background: var(--ds-page);
+  ```
+  after:
+  ```
+    background: var(--ds-void);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 12 (before) → line 17 (after)
+
+  before:
+  ```
+    font-family: "Noto Sans Gujarati", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  ```
+  after:
+  ```
+    font-family: "Inter", "Plus Jakarta Sans", "Noto Sans Gujarati", system-ui, -apple-system, "Segoe UI", sans-serif;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 14 (before) → line 19 (after)
+
+  before:
+  ```
+    line-height: 1.5;
+  ```
+  after:
+  ```
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    color: var(--ds-ink);
+    margin: 0 0 0.55rem;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 16 (before) → line 29 (after)
+
+  before:
+  ```
+  h1, h2, h3 { color: var(--ds-ink); margin: 0 0 .5rem; line-height: 1.25; }
+  p { margin: 0 0 .75rem; }
+  ```
+  after:
+  ```
+  p { margin: 0 0 0.75rem; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 22 (before) → line 34 (after)
+
+  before:
+  ```
+    padding: .6rem .75rem;
+  ```
+  after:
+  ```
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-input-bg);
+    color: var(--ds-ink);
+    transition: border-color 0.28s var(--ds-ease-silk), box-shadow 0.28s var(--ds-ease-silk);
+  }
+  input::placeholder, textarea::placeholder { color: rgba(148, 160, 206, 0.58); }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--ds-periwinkle);
+    box-shadow: 0 0 0 3px rgba(124, 114, 255, 0.22);
+    outline: none;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  pre {
+    background: rgba(5, 8, 22, 0.88);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 25 (before) → line 52 (after)
+
+  before:
+  ```
+    background: #FFFFFF;
+  ```
+  after:
+  ```
+    padding: 0.85rem;
+    overflow-x: auto;
+    color: var(--ds-ink-soft);
+    font-size: 0.85rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/base.css` · line 27 (before) → line 56 (after)
+
+  before:
+  ```
+  textarea { min-height: 110px; resize: vertical; }
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/css/components.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 8 (before) → line 8 (after)
+
+  before:
+  ```
+    background: var(--ds-panel);
+  ```
+  after:
+  ```
+    background: linear-gradient(165deg, rgba(16, 22, 56, 0.74) 0%, rgba(9, 13, 34, 0.86) 100%);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 11 (before) → line 11 (after)
+
+  before:
+  ```
+    padding: 1.1rem;
+  ```
+  after:
+  ```
+    padding: 1.25rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 12 (before) → line 13 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    backdrop-filter: blur(18px);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 15 (before) → line 16 (after)
+
+  before:
+  ```
+  .ds-hero-band {
+    border-radius: var(--ds-radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  ```
+  after:
+  ```
+
+  .ds-card-accent {
+    border-top: 1px solid rgba(165, 180, 252, 0.32);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 20 (before) → line 20 (after)
+
+  before:
+  ```
+  .ds-hero-band h1, .ds-hero-band p { color: #FFFFFF; }
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 21 (before) → line 22 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    position: relative;
+    overflow: hidden;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 25 (before) → line 27 (after)
+
+  before:
+  ```
+    gap: .4rem;
+  ```
+  after:
+  ```
+    gap: 0.45rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 27 (before) → line 29 (after)
+
+  before:
+  ```
+    padding: .55rem 1rem;
+    border-radius: var(--ds-radius-sm);
+    border: 1px solid var(--ds-border);
+    background: #FFFFFF;
+  ```
+  after:
+  ```
+    padding: 0.58rem 1.2rem;
+    border-radius: var(--ds-radius-pill);
+    border: 1px solid rgba(165, 180, 252, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 32 (before) → line 35 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    font-size: 0.92rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 33 (before) → line 37 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    backdrop-filter: blur(12px);
+    transition:
+      transform 0.32s var(--ds-ease-silk),
+      box-shadow 0.32s var(--ds-ease-silk),
+      border-color 0.28s var(--ds-ease-silk),
+      background 0.28s var(--ds-ease-silk);
+  }
+
+  .ds-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(165, 180, 252, 0.42);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .ds-btn:active {
+    transform: translateY(0) scale(0.985);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 34 (before) → line 54 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 36 (before) → line 56 (after)
+
+  before:
+  ```
+    background: var(--ds-primary);
+    border-color: var(--ds-primary);
+  ```
+  after:
+  ```
+    background: linear-gradient(135deg, #564DF6 0%, #7C72FF 55%, #4F46E5 100%);
+    border-color: rgba(199, 210, 254, 0.34);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 38 (before) → line 59 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    box-shadow: var(--ds-shadow-glow);
+  }
+
+  .ds-btn-primary:hover {
+    background: linear-gradient(135deg, #635BFF 0%, #8B82FF 55%, #5B54F5 100%);
+    box-shadow:
+      0 14px 38px rgba(99, 102, 241, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 39 (before) → line 68 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 41 (before) → line 70 (after)
+
+  before:
+  ```
+    background: var(--ds-accent);
+    border-color: var(--ds-accent);
+    color: #FFFFFF;
+  ```
+  after:
+  ```
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.2) 0%, rgba(86, 77, 246, 0.24) 100%);
+    border-color: rgba(45, 212, 191, 0.38);
+    color: #E6FFFA;
+  }
+
+  .ds-btn-accent:hover {
+    border-color: rgba(45, 212, 191, 0.65);
+    box-shadow: 0 10px 28px rgba(45, 212, 191, 0.2);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 44 (before) → line 79 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 46 (before) → line 81 (after)
+
+  before:
+  ```
+    background: var(--ds-danger);
+    border-color: var(--ds-danger);
+    color: #FFFFFF;
+  ```
+  after:
+  ```
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.38);
+    color: #FECDD3;
+  }
+
+  .ds-btn-danger:hover {
+    background: rgba(251, 113, 133, 0.24);
+    border-color: rgba(251, 113, 133, 0.65);
+  }
+
+  /* Quick-fill prompt chips */
+  .ds-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.65rem 0 0.8rem;
+  }
+
+  .ds-chip {
+    padding: 0.34rem 0.78rem;
+    border-radius: var(--ds-radius-pill);
+    border: 1px solid rgba(148, 163, 255, 0.18);
+    background: rgba(86, 77, 246, 0.09);
+    color: var(--ds-ink-soft);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.25s var(--ds-ease-silk), border-color 0.25s var(--ds-ease-silk), transform 0.25s var(--ds-ease-silk);
+  }
+
+  .ds-chip:hover {
+    background: rgba(124, 114, 255, 0.2);
+    border-color: rgba(165, 180, 252, 0.42);
+    transform: translateY(-1px);
+  }
+
+  ... (19 more added lines)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 49 (before) → line 136 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+
+  .ds-voice-orb-stage::before,
+  .ds-voice-orb-stage::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(124, 114, 255, 0.36);
+    pointer-events: none;
+    animation: ds-orb-ring-breathe 4.6s var(--ds-ease-silk) infinite;
+  }
+
+  .ds-voice-orb-stage::after {
+    inset: -11px;
+    border-color: rgba(165, 180, 252, 0.18);
+    animation-delay: 1.3s;
+  }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 51 (before) → line 155 (after)
+
+  before:
+  ```
+    width: 72px;
+    height: 72px;
+  ```
+  after:
+  ```
+    position: relative;
+    z-index: 2;
+    width: 58px;
+    height: 58px;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 54 (before) → line 160 (after)
+
+  before:
+  ```
+    border: 3px solid #FFFFFF;
+    background: var(--ds-saffron);
+    color: #191D46;
+    font-size: 1.5rem;
+  ```
+  after:
+  ```
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    background: radial-gradient(circle at 32% 28%, #A5B4FC 0%, #564DF6 48%, #2E239B 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 59 (before) → line 169 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    box-shadow:
+      0 8px 26px rgba(86, 77, 246, 0.52),
+      inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    transition: transform 0.34s var(--ds-ease-silk), box-shadow 0.34s var(--ds-ease-silk);
+  }
+
+  .ds-voice-orb:hover {
+    transform: scale(1.06);
+  }
+
+  .ds-voice-orb.is-active {
+    background: radial-gradient(circle at 32% 28%, #99F6E4 0%, #2DD4BF 45%, #4F46E5 100%);
+    box-shadow:
+      0 0 0 10px rgba(45, 212, 191, 0.18),
+      0 12px 34px rgba(45, 212, 191, 0.45);
+  }
+
+  .ds-voice-orb-stage.is-active::before {
+    border-color: rgba(45, 212, 191, 0.6);
+    animation: ds-orb-ripple 1.8s var(--ds-ease-silk) infinite;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 60 (before) → line 190 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 64 (before) → line 194 (after)
+
+  before:
+  ```
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    font-size: .78rem;
+  ```
+  after:
+  ```
+    gap: 0.3rem;
+    padding: 0.24rem 0.68rem;
+    border-radius: var(--ds-radius-pill);
+    font-size: 0.77rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 68 (before) → line 199 (after)
+
+  before:
+  ```
+    background: #EEF0F8;
+    color: var(--ds-ink);
+  ```
+  after:
+  ```
+    background: rgba(148, 163, 255, 0.12);
+    border: 1px solid rgba(148, 163, 255, 0.22);
+    color: var(--ds-ink-soft);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 70 (before) → line 203 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 72 (before) → line 205 (after)
+
+  before:
+  ```
+  .ds-badge-verified { background: #DFF5EB; color: #15593E; }
+  .ds-badge-waiting { background: #FEF3C7; color: #7C4A0B; }
+  .ds-badge-blocked { background: #FDE8E8; color: #962620; }
+  .ds-badge-executing { background: #E4F2F1; color: #11524E; }
+  ```
+  after:
+  ```
+  .ds-badge-verified {
+    background: rgba(52, 211, 153, 0.14);
+    border-color: rgba(52, 211, 153, 0.34);
+    color: #6EE7B7;
+  }
+  .ds-badge-waiting {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.34);
+    color: #FDE68A;
+  }
+  .ds-badge-blocked {
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.36);
+    color: #FDA4AF;
+  }
+  .ds-badge-executing {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.36);
+    color: #7DD3FC;
+  }
+  .ds-notice-preview {
+    background: rgba(86, 77, 246, 0.12);
+    border-color: rgba(165, 180, 252, 0.28);
+    color: var(--ds-ink-soft);
+  }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 77 (before) → line 233 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 79 (before) → line 237 (after)
+
+  before:
+  ```
+    padding: .6rem .8rem;
+    border: none;
+  ```
+  after:
+  ```
+    padding: 0.62rem 0.85rem;
+    border: 1px solid transparent;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 82 (before) → line 241 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    color: var(--ds-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 84 (before) → line 245 (after)
+
+  before:
+  ```
+    margin-bottom: .25rem;
+    min-height: 44px;
+  ```
+  after:
+  ```
+    margin-bottom: 0.25rem;
+    min-height: 42px;
+    transition:
+      background 0.25s var(--ds-ease-silk),
+      color 0.25s var(--ds-ease-silk),
+      border-color 0.25s var(--ds-ease-silk),
+      transform 0.25s var(--ds-ease-silk);
+  }
+
+  .ds-nav-btn:hover {
+    background: rgba(124, 114, 255, 0.1);
+    color: var(--ds-ink);
+    transform: translateX(2px);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 86 (before) → line 259 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 88 (before) → line 261 (after)
+
+  before:
+  ```
+    background: var(--ds-primary);
+  ```
+  after:
+  ```
+    background: linear-gradient(135deg, rgba(86, 77, 246, 0.28) 0%, rgba(124, 114, 255, 0.14) 100%);
+    border-color: rgba(165, 180, 252, 0.32);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 90 (before) → line 265 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    box-shadow: inset 3px 0 0 #818CF8;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/components.css` · line 92 (before) → line 268 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .ds-select-pill {
+    width: auto;
+    min-height: 36px;
+    padding: 0.32rem 0.78rem;
+    border-radius: var(--ds-radius-pill);
+    background: rgba(15, 20, 52, 0.85);
+    border: 1px solid rgba(165, 180, 252, 0.22);
+    color: var(--ds-ink-soft);
+    font-size: 0.84rem;
+  }
+  ```
+
+### frontend/css/layout.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 7 (before) → line 7 (after)
+
+  before:
+  ```
+  .ds-shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  ```
+  after:
+  ```
+  .ds-header-wrap {
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    max-width: calc(var(--ds-content-width) - 24px);
+    margin: 12px auto 0;
+    padding: 0 12px;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 11 (before) → line 15 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 13 (before) → line 16 (after)
+
+  before:
+  ```
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 19 (before) → line 20 (after)
+
+  before:
+  ```
+    gap: .75rem;
+    padding: .75rem 1.25rem;
+    background: var(--ds-panel);
+    border-bottom: 1px solid var(--ds-border);
+  ```
+  after:
+  ```
+    gap: 0.85rem;
+    padding: 0.55rem 0.75rem 0.55rem 1.05rem;
+    border-radius: var(--ds-radius-pill);
+    background: rgba(10, 14, 38, 0.74);
+    border: 1px solid rgba(165, 180, 252, 0.16);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      0 14px 38px rgba(2, 4, 18, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .ds-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: var(--ds-ink);
+    cursor: pointer;
+  }
+
+  .ds-brand strong {
+    font-size: 1.02rem;
+    letter-spacing: -0.015em;
+  }
+
+  .ds-header-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .ds-header-link {
+    border: 1px solid transparent;
+    background: transparent;
+  ... (7 more added lines)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 23 (before) → line 63 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+
+  .ds-header-link:hover {
+    color: var(--ds-ink);
+    background: rgba(124, 114, 255, 0.1);
+  }
+
+  .ds-header-link.is-active {
+    color: var(--ds-ink);
+    background: rgba(124, 114, 255, 0.18);
+    border-color: rgba(165, 180, 252, 0.24);
+  }
+
+  .ds-shell {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    max-width: var(--ds-content-width);
+    margin: 0 auto;
+    padding: 1rem 12px 2.5rem;
+    gap: 1.15rem;
+    min-height: calc(100vh - 86px);
+  }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 25 (before) → line 86 (after)
+
+  before:
+  ```
+    background: var(--ds-panel);
+    border-right: 1px solid var(--ds-border);
+    padding: 1rem .75rem;
+  ```
+  after:
+  ```
+    position: sticky;
+    top: 90px;
+    align-self: start;
+    border-radius: var(--ds-radius-md);
+    background: rgba(9, 13, 35, 0.66);
+    border: 1px solid var(--ds-border);
+    backdrop-filter: blur(18px);
+    padding: 0.85rem 0.65rem;
+    box-shadow: var(--ds-shadow-card);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 28 (before) → line 96 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 30 (before) → line 97 (after)
+
+  before:
+  ```
+    max-width: var(--ds-content-width);
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 32 (before) → line 99 (after)
+
+  before:
+  ```
+    margin: 0 auto;
+    padding: 1.25rem;
+  ```
+  after:
+  ```
+    min-width: 0;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 34 (before) → line 101 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 37 (before) → line 104 (after)
+
+  before:
+  ```
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  ```
+  after:
+  ```
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 0.9rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 40 (before) → line 106 (after)
+
+  before:
+  ```
+  .ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+  .ds-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/layout.css` · line 42 (before) → line 108 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .ds-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }
+  ```
+
+### frontend/css/modules.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/modules.css` · line 7 (before) → line 8 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/modules.css` · line 9 (before) → line 10 (after)
+
+  before:
+  ```
+    background: var(--ds-surface);
+  ```
+  after:
+  ```
+    background: rgba(11, 16, 42, 0.72);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/modules.css` · line 12 (before) → line 13 (after)
+
+  before:
+  ```
+    padding: .9rem;
+    margin-bottom: .7rem;
+  ```
+  after:
+  ```
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.28s var(--ds-ease-silk), background 0.28s var(--ds-ease-silk);
+  }
+
+  .ds-item-card:hover {
+    border-color: rgba(165, 180, 252, 0.28);
+    background: rgba(14, 20, 52, 0.84);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/modules.css` · line 15 (before) → line 21 (after)
+
+  before:
+  ```
+  .ds-item-card.is-emergency { border-left: 5px solid var(--ds-vermilion); }
+  .ds-muted { color: var(--ds-muted); font-size: .9rem; }
+  .ds-timeline { list-style: none; padding: 0; margin: .5rem 0; }
+  .ds-timeline li { padding: .35rem 0 .35rem .9rem; border-left: 2px solid var(--ds-border); }
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/modules.css` · line 19 (before) → line 23 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .ds-item-card.is-emergency {
+    border-left: 4px solid var(--ds-vermilion);
+  }
+
+  .ds-muted { color: var(--ds-muted); font-size: 0.9rem; }
+
+  .ds-timeline { list-style: none; padding: 0; margin: 0.65rem 0; }
+  .ds-timeline li {
+    padding: 0.42rem 0 0.42rem 0.95rem;
+    border-left: 2px solid rgba(165, 180, 252, 0.24);
+    color: var(--ds-ink-soft);
+  }
+  ```
+
+### frontend/css/responsive.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 8 (before) → line 9 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    .ds-header-nav { display: none; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 10 (before) → line 12 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      position: static;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 13 (before) → line 15 (after)
+
+  before:
+  ```
+      border-right: none;
+      border-bottom: 1px solid var(--ds-border);
+      gap: .35rem;
+  ```
+  after:
+  ```
+      gap: 0.35rem;
+      padding: 0.6rem;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 17 (before) → line 18 (after)
+
+  before:
+  ```
+    .ds-nav-btn { width: auto; white-space: nowrap; }
+  ```
+  after:
+  ```
+    .ds-nav-btn { width: auto; white-space: nowrap; margin-bottom: 0; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 20 (before) → line 21 (after)
+
+  before:
+  ```
+    .ds-main { padding: .85rem; }
+    .ds-hero-band { padding: 1.1rem; }
+  ```
+  after:
+  ```
+    .ds-header-wrap { top: 8px; padding: 0 8px; }
+    .ds-header { border-radius: 20px; padding: 0.55rem 0.75rem; flex-wrap: wrap; }
+    .ds-hero-band { padding: 1.5rem 1.05rem 2.1rem; }
+    .ds-horizon-arc { bottom: -56%; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 24 (before) → line 27 (after)
+
+  before:
+  ```
+    .ds-main { padding: .6rem; }
+  ```
+  after:
+  ```
+    .ds-shell { padding: 0.6rem 8px 1.8rem; }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/responsive.css` · line 27 (before) → line 29 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/css/theme.css — NEW file (277 lines)
+
+### frontend/css/tokens.css — modified
+
+- 2026-12-27 19:48 IST · `frontend/css/tokens.css` · line 7 (before) → line 7 (after)
+
+  before:
+  ```
+  /* DailySarvam proposed design tokens — Section 12.2 */
+  :root {
+    --ds-ink: #191D46;
+    --ds-indigo: #302B74;
+    --ds-violet: #6254A6;
+    --ds-ivory: #FBF7EE;
+    --ds-paper: #FFFDF8;
+    --ds-surface: #FFFFFF;
+    --ds-vermilion: #B63D36;
+    --ds-peacock: #176C68;
+    --ds-saffron: #D99A2B;
+    --ds-antique-gold: #B88A3B;
+    --ds-charcoal: #272A33;
+    --ds-muted: #525766;
+    --ds-border: #E7DFD0;
+    --ds-success: #237A59;
+    --ds-warning: #8C5A14;
+    --ds-danger: #B63D36;
+    --ds-radius-sm: 10px;
+    --ds-radius-md: 16px;
+    --ds-radius-lg: 24px;
+    --ds-shadow-card: 0 8px 28px rgba(25, 29, 70, .08);
+    --ds-content-width: 1280px;
+  }
+  ```
+  after:
+  ```
+  /* DailySarvam Unified Celestial Theme Tokens */
+  :root,
+  [data-theme="celestial"] {
+    color-scheme: dark;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/tokens.css` · line 32 (before) → line 12 (after)
+
+  before:
+  ```
+  [data-theme="sarvam"] {
+    --ds-page: #F5F6FB;
+    --ds-panel: #FFFFFF;
+    --ds-primary: #302B74;
+    --ds-accent: #6254A6;
+    --ds-decoration-opacity: .035;
+  }
+  ```
+  after:
+  ```
+    --ds-void: #040614;
+    --ds-obsidian: #080C22;
+    --ds-page: #040614;
+    --ds-panel: rgba(12, 17, 44, 0.72);
+    --ds-glass: rgba(13, 18, 46, 0.72);
+    --ds-glass-elevated: rgba(18, 25, 62, 0.84);
+    --ds-surface: rgba(10, 14, 36, 0.8);
+    --ds-input-bg: rgba(7, 10, 28, 0.86);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/tokens.css` · line 40 (before) → line 21 (after)
+
+  before:
+  ```
+  [data-theme="patola"] {
+    --ds-page: #FBF7EE;
+    --ds-panel: #FFFDF8;
+    --ds-primary: #191D46;
+    --ds-accent: #B63D36;
+    --ds-decoration-opacity: .09;
+  }
+  ```
+  after:
+  ```
+    --ds-ink: #F4F6FF;
+    --ds-ink-soft: #C7D2FE;
+    --ds-charcoal: #E4E8FF;
+    --ds-muted: #94A0CE;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/tokens.css` · line 48 (before) → line 26 (after)
+
+  before:
+  ```
+  [data-theme="blended"] {
+    --ds-page: #F7F5F0;
+    --ds-panel: #FFFFFF;
+    --ds-primary: #302B74;
+    --ds-accent: #176C68;
+    --ds-decoration-opacity: .06;
+  }
+  ```
+  after:
+  ```
+    --ds-primary: #564DF6;
+    --ds-primary-bright: #7C72FF;
+    --ds-indigo: #4F46E5;
+    --ds-violet: #7C6DF9;
+    --ds-periwinkle: #A5B4FC;
+    --ds-accent: #2DD4BF;
+    --ds-peacock: #2DD4BF;
+    --ds-saffron: #F2C97D;
+    --ds-antique-gold: #D9A95B;
+    --ds-vermilion: #FB7185;
+
+    --ds-border: rgba(148, 163, 255, 0.14);
+    --ds-border-active: rgba(165, 180, 252, 0.34);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/css/tokens.css` · line 55 (before) → line 40 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    --ds-success: #34D399;
+    --ds-warning: #FBBF24;
+    --ds-danger: #FB7185;
+
+    --ds-radius-xs: 8px;
+    --ds-radius-sm: 12px;
+    --ds-radius-md: 18px;
+    --ds-radius-lg: 28px;
+    --ds-radius-pill: 999px;
+
+    --ds-shadow-card:
+      0 20px 50px rgba(2, 4, 16, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --ds-shadow-glow:
+      0 10px 32px rgba(86, 77, 246, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+    --ds-ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+    --ds-content-width: 1320px;
+  }
+  ```
+
+### frontend/index.html — modified
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 8 (before) → line 8 (after)
+
+  before:
+  ```
+  <html lang="gu" data-theme="blended">
+  ```
+  after:
+  ```
+  <html lang="gu" data-theme="celestial">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 12 (before) → line 13 (after)
+
+  before:
+  ```
+    <title>DailySarvam — Speak once. Get the work handled.</title>
+  ```
+  after:
+  ```
+    <title>DailySarvam — One Voice. Every Work Handled.</title>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 14 (before) → line 15 (after)
+
+  before:
+  ```
+    <meta name="theme-color" content="#302B74">
+  ```
+  after:
+  ```
+    <meta name="theme-color" content="#050716">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 18 (before) → line 19 (after)
+
+  before:
+  ```
+    <link rel="stylesheet" href="./css/theme-sarvam.css">
+    <link rel="stylesheet" href="./css/theme-patola.css">
+  ```
+  after:
+  ```
+    <link rel="stylesheet" href="./css/theme.css">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 26 (before) → line 27 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 30 (before) → line 31 (after)
+
+  before:
+  ```
+    <header id="app-header" class="ds-header"></header>
+  ```
+  after:
+  ```
+    <div class="ds-header-wrap">
+      <header id="app-header" class="ds-header"></header>
+    </div>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 38 (before) → line 40 (after)
+
+  before:
+  ```
+  </html>
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/index.html` · line 39 (before) → line 42 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  </html>
+  ```
+
+### frontend/js/app.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 11 (before) → line 12 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { applyCelestialTheme, QUICK_INTAKE_PROMPTS } from './ts/theme/celestial-theme.js';
+  import { mountConstellationCanvas } from './ts/motion/constellation-canvas.js';
+  import { initSoftMotion } from './ts/motion/soft-motion.js';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 32 (before) → line 36 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  let heroCanvasHandle = null;
+  let softMotionHandle = null;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 63 (before) → line 69 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    if (heroCanvasHandle) {
+      heroCanvasHandle.destroy();
+      heroCanvasHandle = null;
+    }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 69 (before) → line 79 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    const canvas = document.getElementById('ds-hero-canvas');
+    if (canvas) {
+      heroCanvasHandle = mountConstellationCanvas(canvas);
+    }
+    if (!softMotionHandle) {
+      softMotionHandle = initSoftMotion(document.body);
+    } else {
+      softMotionHandle.refresh(document.body);
+    }
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 73 (before) → line 91 (after)
+
+  before:
+  ```
+  function bindInteractions() {
+    const themeSel = document.getElementById('ds-theme-select');
+    if (themeSel) {
+      themeSel.onchange = async () => {
+        document.documentElement.setAttribute('data-theme', themeSel.value);
+        setState({ theme: themeSel.value });
+        await saveUiPreferences({ theme: themeSel.value });
+      };
+  ```
+  after:
+  ```
+  function focusIntakeArea(prefillText = null) {
+    const focusEl = () => {
+      const inp = document.getElementById('ds-intake-text');
+      if (!inp) return;
+      if (prefillText !== null) inp.value = prefillText;
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+    };
+    if (store.route !== 'dashboard' && store.route !== 'requests') {
+      navigate('dashboard');
+      window.requestAnimationFrame(focusEl);
+      return;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 81 (before) → line 104 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    focusEl();
+  }
+
+  function bindInteractions() {
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 90 (before) → line 117 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      if (btn.getAttribute('role') === 'button') {
+        btn.onkeydown = (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            navigate(btn.getAttribute('data-route'));
+          }
+        };
+      }
+    });
+
+    const hdrCta = document.getElementById('ds-hdr-cta');
+    if (hdrCta) {
+      hdrCta.onclick = () => focusIntakeArea(null);
+    }
+    const heroPrimary = document.getElementById('ds-hero-cta-primary');
+    if (heroPrimary) {
+      heroPrimary.onclick = () => focusIntakeArea(null);
+    }
+    const heroDemo = document.getElementById('ds-hero-cta-demo');
+    if (heroDemo) {
+      heroDemo.onclick = () => focusIntakeArea(QUICK_INTAKE_PROMPTS[0]?.text || '');
+    }
+    document.querySelectorAll('[data-quick-prompt]').forEach((chip) => {
+      chip.onclick = () => {
+        const text = chip.getAttribute('data-quick-prompt') || '';
+        focusIntakeArea(text);
+      };
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/app.js` · line 225 (before) → line 279 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    applyCelestialTheme(document);
+  ```
+
+### frontend/js/components/header.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 9 (before) → line 10 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  const HEADER_ROUTES = [
+    { id: 'dashboard', label: 'Home' },
+    { id: 'requests', label: 'Intake' },
+    { id: 'services', label: 'Services' },
+    { id: 'bookings', label: 'Bookings' },
+    { id: 'memory', label: 'Sites' }
+  ];
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 10 (before) → line 19 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    const isLive = store.guestSession && !store.guestSession.static_preview;
+    const statusClass = isLive ? 'ds-badge-verified' : 'ds-badge-executing';
+    const statusText = !store.guestSession
+      ? 'Connecting...'
+      : isLive
+        ? 'Workspace Live'
+        : 'Preview Ready';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 12 (before) → line 28 (after)
+
+  before:
+  ```
+      <div class="ds-row">
+        <img src="./assets/brand/dailysarvam-mark.svg" width="32" height="32" alt="DailySarvam logo">
+  ```
+  after:
+  ```
+      <div class="ds-brand" data-route="dashboard" role="button" tabindex="0" aria-label="DailySarvam home">
+        <img src="./assets/brand/dailysarvam-mark.svg" width="28" height="28" alt="DailySarvam logo">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 15 (before) → line 30 (after)
+
+  before:
+  ```
+        <span class="ds-badge">${store.guestSession ? 'Guest Workspace Active' : 'Connecting...'}</span>
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 16 (before) → line 32 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      <nav class="ds-header-nav" aria-label="Primary quick navigation">
+        ${HEADER_ROUTES.map(
+          (r) => `<button class="ds-header-link ${store.route === r.id ? 'is-active' : ''}" data-route="${r.id}" type="button">${r.label}</button>`
+        ).join('')}
+      </nav>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 18 (before) → line 37 (after)
+
+  before:
+  ```
+        <label for="ds-theme-select" class="sr-only">Theme</label>
+        <select id="ds-theme-select" aria-label="Theme switcher" style="width:auto">
+          ${FRONTEND_CONFIG.THEMES.map((th) => `<option value="${th.id}" ${store.theme === th.id ? 'selected' : ''}>${th.label}</option>`).join('')}
+        </select>
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 23 (before) → line 39 (after)
+
+  before:
+  ```
+        <select id="ds-lang-select" aria-label="Language switcher" style="width:auto">
+  ```
+  after:
+  ```
+        <select id="ds-lang-select" class="ds-select-pill" aria-label="Language switcher">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 25 (before) → line 42 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+        <span class="ds-badge ${statusClass}">${statusText}</span>
+        <button id="ds-hdr-cta" class="ds-btn ds-btn-primary" style="min-height:36px;padding:0.35rem 0.95rem;font-size:0.84rem" type="button">Speak / Intake</button>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/header.js` · line 29 (before) → line 46 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/components/sidebar.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/components/sidebar.js` · line 9 (before) → line 10 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  const ROUTE_GLYPHS = {
+    dashboard: '✦',
+    requests: '◈',
+    services: '◎',
+    bookings: '◷',
+    complaints: '◇',
+    medical: '✚',
+    family: '❖',
+    finance: '₹',
+    learning: '◔',
+    memory: '⌖',
+    settings: '⚙'
+  };
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/sidebar.js` · line 12 (before) → line 26 (after)
+
+  before:
+  ```
+      (r) => `<button class="ds-nav-btn ${store.route === r.id ? 'is-active' : ''}" data-route="${r.id}" type="button">${r.label}</button>`
+  ```
+  after:
+  ```
+      (r) => `
+        <button class="ds-nav-btn ${store.route === r.id ? 'is-active' : ''}" data-route="${r.id}" type="button">
+          <span aria-hidden="true" style="opacity:.78;width:1.1rem;text-align:center">${ROUTE_GLYPHS[r.id] || '•'}</span>
+          <span>${r.label}</span>
+        </button>
+      `
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/sidebar.js` · line 15 (before) → line 33 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/components/voice-orb.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/components/voice-orb.js` · line 12 (before) → line 12 (after)
+
+  before:
+  ```
+      <div class="ds-row">
+        <button id="ds-voice-orb" class="ds-voice-orb ${active ? 'is-active' : ''}" type="button" aria-label="${active ? 'Stop voice session' : 'Start Laxmi voice assistant'}">
+          ${active ? 'Stop' : 'Mic'}
+        </button>
+        <div>
+  ```
+  after:
+  ```
+      <div class="ds-voice-orb-shell">
+        <div class="ds-voice-orb-stage ${active ? 'is-active' : ''}">
+          <button id="ds-voice-orb" class="ds-voice-orb ${active ? 'is-active' : ''}" type="button" aria-label="${active ? 'Stop voice session' : 'Start Laxmi voice assistant'}">
+            ${active ? 'Stop' : 'Mic'}
+          </button>
+        </div>
+        <div style="text-align:left">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/voice-orb.js` · line 18 (before) → line 20 (after)
+
+  before:
+  ```
+          <div class="ds-muted">Voice state: <span id="ds-voice-phase">${voiceSessionState.phase}</span></div>
+  ```
+  after:
+  ```
+          <div class="ds-muted">Voice status: <span id="ds-voice-phase">${voiceSessionState.phase}</span></div>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/components/voice-orb.js` · line 23 (before) → line 24 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/config.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/config.js` · line 6 (before) → line 7 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { CELESTIAL_THEME } from './ts/theme/celestial-theme.js';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/config.js` · line 9 (before) → line 11 (after)
+
+  before:
+  ```
+    THEMES: [
+      { id: 'blended', label: 'Blended (Sarvam + Patola)' },
+      { id: 'sarvam', label: 'Sarvam Modern' },
+      { id: 'patola', label: 'Patola Heritage' }
+    ],
+  ```
+  after:
+  ```
+    THEME: CELESTIAL_THEME,
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/config.js` · line 28 (before) → line 25 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/core/error-ui.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/core/error-ui.js` · line 9 (before) → line 9 (after)
+
+  before:
+  ```
+    return `<div class="ds-card ds-badge-blocked" role="alert">${String(err)}</div>`;
+  ```
+  after:
+  ```
+    const text = String(err);
+    const isStaticNotice = text.startsWith('Static Preview Mode:');
+    const cls = isStaticNotice ? 'ds-card ds-notice-preview ds-reveal' : 'ds-card ds-badge-blocked ds-reveal';
+    return `<div class="${cls}" role="${isStaticNotice ? 'status' : 'alert'}">${text}</div>`;
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/core/error-ui.js` · line 11 (before) → line 13 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/core/guest-session.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/core/guest-session.js` · line 8 (before) → line 9 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { applyCelestialTheme, CELESTIAL_THEME } from '../ts/theme/celestial-theme.js';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/core/guest-session.js` · line 62 (before) → line 64 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    applyCelestialTheme(document);
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/core/guest-session.js` · line 64 (before) → line 66 (after)
+
+  before:
+  ```
+    if (prefs?.theme) {
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+      setState({ theme: prefs.theme, language: prefs.language || preferredLanguage });
+  ```
+  after:
+  ```
+    if (prefs?.language) {
+      setState({ theme: CELESTIAL_THEME.id, language: prefs.language || preferredLanguage });
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/core/guest-session.js` · line 102 (before) → line 103 (after)
+
+  before:
+  ```
+  export async function saveUiPreferences({ theme, language }) {
+    const next = { theme: theme || store.theme, language: language || store.language };
+  ```
+  after:
+  ```
+  export async function saveUiPreferences({ language } = {}) {
+    const next = { theme: CELESTIAL_THEME.id, language: language || store.language };
+  ```
+
+### frontend/js/core/state-store.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/core/state-store.js` · line 7 (before) → line 8 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { CELESTIAL_THEME } from '../ts/theme/celestial-theme.js';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/core/state-store.js` · line 10 (before) → line 11 (after)
+
+  before:
+  ```
+    theme: 'blended',
+  ```
+  after:
+  ```
+    theme: CELESTIAL_THEME.id,
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/core/state-store.js` · line 25 (before) → line 25 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/intake/batch-progress.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/intake/batch-progress.js` · line 15 (before) → line 15 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/intake/batch-review.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/intake/batch-review.js` · line 23 (before) → line 23 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/intake/clarification-panel.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/intake/clarification-panel.js` · line 23 (before) → line 23 (after)
+
+  before:
+  ```
+      <div class="ds-card" role="region" aria-label="Next Question">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal" role="region" aria-label="Next Question">
+  ```
+
+### frontend/js/modules/appointments.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/appointments.js` · line 14 (before) → line 14 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/bookings.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/bookings.js` · line 12 (before) → line 12 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/calls.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/calls.js` · line 10 (before) → line 10 (after)
+
+  before:
+  ```
+      <div class="ds-card"><p class="ds-muted">Live outbound PSTN calls require verified Sarvam Voice Agents telephony credentials and explicit R2 approval. Original transcripts and English translations are kept strictly separate.</p></div>
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal"><p class="ds-muted">Live outbound PSTN calls require verified Sarvam Voice Agents telephony credentials and explicit R2 approval. Original transcripts and English translations are kept strictly separate.</p></div>
+  ```
+
+### frontend/js/modules/complaints.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/complaints.js` · line 10 (before) → line 10 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/dashboard.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/dashboard.js` · line 17 (before) → line 17 (after)
+
+  before:
+  ```
+      <section class="ds-hero-band">
+  ```
+  after:
+  ```
+      <section class="ds-hero-band ds-reveal">
+        <canvas id="ds-hero-canvas" class="ds-hero-canvas" aria-hidden="true"></canvas>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/dashboard.js` · line 19 (before) → line 20 (after)
+
+  before:
+  ```
+        <div style="position:relative">
+          <h1>DailySarvam — Your voice, your everyday work, handled.</h1>
+          <p>Speak one problem or dump everything at once (home repairs, office, warehouse, school meeting, bills, reports). DailySarvam organises, clarifies, executes safely, and preserves verified evidence.</p>
+  ```
+  after:
+  ```
+        <div class="ds-horizon-arc" aria-hidden="true"></div>
+        <div class="ds-hero-inner">
+          <div class="ds-eyebrow-pill">
+            <span class="ds-eyebrow-tag">New</span>
+            <span>Multilingual Voice-to-Action Companion · 11 Languages</span>
+          </div>
+          <h1 class="ds-hero-title">
+            One Voice.<br>
+            <span class="ds-hero-accent">Every Everyday Work, Handled.</span>
+          </h1>
+          <p class="ds-hero-lead">
+            Speak one problem or dump everything at once (home repairs, office, warehouse, school meeting, bills, medical reports).
+            DailySarvam organises, clarifies, executes with explicit approval, and keeps verified evidence.
+          </p>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/dashboard.js` · line 22 (before) → line 35 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+          <div class="ds-row" style="justify-content:center;margin-top:.35rem">
+            <button id="ds-hero-cta-primary" class="ds-btn ds-btn-primary" type="button">Organise Work Now</button>
+            <button id="ds-hero-cta-demo" class="ds-btn" type="button">Try Gujarati Multi-Dump</button>
+          </div>
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/dashboard.js` · line 33 (before) → line 48 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/modules/documents.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/documents.js` · line 8 (before) → line 8 (after)
+
+  before:
+  ```
+    return `<div class="ds-card"><h2>Documents</h2><p class="ds-muted">Documents are processed via asynchronous Document AI jobs with page provenance.</p></div>`;
+  ```
+  after:
+  ```
+    return `<div class="ds-card ds-glass-interactive ds-reveal"><h2>Documents</h2><p class="ds-muted">Documents are processed via asynchronous Document AI jobs with page provenance.</p></div>`;
+  ```
+
+### frontend/js/modules/family.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/family.js` · line 10 (before) → line 10 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/finance.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/finance.js` · line 10 (before) → line 10 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/learning.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/learning.js` · line 10 (before) → line 10 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/medical.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/medical.js` · line 12 (before) → line 12 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/memory.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/memory.js` · line 12 (before) → line 12 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/memory.js` · line 22 (before) → line 22 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/services.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/services.js` · line 19 (before) → line 19 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/modules/settings.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/modules/settings.js` · line 10 (before) → line 10 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+  ```
+  after:
+  ```
+      <div class="ds-card ds-glass-interactive ds-reveal">
+  ```
+
+### frontend/js/voice/text-intake.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/js/voice/text-intake.js` · line 6 (before) → line 7 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { QUICK_INTAKE_PROMPTS } from '../ts/theme/celestial-theme.js';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/voice/text-intake.js` · line 11 (before) → line 12 (after)
+
+  before:
+  ```
+      <div class="ds-card">
+        <label for="ds-intake-text"><strong>Speak or describe one or many problems in any Indian language</strong></label>
+        <p class="ds-muted">Example: "ઘરમાં પાણીની પાઇપ લીક છે, TV blur થાય છે under ₹4,000, કાલે school meeting છે."</p>
+        <textarea id="ds-intake-text" placeholder="લખો અથવા માઇક વાપરો..."></textarea>
+        <div class="ds-row" style="margin-top:.6rem">
+  ```
+  after:
+  ```
+      <div id="ds-intake-card" class="ds-card ds-card-accent ds-glass-interactive ds-reveal">
+        <div class="ds-between">
+          <label for="ds-intake-text"><strong>Speak or describe one or many problems in any Indian language</strong></label>
+          <span class="ds-badge ds-badge-executing">Multi-Problem Parser</span>
+        </div>
+        <p class="ds-muted" style="margin-top:.35rem">Example: "ઘરમાં પાણીની પાઇપ લીક છે, TV blur થાય છે under ₹4,000, કાલે school meeting છે."</p>
+        <div class="ds-chip-row" aria-label="Quick sample dumps">
+          ${QUICK_INTAKE_PROMPTS.map(
+            (chip) => `<button class="ds-chip" type="button" data-quick-prompt="${chip.text.replace(/"/g, '&quot;')}">${chip.label}</button>`
+          ).join('')}
+        </div>
+        <textarea id="ds-intake-text" placeholder="લખો અથવા માઇક વાપરો... (एक સાથે ઘણા કામ લખો)"></textarea>
+        <div class="ds-row" style="margin-top:.75rem">
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/js/voice/text-intake.js` · line 27 (before) → line 35 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/manifest.webmanifest — modified
+
+- 2026-12-27 19:48 IST · `frontend/manifest.webmanifest` · line 4 (before) → line 4 (after)
+
+  before:
+  ```
+    "description": "Speak once. Get the work handled. Pan-India multilingual voice-to-action companion.",
+  ```
+  after:
+  ```
+    "description": "Speak once. Get everyday work handled across 11 Indian languages.",
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/manifest.webmanifest` · line 8 (before) → line 8 (after)
+
+  before:
+  ```
+    "background_color": "#FBF7EE",
+    "theme_color": "#302B74",
+  ```
+  after:
+  ```
+    "background_color": "#040614",
+    "theme_color": "#050716",
+  ```
+
+### frontend/service-worker.js — modified
+
+- 2026-12-27 19:48 IST · `frontend/service-worker.js` · line 7 (before) → line 7 (after)
+
+  before:
+  ```
+  const CACHE = 'dailysarvam-v2-shell-1';
+  ```
+  after:
+  ```
+  const CACHE = 'dailysarvam-celestial-v3';
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/service-worker.js` · line 12 (before) → line 12 (after)
+
+  before:
+  ```
+    './css/theme-sarvam.css',
+    './css/theme-patola.css',
+  ```
+  after:
+  ```
+    './css/theme.css',
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/service-worker.js` · line 21 (before) → line 20 (after)
+
+  before:
+  ```
+    './js/app.js'
+  ```
+  after:
+  ```
+    './js/app.js',
+    './js/ts/theme/celestial-theme.js',
+    './js/ts/motion/constellation-canvas.js',
+    './js/ts/motion/soft-motion.js'
+  ```
+
+- 2026-12-27 19:48 IST · `frontend/service-worker.js` · line 38 (before) → line 39 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### tests/e2e/test_playwright_full_journey.py — modified
+
+- 2026-12-27 19:48 IST · `tests/e2e/test_playwright_full_journey.py` · line 82 (before) → line 82 (after)
+
+  before:
+  ```
+              # Verify theme switching (Blended -> Patola -> Sarvam)
+              await page.select_option("#ds-theme-select", "patola")
+              assert await page.get_attribute("html", "data-theme") == "patola"
+              await page.select_option("#ds-theme-select", "sarvam")
+              assert await page.get_attribute("html", "data-theme") == "sarvam"
+  ```
+  after:
+  ```
+              # Verify single locked Celestial theme (no theme switcher dropdown) and hero canvas
+              assert await page.locator("#ds-theme-select").count() == 0
+              assert await page.get_attribute("html", "data-theme") == "celestial"
+              await page.wait_for_selector("#ds-hero-canvas")
+
+              # Verify language switching persists cleanly
+              await page.select_option("#ds-lang-select", "hi")
+  ```
+
+- 2026-12-27 19:48 IST · `tests/e2e/test_playwright_full_journey.py` · line 103 (before) → line 105 (after)
+
+  before:
+  ```
+              # Reload preserves theme & guest session in IndexedDB without page errors
+  ```
+  after:
+  ```
+              # Reload preserves locked celestial theme, language, & guest session without page errors
+  ```
+
+- 2026-12-27 19:48 IST · `tests/e2e/test_playwright_full_journey.py` · line 105 (before) → line 107 (after)
+
+  before:
+  ```
+              await page.wait_for_selector("#ds-theme-select")
+              assert await page.get_attribute("html", "data-theme") == "sarvam"
+  ```
+  after:
+  ```
+              await page.wait_for_selector("#ds-lang-select")
+              assert await page.get_attribute("html", "data-theme") == "celestial"
+              assert await page.locator("#ds-theme-select").count() == 0
+              assert await page.locator("#ds-lang-select").input_value() == "hi"
+  ```
+
+### tests/unit/test_batch1_core.py — modified
+
+- 2026-12-27 19:48 IST · `tests/unit/test_batch1_core.py` · line 97 (before) → line 97 (after)
+
+  before:
+  ```
+      assert "blended" in pub.json()["themes"]
+  ```
+  after:
+  ```
+      assert pub.json()["themes"] == ["celestial"]
+  ```
+
+### tests/unit/test_repo_hygiene.py — modified
+
+- 2026-12-27 19:48 IST · `tests/unit/test_repo_hygiene.py` · line 46 (before) → line 47 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+
+
+  def test_single_celestial_typescript_theme_in_place():
+      header_js = (ROOT / "frontend" / "js" / "components" / "header.js").read_text(encoding="utf-8")
+      assert "ds-theme-select" not in header_js
+      assert (ROOT / "frontend" / "css" / "theme.css").is_file()
+      assert (ROOT / "frontend" / "src" / "theme" / "celestial-theme.ts").is_file()
+      assert (ROOT / "frontend" / "js" / "ts" / "theme" / "celestial-theme.js").is_file()
+  ```
