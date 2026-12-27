@@ -40,6 +40,15 @@ test('manifest: installable PWA fields present and icons exist', () => {
   for (const i of m.icons) assert.ok(fs.existsSync(path.join(root, i.src)), i.src);
 });
 
+test('manifest: start_url, scope and id are relative so the PWA works under a sub-path', () => {
+  const m = JSON.parse(read('manifest.json'));
+  for (const key of ['start_url', 'scope', 'id']) {
+    assert.ok(!String(m[key]).startsWith('/'), `${key} must not be root-absolute: ${m[key]}`);
+  }
+  assert.equal(m.start_url, './dashboard.html');
+  assert.equal(m.scope, './');
+});
+
 test('service worker: every precached shell file exists', () => {
   const sw = read('service-worker.js');
   const files = [...sw.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]).filter((f) => f !== '/');

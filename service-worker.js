@@ -5,7 +5,7 @@
  * See the root LICENSE file for applicable terms.
  */
 /* DailySarvam service worker — cached shell, network-first API, offline-safe reads */
-const VERSION = 'ds-shell-v10';
+const VERSION = 'ds-shell-v11';
 const SHELL = [
   '/', '/index.html', '/dashboard.html', '/money.html', '/family.html', '/business.html',
   '/organisation.html', '/learn.html', '/more.html', '/service.html',
