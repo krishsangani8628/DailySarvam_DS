@@ -73,13 +73,30 @@ export async function ensureGuestSession(preferredLanguage = 'gu') {
       return cached;
     } catch { /* re-issue if server reset */ }
   }
-  const created = await apiRequest('/api/v1/guest/sessions', {
-    method: 'POST',
-    body: { preferred_language: store.language || preferredLanguage }
-  });
-  await idbSet(KEY_SESSION, created);
-  setState({ guestSession: created });
-  return created;
+  try {
+    const created = await apiRequest('/api/v1/guest/sessions', {
+      method: 'POST',
+      body: { preferred_language: store.language || preferredLanguage }
+    });
+    await idbSet(KEY_SESSION, created);
+    setState({ guestSession: created });
+    return created;
+  } catch {
+    // Honest static-host fallback when FastAPI /api/v1 host is not yet connected
+    const localOnly = {
+      guest_session_id: 'local_preview_only',
+      workspace_id: 'local_workspace',
+      preferred_language: store.language || preferredLanguage,
+      access_token: '',
+      static_preview: true,
+      expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+    };
+    setState({
+      guestSession: localOnly,
+      lastError: 'Static Preview Mode: FastAPI backend (/api/v1) is not connected on this static URL yet.'
+    });
+    return localOnly;
+  }
 }
 
 export async function saveUiPreferences({ theme, language }) {
