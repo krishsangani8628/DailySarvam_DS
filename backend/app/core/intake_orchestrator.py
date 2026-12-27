@@ -4,11 +4,13 @@
 # See the root LICENSE file for applicable terms.
 """Capture-to-batch orchestrator (Section 24.8) — never calls external providers directly."""
 
+import os
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..config import get_settings
 from ..db.models.identity import Location
 from ..db.models.intake import (
     BatchEvent,
@@ -16,6 +18,8 @@ from ..db.models.intake import (
     IntakeItem,
     IntakeItemRelation,
 )
+from ..integrations.sarvam.chat import SarvamChatAdapter
+from ..integrations.sarvam.client import SarvamClient
 from ..integrations.sarvam.translate import get_language_capability
 from .batch_planner import build_execution_plan
 from .batch_reconciler import recompute_item_readiness, summarize_batch_counts
@@ -87,8 +91,19 @@ async def decompose_existing_batch(
     language: str = "gu",
     timezone: str = "Asia/Kolkata",
     append_mode: bool = False,
+    chat_adapter: SarvamChatAdapter | None = None,
 ) -> dict[str, Any]:
-    drafts, provider_used = await decompose_with_sarvam_or_fallback(text, language=language, timezone=timezone)
+    active_adapter = chat_adapter
+    if active_adapter is None and "PYTEST_VERSION" not in os.environ:
+        settings = get_settings()
+        if settings.SARVAM_API_KEY.strip():
+            active_adapter = SarvamChatAdapter(SarvamClient(settings=settings))
+    drafts, provider_used = await decompose_with_sarvam_or_fallback(
+        text,
+        language=language,
+        timezone=timezone,
+        chat_adapter=active_adapter,
+    )
     deduped, dup_merged_count = deduplicate_draft_items(drafts)
     relations_raw = analyze_relations(deduped)
     loc_map = await _load_workspace_location_map(session, batch.workspace_id)

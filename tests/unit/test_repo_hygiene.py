@@ -52,3 +52,6 @@ def test_single_celestial_typescript_theme_in_place():
     assert (ROOT / "frontend" / "css" / "theme.css").is_file()
     assert (ROOT / "frontend" / "src" / "theme" / "celestial-theme.ts").is_file()
     assert (ROOT / "frontend" / "js" / "ts" / "theme" / "celestial-theme.js").is_file()
+    mic_ts = (ROOT / "frontend" / "src" / "voice" / "microphone-controller.ts").read_text(encoding="utf-8")
+    assert "getUserMedia" in mic_ts
+    assert (ROOT / "frontend" / "js" / "ts" / "voice" / "microphone-controller.js").is_file()

@@ -50,6 +50,8 @@ async def get_public_config(settings: Settings = Depends(get_settings)) -> dict[
         "themes": ["celestial"],
         "features": {
             "voice_agent_widget": bool(settings.SARVAM_VOICE_SESSION_CONFIG_ID.strip()),
+            "auto_voice_companion": True,
+            "zero_login_guest_mode": True,
             "medical_module": settings.ENABLE_MEDICAL_MODULE,
             "live_outbound_calls": settings.ENABLE_LIVE_OUTBOUND_CALLS,
             "live_browser_submissions": settings.ENABLE_LIVE_BROWSER_SUBMISSIONS,

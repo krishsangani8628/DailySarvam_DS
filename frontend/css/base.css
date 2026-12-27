@@ -28,6 +28,7 @@ h1, h2, h3 {
 }
 p { margin: 0 0 0.75rem; }
 button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea, .ds-card, .ds-hero-band { scroll-margin-top: 96px; }
 input, select, textarea {
   width: 100%;
   min-height: 44px;

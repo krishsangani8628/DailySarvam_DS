@@ -60,7 +60,14 @@ async def test_e2e_frontend_theme_language_multi_problem_intake_and_reload(tmp_p
         assert ready, f"FastAPI E2E subprocess failed to become ready: {proc.stderr.read().decode(errors='ignore')}"
 
         async with async_playwright() as p:
-            launch_kwargs = {"headless": True, "args": ["--headless=new"]}
+            launch_kwargs = {
+                "headless": True,
+                "args": [
+                    "--headless=new",
+                    "--use-fake-ui-for-media-stream",
+                    "--use-fake-device-for-media-stream",
+                ],
+            }
             for cand in [
                 Path(p.chromium.executable_path),
                 Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
@@ -83,6 +90,20 @@ async def test_e2e_frontend_theme_language_multi_problem_intake_and_reload(tmp_p
             assert await page.locator("#ds-theme-select").count() == 0
             assert await page.get_attribute("html", "data-theme") == "celestial"
             await page.wait_for_selector("#ds-hero-canvas")
+
+            # Verify real getUserMedia + MediaRecorder voice orb activation and clean release
+            await page.click("#ds-voice-orb")
+            await page.wait_for_function(
+                "document.getElementById('ds-voice-phase')?.textContent?.trim() === 'listening'"
+            )
+            assert "Mic Active" in (await page.inner_text("#ds-mic-perm-badge"))
+            await page.wait_for_timeout(350)
+            await page.click("#ds-voice-orb")
+            await page.wait_for_function(
+                "document.getElementById('ds-voice-phase')?.textContent?.trim() === 'idle'"
+            )
+            await page.wait_for_selector("#ds-voice-orb")
+            await page.wait_for_selector("#ds-voice-handsfree")
 
             # Verify language switching persists cleanly
             await page.select_option("#ds-lang-select", "hi")

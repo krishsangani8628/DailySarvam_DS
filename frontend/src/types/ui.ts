@@ -7,6 +7,31 @@
 
 export type ThemeId = 'celestial';
 
+export type MicPermissionState =
+  | 'prompt'
+  | 'granted'
+  | 'denied'
+  | 'insecure_context'
+  | 'unsupported'
+  | 'no_device'
+  | 'busy';
+
+export interface MicSupportReport {
+  readonly isSecureContext: boolean;
+  readonly hasMediaDevices: boolean;
+  readonly hasMediaRecorder: boolean;
+  readonly hasSpeechRecognition: boolean;
+  readonly permission: MicPermissionState;
+}
+
+export interface RecordedAudioCapture {
+  readonly blob: Blob | null;
+  readonly mimeType: string;
+  readonly filename: string;
+  readonly transcript: string;
+  readonly durationMs: number;
+}
+
 export interface CelestialPalette {
   readonly voidBg: string;
   readonly obsidianSurface: string;
@@ -67,4 +92,3 @@ export interface QuickPromptChip {
   readonly label: string;
   readonly text: string;
 }
-

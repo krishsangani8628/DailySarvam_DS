@@ -5,6 +5,7 @@
 """SQLAlchemy 2.x async engine and session management for Neon PostgreSQL."""
 
 from collections.abc import AsyncIterator
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -28,17 +29,24 @@ def normalize_async_db_url(raw_url: str) -> str:
         url = "postgresql+asyncpg://" + url[len("postgres://"):]
     elif url.startswith("postgresql://") and "+asyncpg" not in url:
         url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+    if url.startswith("postgresql+asyncpg://") and "?" in url:
+        parts = urlsplit(url)
+        kept = [(k, v) for k, v in parse_qsl(parts.query) if k not in {"sslmode", "channel_binding"}]
+        url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment))
     return url
 
 
 def build_engine(database_url: str, settings: Settings | None = None) -> AsyncEngine:
     cfg = settings or get_settings()
-    norm = normalize_async_db_url(database_url)
+    raw = database_url.strip()
+    norm = normalize_async_db_url(raw)
     kwargs: dict[str, object] = {"echo": False, "future": True}
     if norm.startswith("postgresql+asyncpg://"):
         kwargs["pool_size"] = cfg.DB_POOL_SIZE
         kwargs["max_overflow"] = cfg.DB_MAX_OVERFLOW
         kwargs["pool_pre_ping"] = True
+        if "sslmode=require" in raw or "neon.tech" in raw:
+            kwargs["connect_args"] = {"ssl": True}
     return create_async_engine(norm, **kwargs)
 
 

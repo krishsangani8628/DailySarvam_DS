@@ -18,7 +18,13 @@ import { renderErrorBox } from './core/error-ui.js';
 import { fetchNextClarification, submitClarificationAnswer } from './intake/clarification-panel.js';
 import { updateItemQuick } from './intake/item-editor.js';
 import { handleIntakeSubmit } from './voice/text-intake.js';
-import { startVoiceAgentSession, stopVoiceAgentSession, voiceSessionState } from './voice/voice-agent.js';
+import {
+  finishListeningAndSend,
+  refreshMicrophoneCapabilities,
+  startVoiceAgentSession,
+  stopVoiceAgentSession,
+  voiceSessionState
+} from './voice/voice-agent.js';
 import { renderDashboardView } from './modules/dashboard.js';
 import { renderRequestsView } from './modules/requests.js';
 import { discoverDemoService, renderServicesView } from './modules/services.js';
@@ -146,8 +152,28 @@ function bindInteractions() {
   const orb = document.getElementById('ds-voice-orb');
   if (orb) {
     orb.onclick = async () => {
-      if (voiceSessionState.phase === 'listening') stopVoiceAgentSession();
-      else await startVoiceAgentSession();
+      if (voiceSessionState.phase === 'listening') {
+        await finishListeningAndSend();
+      } else if (voiceSessionState.phase === 'speaking' || voiceSessionState.phase === 'processing') {
+        stopVoiceAgentSession();
+      } else {
+        await startVoiceAgentSession();
+      }
+      await refreshClarification();
+      renderAll();
+    };
+  }
+  const hfBtn = document.getElementById('ds-voice-handsfree');
+  if (hfBtn) {
+    hfBtn.onclick = () => {
+      voiceSessionState.handsFree = !voiceSessionState.handsFree;
+      renderAll();
+    };
+  }
+  const stopBtn = document.getElementById('ds-voice-stop');
+  if (stopBtn) {
+    stopBtn.onclick = () => {
+      stopVoiceAgentSession();
       renderAll();
     };
   }
@@ -278,7 +304,12 @@ function bindInteractions() {
 async function bootApp() {
   applyCelestialTheme(document);
   on('state:changed', renderAll);
+  on('voice:updated', async () => {
+    await refreshClarification();
+    renderAll();
+  });
   await ensureGuestSession('gu');
+  await refreshMicrophoneCapabilities(() => renderAll());
   try {
     setState({ locations: await apiRequest('/api/v1/locations') });
   } catch { /* ignore */ }

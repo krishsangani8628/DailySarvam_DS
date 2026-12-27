@@ -22,3 +22,6 @@ commit.md
 ARCHITECTURE.md
 architecture.md
 SKILL.md
+AUTO_VOICE_PLAN_GUJARATI.md
+*.db
+*.sqlite*

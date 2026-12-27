@@ -4,7 +4,7 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
-const CACHE = 'dailysarvam-celestial-v3';
+const CACHE = 'dailysarvam-celestial-v4';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -20,7 +20,9 @@ const SHELL = [
   './js/app.js',
   './js/ts/theme/celestial-theme.js',
   './js/ts/motion/constellation-canvas.js',
-  './js/ts/motion/soft-motion.js'
+  './js/ts/motion/soft-motion.js',
+  './js/ts/voice/microphone-controller.js',
+  './js/ts/voice/voice-loop-helpers.js'
 ];
 
 self.addEventListener('install', (e) => {

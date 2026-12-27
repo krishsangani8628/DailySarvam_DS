@@ -15,14 +15,21 @@ from ..modules.intake.schemas import DecomposedItemDraft
 from .location_resolver import detect_location_alias_in_clause
 from .urgency_triage import evaluate_safety_triage
 
+_INDIC_DIGITS = str.maketrans("૦૧૨૩૪૫૬૭૮૯०१२३४५६७८९", "01234567890123456789")
+
 NUM_GROUP_RE = re.compile(r"(\d),(?=\d)")
+
+
+def normalize_indic_digits(text: str) -> str:
+    """Convert Gujarati and Devanagari numerals to ASCII digits."""
+    return (text or "").translate(_INDIC_DIGITS)
 AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)\s*(k|હજાર|thousand)?", re.I)
 EXP_RE = re.compile(r"(\d+)\s*(?:\+?\s*)?(?:years?|yrs?|વર્ષ|साल)", re.I)
 
 
 def split_clauses_preserving_amounts(text: str) -> list[str]:
     """Split multi-problem voice dump into clauses without splitting inside ₹10,000 numbers."""
-    guarded = NUM_GROUP_RE.sub(lambda m: f"{m.group(1)}\x00", text or "")
+    guarded = NUM_GROUP_RE.sub(lambda m: f"{m.group(1)}\x00", normalize_indic_digits(text or ""))
     # Split on sentence punctuation and non-numeric commas; keep short noun pairs ("પાણી અને વીજળી", "Office અને warehouse") intact
     raw_parts = re.split(r"[।\.!\?\n;,]+", guarded)
     clauses: list[str] = []
@@ -68,9 +75,10 @@ def resolve_relative_date(text: str, tz_name: str = "Asia/Kolkata", now: datetim
 
 def extract_budget_paise(clause: str) -> int | None:
     """Extract INR budget only when explicitly tied to money/under/cap in THIS clause."""
+    norm = normalize_indic_digits(clause or "")
     m = re.search(
         r"(?:under|budget|max|cap|બજેટ|અંદર|સુધી|₹|rs\.?)\s*[^\d]{0,12}(\d[\d,]*)(?:\s*(k|હજાર|thousand))?",
-        clause or "",
+        norm,
         re.I,
     )
     if not m:
@@ -86,7 +94,8 @@ def extract_budget_paise(clause: str) -> int | None:
 
 
 def extract_experience_years(clause: str) -> int | None:
-    m = EXP_RE.search(clause or "")
+    norm = normalize_indic_digits(clause or "")
+    m = EXP_RE.search(norm)
     if m:
         return int(m.group(1))
     word_map = {"five": 5, "પાંચ": 5, "तीन": 3, "three": 3, "ten": 10, "દસ": 10}

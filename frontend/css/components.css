@@ -132,6 +132,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  --ds-mic-level: 0;
 }
 
 .ds-voice-orb-stage::before,
@@ -179,13 +180,68 @@
 .ds-voice-orb.is-active {
   background: radial-gradient(circle at 32% 28%, #99F6E4 0%, #2DD4BF 45%, #4F46E5 100%);
   box-shadow:
-    0 0 0 10px rgba(45, 212, 191, 0.18),
-    0 12px 34px rgba(45, 212, 191, 0.45);
+    0 0 0 calc(8px + var(--ds-mic-level, 0) * 14px) rgba(45, 212, 191, 0.22),
+    0 12px 34px rgba(45, 212, 191, 0.48);
+}
+
+.ds-voice-orb-stage.is-active::after {
+  animation: none;
+  border-color: rgba(45, 212, 191, 0.42);
+  transform: scale(calc(1 + var(--ds-mic-level, 0) * 0.42));
+  transition: transform 0.08s linear;
+}
+
+.ds-voice-caption {
+  max-width: 600px;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--ds-radius-pill);
+  background: rgba(12, 17, 46, 0.72);
+  border: 1px solid rgba(165, 180, 252, 0.2);
+  color: var(--ds-ink-soft);
+  font-size: 0.88rem;
+  backdrop-filter: blur(12px);
 }
 
 .ds-voice-orb-stage.is-active::before {
   border-color: rgba(45, 212, 191, 0.6);
   animation: ds-orb-ripple 1.8s var(--ds-ease-silk) infinite;
+}
+
+.ds-voice-orb.is-processing {
+  background: radial-gradient(circle at 32% 28%, #FDE68A 0%, #D97706 55%, #4F46E5 100%);
+  box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.16), 0 12px 30px rgba(217, 119, 6, 0.35);
+}
+
+.ds-voice-orb.is-speaking {
+  background: radial-gradient(circle at 32% 28%, #C7D2FE 0%, #818CF8 48%, #564DF6 100%);
+  box-shadow: 0 0 0 12px rgba(129, 140, 248, 0.22), 0 14px 36px rgba(99, 102, 241, 0.55);
+}
+
+.ds-voice-dialogue {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+  text-align: left;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.ds-voice-bubble {
+  padding: 0.72rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(165, 180, 252, 0.16);
+  background: rgba(11, 16, 44, 0.76);
+  backdrop-filter: blur(14px);
+  font-size: 0.92rem;
+}
+
+.ds-voice-bubble-user {
+  border-left: 3px solid var(--ds-peacock);
+}
+
+.ds-voice-bubble-agent {
+  border-left: 3px solid var(--ds-primary-bright);
+  background: rgba(20, 26, 68, 0.82);
 }
 
 .ds-badge {
