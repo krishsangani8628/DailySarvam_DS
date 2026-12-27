@@ -5,6 +5,7 @@
 """DEMO_ONLY seed script for local development; contains zero real personal or medical data."""
 
 import asyncio
+
 from backend.app.config import get_settings
 from backend.app.db.models.identity import Location, Workspace
 from backend.app.db.session import Base, db_manager

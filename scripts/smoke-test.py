@@ -5,6 +5,7 @@
 """Local / staging smoke test against FastAPI health & guest session endpoints."""
 
 import sys
+
 import httpx
 
 
