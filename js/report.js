@@ -88,6 +88,7 @@ export async function renderReport() {
       setStatus(t('rp_processing'), 'processing');
       recBtn.classList.remove('recording');
       recBtn.textContent = '🎤';
+      recBtn.setAttribute('aria-label', t('mic_record_start'));
       const blob = await recorder.stop();
       recorder = null;
       if (!blob) { setStatus(t('mic_error'), 'error'); return; }

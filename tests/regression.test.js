@@ -54,3 +54,11 @@ test('regression: dashboard.html marks the Home nav item as the current page', (
   const app = read('js/app.js');
   assert.match(app, /rawPage === 'dashboard' \? 'home' : rawPage/);
 });
+
+test('regression: the report page mic button resets its aria-label after recording stops', () => {
+  const report = read('js/report.js');
+  // the label is set to "stop" while recording and must be put back to "start" on stop
+  assert.match(report, /setAttribute\('aria-label', t\('mic_record_stop'\)\)/);
+  const stopBranch = report.slice(report.indexOf("if (recorder && recorder.isRecording())"), report.indexOf('const blob = await recorder.stop()'));
+  assert.match(stopBranch, /setAttribute\('aria-label', t\('mic_record_start'\)\)/);
+});
