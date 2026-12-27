@@ -7287,3 +7287,1138 @@ architecture.md
     setState({
       guestSession: localOnly,
   ```
+
+## 2026-12-27 16:29 IST — commit f44e1aa — message: Updated
+
+### .gitignore — modified
+
+- 2026-12-27 16:29 IST · `.gitignore` · line 5 (before) → line 6 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .mcp.json
+  ```
+
+- 2026-12-27 16:29 IST · `.gitignore` · line 21 (before) → line 23 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  SKILL.md
+  ```
+
+### .mcp.json — UNTRACKED from Git (18 lines)
+- 2026-12-27 16:29 IST · `.mcp.json` · untracked via `git rm --cached` (kept locally only; ignored in `.gitignore`)
+
+### SKILL.md — UNTRACKED from Git (2123 lines)
+- 2026-12-27 16:29 IST · `SKILL.md` · untracked via `git rm --cached` (kept locally only; ignored in `.gitignore`)
+
+## 2026-12-27 16:30 IST — commit d3ee883 — message: Updated
+
+### audit.md — DELETED file (223 lines)
+- 2026-12-27 16:30 IST · `audit.md` · deleted from repository
+
+### docs/DEPLOYMENT.md — DELETED file (128 lines)
+- 2026-12-27 16:30 IST · `docs/DEPLOYMENT.md` · deleted from repository
+
+### docs/IMPLEMENTATION_AUDIT.md — DELETED file (118 lines)
+- 2026-12-27 16:30 IST · `docs/IMPLEMENTATION_AUDIT.md` · deleted from repository
+
+### docs/ISSUE_ENGINE.md — DELETED file (251 lines)
+- 2026-12-27 16:30 IST · `docs/ISSUE_ENGINE.md` · deleted from repository
+
+### docs/SARVAM_COMPLETE_INTEGRATION_AUDIT.md — DELETED file (59 lines)
+- 2026-12-27 16:30 IST · `docs/SARVAM_COMPLETE_INTEGRATION_AUDIT.md` · deleted from repository
+
+### docs/assets/screens.svg — DELETED file (69 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screens.svg` · deleted from repository
+
+### docs/assets/screenshots/dashboard.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/dashboard.png` · deleted from repository
+
+### docs/assets/screenshots/issue-closed.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/issue-closed.png` · deleted from repository
+
+### docs/assets/screenshots/issue.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/issue.png` · deleted from repository
+
+### docs/assets/screenshots/issues.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/issues.png` · deleted from repository
+
+### docs/assets/screenshots/records.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/records.png` · deleted from repository
+
+### docs/assets/screenshots/report-confirm.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/report-confirm.png` · deleted from repository
+
+### docs/assets/screenshots/report.png — DELETED file (0 lines)
+- 2026-12-27 16:30 IST · `docs/assets/screenshots/report.png` · deleted from repository
+
+### docs/i18n_qa/bn.notes.md — DELETED file (42 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/bn.notes.md` · deleted from repository
+
+### docs/i18n_qa/kn.notes.md — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/kn.notes.md` · deleted from repository
+
+### docs/i18n_qa/ml.notes.md — DELETED file (36 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/ml.notes.md` · deleted from repository
+
+### docs/i18n_qa/mr.notes.md — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/mr.notes.md` · deleted from repository
+
+### docs/i18n_qa/or.notes.md — DELETED file (54 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/or.notes.md` · deleted from repository
+
+### docs/i18n_qa/pa.notes.md — DELETED file (31 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/pa.notes.md` · deleted from repository
+
+### docs/i18n_qa/ta.notes.md — DELETED file (71 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/ta.notes.md` · deleted from repository
+
+### docs/i18n_qa/te.notes.md — DELETED file (31 lines)
+- 2026-12-27 16:30 IST · `docs/i18n_qa/te.notes.md` · deleted from repository
+
+### docs/patches/0006_engine_tenant_guard.sql — DELETED file (62 lines)
+- 2026-12-27 16:30 IST · `docs/patches/0006_engine_tenant_guard.sql` · deleted from repository
+
+### docs/patches/01-quota-rls.md — DELETED file (64 lines)
+- 2026-12-27 16:30 IST · `docs/patches/01-quota-rls.md` · deleted from repository
+
+### docs/patches/02-service-engine-tenant.md — DELETED file (70 lines)
+- 2026-12-27 16:30 IST · `docs/patches/02-service-engine-tenant.md` · deleted from repository
+
+### docs/patches/03-readme-fix.md — DELETED file (58 lines)
+- 2026-12-27 16:30 IST · `docs/patches/03-readme-fix.md` · deleted from repository
+
+### docs/patches/04-a11y-fixes.md — DELETED file (70 lines)
+- 2026-12-27 16:30 IST · `docs/patches/04-a11y-fixes.md` · deleted from repository
+
+### docs/patches/05-i18n-dates.md — DELETED file (60 lines)
+- 2026-12-27 16:30 IST · `docs/patches/05-i18n-dates.md` · deleted from repository
+
+### docs/patches/06-memory-extract.md — DELETED file (69 lines)
+- 2026-12-27 16:30 IST · `docs/patches/06-memory-extract.md` · deleted from repository
+
+### docs/patches/07-reminders-fixes.md — DELETED file (67 lines)
+- 2026-12-27 16:30 IST · `docs/patches/07-reminders-fixes.md` · deleted from repository
+
+### docs/patches/08-pwa-fixes.md — DELETED file (60 lines)
+- 2026-12-27 16:30 IST · `docs/patches/08-pwa-fixes.md` · deleted from repository
+
+### docs/review/accessibility.md — DELETED file (36 lines)
+- 2026-12-27 16:30 IST · `docs/review/accessibility.md` · deleted from repository
+
+### docs/review/docs-accuracy.md — DELETED file (42 lines)
+- 2026-12-27 16:30 IST · `docs/review/docs-accuracy.md` · deleted from repository
+
+### docs/review/i18n-coverage.md — DELETED file (29 lines)
+- 2026-12-27 16:30 IST · `docs/review/i18n-coverage.md` · deleted from repository
+
+### docs/review/memory-reminders.md — DELETED file (44 lines)
+- 2026-12-27 16:30 IST · `docs/review/memory-reminders.md` · deleted from repository
+
+### docs/review/performance.md — DELETED file (34 lines)
+- 2026-12-27 16:30 IST · `docs/review/performance.md` · deleted from repository
+
+### docs/review/pwa-offline.md — DELETED file (33 lines)
+- 2026-12-27 16:30 IST · `docs/review/pwa-offline.md` · deleted from repository
+
+### docs/review/security.md — DELETED file (32 lines)
+- 2026-12-27 16:30 IST · `docs/review/security.md` · deleted from repository
+
+### docs/review/service-engine.md — DELETED file (43 lines)
+- 2026-12-27 16:30 IST · `docs/review/service-engine.md` · deleted from repository
+
+### docs/sarvam/bulbul-tts.md — DELETED file (59 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/bulbul-tts.md` · deleted from repository
+
+### docs/sarvam/content-studio-managed-agents.md — DELETED file (60 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/content-studio-managed-agents.md` · deleted from repository
+
+### docs/sarvam/dictate-cloning-dubbing.md — DELETED file (49 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/dictate-cloning-dubbing.md` · deleted from repository
+
+### docs/sarvam/document-ai.md — DELETED file (55 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/document-ai.md` · deleted from repository
+
+### docs/sarvam/gst-quote-fields.md — DELETED file (40 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/gst-quote-fields.md` · deleted from repository
+
+### docs/sarvam/indic-voice-ux.md — DELETED file (41 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/indic-voice-ux.md` · deleted from repository
+
+### docs/sarvam/language-support-matrix.md — DELETED file (43 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/language-support-matrix.md` · deleted from repository
+
+### docs/sarvam/prism-embeddings.md — DELETED file (54 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/prism-embeddings.md` · deleted from repository
+
+### docs/sarvam/pwa-install-ux.md — DELETED file (45 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/pwa-install-ux.md` · deleted from repository
+
+### docs/sarvam/saaras-stt.md — DELETED file (60 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/saaras-stt.md` · deleted from repository
+
+### docs/sarvam/sarvam-105b-token-factory.md — DELETED file (59 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/sarvam-105b-token-factory.md` · deleted from repository
+
+### docs/sarvam/telephony-india.md — DELETED file (54 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/telephony-india.md` · deleted from repository
+
+### docs/sarvam/threat-model.md — DELETED file (51 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/threat-model.md` · deleted from repository
+
+### docs/sarvam/voice-agents.md — DELETED file (50 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/voice-agents.md` · deleted from repository
+
+### docs/sarvam/wcag-checklist.md — DELETED file (22 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/wcag-checklist.md` · deleted from repository
+
+### docs/sarvam/whatsapp-channel.md — DELETED file (45 lines)
+- 2026-12-27 16:30 IST · `docs/sarvam/whatsapp-channel.md` · deleted from repository
+
+### docs/specs/dictate-long-voice.md — DELETED file (55 lines)
+- 2026-12-27 16:30 IST · `docs/specs/dictate-long-voice.md` · deleted from repository
+
+### docs/specs/export-backup.md — DELETED file (52 lines)
+- 2026-12-27 16:30 IST · `docs/specs/export-backup.md` · deleted from repository
+
+### docs/specs/global-search.md — DELETED file (55 lines)
+- 2026-12-27 16:30 IST · `docs/specs/global-search.md` · deleted from repository
+
+### docs/specs/notifications-v2.md — DELETED file (55 lines)
+- 2026-12-27 16:30 IST · `docs/specs/notifications-v2.md` · deleted from repository
+
+### docs/specs/receipt-to-expense.md — DELETED file (48 lines)
+- 2026-12-27 16:30 IST · `docs/specs/receipt-to-expense.md` · deleted from repository
+
+### docs/specs/recurring-tasks.md — DELETED file (50 lines)
+- 2026-12-27 16:30 IST · `docs/specs/recurring-tasks.md` · deleted from repository
+
+### docs/specs/reports-page.md — DELETED file (60 lines)
+- 2026-12-27 16:30 IST · `docs/specs/reports-page.md` · deleted from repository
+
+### docs/specs/savings-insights.md — DELETED file (54 lines)
+- 2026-12-27 16:30 IST · `docs/specs/savings-insights.md` · deleted from repository
+
+### research/ARCHITECTURE_DECISIONS.md — DELETED file (16 lines)
+- 2026-12-27 16:30 IST · `research/ARCHITECTURE_DECISIONS.md` · deleted from repository
+
+### research/COMPETITOR_ANALYSIS.md — DELETED file (41 lines)
+- 2026-12-27 16:30 IST · `research/COMPETITOR_ANALYSIS.md` · deleted from repository
+
+### research/FEATURE_REUSE_MATRIX.md — DELETED file (14 lines)
+- 2026-12-27 16:30 IST · `research/FEATURE_REUSE_MATRIX.md` · deleted from repository
+
+### research/LICENSE_AUDIT.md — DELETED file (22 lines)
+- 2026-12-27 16:30 IST · `research/LICENSE_AUDIT.md` · deleted from repository
+
+### research/REPOSITORY_ANALYSIS.md — DELETED file (23 lines)
+- 2026-12-27 16:30 IST · `research/REPOSITORY_ANALYSIS.md` · deleted from repository
+
+### research/TECH_STACK_MIGRATION.md — DELETED file (30 lines)
+- 2026-12-27 16:30 IST · `research/TECH_STACK_MIGRATION.md` · deleted from repository
+
+### research/competitors/assindo.md — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `research/competitors/assindo.md` · deleted from repository
+
+### research/competitors/kalki-for-home.md — DELETED file (40 lines)
+- 2026-12-27 16:30 IST · `research/competitors/kalki-for-home.md` · deleted from repository
+
+### research/competitors/mighto-ai.md — DELETED file (44 lines)
+- 2026-12-27 16:30 IST · `research/competitors/mighto-ai.md` · deleted from repository
+
+### research/competitors/ora-concierge.md — DELETED file (45 lines)
+- 2026-12-27 16:30 IST · `research/competitors/ora-concierge.md` · deleted from repository
+
+### research/competitors/pickle-ai.md — DELETED file (45 lines)
+- 2026-12-27 16:30 IST · `research/competitors/pickle-ai.md` · deleted from repository
+
+### research/competitors/service-marketplaces.md — DELETED file (48 lines)
+- 2026-12-27 16:30 IST · `research/competitors/service-marketplaces.md` · deleted from repository
+
+### research/competitors/valo.md — DELETED file (38 lines)
+- 2026-12-27 16:30 IST · `research/competitors/valo.md` · deleted from repository
+
+### research/competitors/wise-home-wizy.md — DELETED file (42 lines)
+- 2026-12-27 16:30 IST · `research/competitors/wise-home-wizy.md` · deleted from repository
+
+## 2026-12-27 16:30 IST — commit 087777a — message: Updated
+
+### .nojekyll — DELETED file (1 lines)
+- 2026-12-27 16:30 IST · `.nojekyll` · deleted from repository
+
+### business.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `business.html` · deleted from repository
+
+### css/dashboard.css — DELETED file (42 lines)
+- 2026-12-27 16:30 IST · `css/dashboard.css` · deleted from repository
+
+### css/mobile.css — DELETED file (36 lines)
+- 2026-12-27 16:30 IST · `css/mobile.css` · deleted from repository
+
+### css/style.css — DELETED file (152 lines)
+- 2026-12-27 16:30 IST · `css/style.css` · deleted from repository
+
+### dashboard.html — DELETED file (36 lines)
+- 2026-12-27 16:30 IST · `dashboard.html` · deleted from repository
+
+### family.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `family.html` · deleted from repository
+
+### icons/icon-192.png → frontend/assets/icons/icon-192.png — MOVED file
+- 2026-12-27 16:30 IST · `icons/icon-192.png` → `frontend/assets/icons/icon-192.png` · moved into `frontend/assets/icons/`
+
+### icons/icon-512.png → frontend/assets/icons/icon-512.png — MOVED file
+- 2026-12-27 16:30 IST · `icons/icon-512.png` → `frontend/assets/icons/icon-512.png` · moved into `frontend/assets/icons/`
+
+### i18n/bn.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/bn.json` · deleted from repository
+
+### i18n/en.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/en.json` · deleted from repository
+
+### i18n/gu.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/gu.json` · deleted from repository
+
+### i18n/hi.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/hi.json` · deleted from repository
+
+### i18n/kn.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/kn.json` · deleted from repository
+
+### i18n/ml.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/ml.json` · deleted from repository
+
+### i18n/mr.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/mr.json` · deleted from repository
+
+### i18n/or.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/or.json` · deleted from repository
+
+### i18n/pa.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/pa.json` · deleted from repository
+
+### i18n/ta.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/ta.json` · deleted from repository
+
+### i18n/te.json — DELETED file (462 lines)
+- 2026-12-27 16:30 IST · `i18n/te.json` · deleted from repository
+
+### index.html — DELETED file (41 lines)
+- 2026-12-27 16:30 IST · `index.html` · deleted from repository
+
+### issue.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `issue.html` · deleted from repository
+
+### issues.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `issues.html` · deleted from repository
+
+### js/app.js — DELETED file (1081 lines)
+- 2026-12-27 16:30 IST · `js/app.js` · deleted from repository
+
+### js/commitments.js — DELETED file (313 lines)
+- 2026-12-27 16:30 IST · `js/commitments.js` · deleted from repository
+
+### js/config.js — DELETED file (90 lines)
+- 2026-12-27 16:30 IST · `js/config.js` · deleted from repository
+
+### js/demo-seed.js — DELETED file (92 lines)
+- 2026-12-27 16:30 IST · `js/demo-seed.js` · deleted from repository
+
+### js/expenses.js — DELETED file (177 lines)
+- 2026-12-27 16:30 IST · `js/expenses.js` · deleted from repository
+
+### js/export.js — DELETED file (136 lines)
+- 2026-12-27 16:30 IST · `js/export.js` · deleted from repository
+
+### js/i18n.js — DELETED file (72 lines)
+- 2026-12-27 16:30 IST · `js/i18n.js` · deleted from repository
+
+### js/insights.js — DELETED file (249 lines)
+- 2026-12-27 16:30 IST · `js/insights.js` · deleted from repository
+
+### js/issue-ai.js — DELETED file (296 lines)
+- 2026-12-27 16:30 IST · `js/issue-ai.js` · deleted from repository
+
+### js/issue-detail.js — DELETED file (354 lines)
+- 2026-12-27 16:30 IST · `js/issue-detail.js` · deleted from repository
+
+### js/issue-engine.js — DELETED file (537 lines)
+- 2026-12-27 16:30 IST · `js/issue-engine.js` · deleted from repository
+
+### js/issue-store.js — DELETED file (333 lines)
+- 2026-12-27 16:30 IST · `js/issue-store.js` · deleted from repository
+
+### js/issues-ui.js — DELETED file (118 lines)
+- 2026-12-27 16:30 IST · `js/issues-ui.js` · deleted from repository
+
+### js/learning.js — DELETED file (182 lines)
+- 2026-12-27 16:30 IST · `js/learning.js` · deleted from repository
+
+### js/locale.js — DELETED file (142 lines)
+- 2026-12-27 16:30 IST · `js/locale.js` · deleted from repository
+
+### js/memory.js — DELETED file (144 lines)
+- 2026-12-27 16:30 IST · `js/memory.js` · deleted from repository
+
+### js/notify.js — DELETED file (110 lines)
+- 2026-12-27 16:30 IST · `js/notify.js` · deleted from repository
+
+### js/receipt.js — DELETED file (509 lines)
+- 2026-12-27 16:30 IST · `js/receipt.js` · deleted from repository
+
+### js/records.js — DELETED file (103 lines)
+- 2026-12-27 16:30 IST · `js/records.js` · deleted from repository
+
+### js/recurrence.js — DELETED file (161 lines)
+- 2026-12-27 16:30 IST · `js/recurrence.js` · deleted from repository
+
+### js/reminders.js — DELETED file (73 lines)
+- 2026-12-27 16:30 IST · `js/reminders.js` · deleted from repository
+
+### js/report.js — DELETED file (299 lines)
+- 2026-12-27 16:30 IST · `js/report.js` · deleted from repository
+
+### js/reports-ui.js — DELETED file (158 lines)
+- 2026-12-27 16:30 IST · `js/reports-ui.js` · deleted from repository
+
+### js/reports.js — DELETED file (185 lines)
+- 2026-12-27 16:30 IST · `js/reports.js` · deleted from repository
+
+### js/sarvam.js — DELETED file (105 lines)
+- 2026-12-27 16:30 IST · `js/sarvam.js` · deleted from repository
+
+### js/search.js — DELETED file (304 lines)
+- 2026-12-27 16:30 IST · `js/search.js` · deleted from repository
+
+### js/service-engine.js — DELETED file (272 lines)
+- 2026-12-27 16:30 IST · `js/service-engine.js` · deleted from repository
+
+### js/service.js — DELETED file (329 lines)
+- 2026-12-27 16:30 IST · `js/service.js` · deleted from repository
+
+### js/supabase.js — DELETED file (733 lines)
+- 2026-12-27 16:30 IST · `js/supabase.js` · deleted from repository
+
+### js/voice.js — DELETED file (118 lines)
+- 2026-12-27 16:30 IST · `js/voice.js` · deleted from repository
+
+### js/workspace.js — DELETED file (320 lines)
+- 2026-12-27 16:30 IST · `js/workspace.js` · deleted from repository
+
+### learn-content/lessons.json — DELETED file (66 lines)
+- 2026-12-27 16:30 IST · `learn-content/lessons.json` · deleted from repository
+
+### learn.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `learn.html` · deleted from repository
+
+### manifest.json — DELETED file (40 lines)
+- 2026-12-27 16:30 IST · `manifest.json` · deleted from repository
+
+### money.html — DELETED file (36 lines)
+- 2026-12-27 16:30 IST · `money.html` · deleted from repository
+
+### more.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `more.html` · deleted from repository
+
+### organisation.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `organisation.html` · deleted from repository
+
+### records.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `records.html` · deleted from repository
+
+### report.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `report.html` · deleted from repository
+
+### reports.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `reports.html` · deleted from repository
+
+### service-worker.js — DELETED file (71 lines)
+- 2026-12-27 16:30 IST · `service-worker.js` · deleted from repository
+
+### service.html — DELETED file (37 lines)
+- 2026-12-27 16:30 IST · `service.html` · deleted from repository
+
+## 2026-12-27 16:30 IST — commit fe17418 — message: Updated
+
+### api/public-config.js — DELETED file (56 lines)
+- 2026-12-27 16:30 IST · `api/public-config.js` · deleted from repository
+
+### api/sarvam-platform.js — DELETED file (230 lines)
+- 2026-12-27 16:30 IST · `api/sarvam-platform.js` · deleted from repository
+
+### api/sarvam-proxy.js — DELETED file (590 lines)
+- 2026-12-27 16:30 IST · `api/sarvam-proxy.js` · deleted from repository
+
+### api/vendor_search.py — DELETED file (154 lines)
+- 2026-12-27 16:30 IST · `api/vendor_search.py` · deleted from repository
+
+### supabase/migrations/0001_init.sql — DELETED file (206 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0001_init.sql` · deleted from repository
+
+### supabase/migrations/0002_service_engine.sql — DELETED file (251 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0002_service_engine.sql` · deleted from repository
+
+### supabase/migrations/0003_memory.sql — DELETED file (47 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0003_memory.sql` · deleted from repository
+
+### supabase/migrations/0004_reminders.sql — DELETED file (30 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0004_reminders.sql` · deleted from repository
+
+### supabase/migrations/0005_quota_guard.sql — DELETED file (47 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0005_quota_guard.sql` · deleted from repository
+
+### supabase/migrations/0006_engine_tenant_guard.sql — DELETED file (133 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0006_engine_tenant_guard.sql` · deleted from repository
+
+### supabase/migrations/0007_reminder_guards.sql — DELETED file (10 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0007_reminder_guards.sql` · deleted from repository
+
+### supabase/migrations/0008_issue_engine.sql — DELETED file (226 lines)
+- 2026-12-27 16:30 IST · `supabase/migrations/0008_issue_engine.sql` · deleted from repository
+
+### tests/commitments.test.js — DELETED file (98 lines)
+- 2026-12-27 16:30 IST · `tests/commitments.test.js` · deleted from repository
+
+### tests/content.test.js — DELETED file (87 lines)
+- 2026-12-27 16:30 IST · `tests/content.test.js` · deleted from repository
+
+### tests/edge.test.js — DELETED file (76 lines)
+- 2026-12-27 16:30 IST · `tests/edge.test.js` · deleted from repository
+
+### tests/env-config.test.js — DELETED file (199 lines)
+- 2026-12-27 16:30 IST · `tests/env-config.test.js` · deleted from repository
+
+### tests/expenses.test.js — DELETED file (84 lines)
+- 2026-12-27 16:30 IST · `tests/expenses.test.js` · deleted from repository
+
+### tests/export.test.js — DELETED file (140 lines)
+- 2026-12-27 16:30 IST · `tests/export.test.js` · deleted from repository
+
+### tests/extra-commitments.test.js — DELETED file (337 lines)
+- 2026-12-27 16:30 IST · `tests/extra-commitments.test.js` · deleted from repository
+
+### tests/extra-expenses.test.js — DELETED file (251 lines)
+- 2026-12-27 16:30 IST · `tests/extra-expenses.test.js` · deleted from repository
+
+### tests/extra-i18n.test.js — DELETED file (156 lines)
+- 2026-12-27 16:30 IST · `tests/extra-i18n.test.js` · deleted from repository
+
+### tests/extra-memory.test.js — DELETED file (331 lines)
+- 2026-12-27 16:30 IST · `tests/extra-memory.test.js` · deleted from repository
+
+### tests/extra-modules-smoke.test.js — DELETED file (303 lines)
+- 2026-12-27 16:30 IST · `tests/extra-modules-smoke.test.js` · deleted from repository
+
+### tests/extra-reminders.test.js — DELETED file (233 lines)
+- 2026-12-27 16:30 IST · `tests/extra-reminders.test.js` · deleted from repository
+
+### tests/extra-security.test.js — DELETED file (389 lines)
+- 2026-12-27 16:30 IST · `tests/extra-security.test.js` · deleted from repository
+
+### tests/extra-service-engine.test.js — DELETED file (394 lines)
+- 2026-12-27 16:30 IST · `tests/extra-service-engine.test.js` · deleted from repository
+
+### tests/i18n.test.js — DELETED file (64 lines)
+- 2026-12-27 16:30 IST · `tests/i18n.test.js` · deleted from repository
+
+### tests/insights.test.js — DELETED file (204 lines)
+- 2026-12-27 16:30 IST · `tests/insights.test.js` · deleted from repository
+
+### tests/issue-engine.test.js — DELETED file (513 lines)
+- 2026-12-27 16:30 IST · `tests/issue-engine.test.js` · deleted from repository
+
+### tests/licence.test.js — DELETED file (47 lines)
+- 2026-12-27 16:30 IST · `tests/licence.test.js` · deleted from repository
+
+### tests/locale.test.js — DELETED file (142 lines)
+- 2026-12-27 16:30 IST · `tests/locale.test.js` · deleted from repository
+
+### tests/memory.extra.test.js — DELETED file (24 lines)
+- 2026-12-27 16:30 IST · `tests/memory.extra.test.js` · deleted from repository
+
+### tests/memory.test.js — DELETED file (93 lines)
+- 2026-12-27 16:30 IST · `tests/memory.test.js` · deleted from repository
+
+### tests/notify.test.js — DELETED file (213 lines)
+- 2026-12-27 16:30 IST · `tests/notify.test.js` · deleted from repository
+
+### tests/python-parity.test.js — DELETED file (45 lines)
+- 2026-12-27 16:30 IST · `tests/python-parity.test.js` · deleted from repository
+
+### tests/quota.test.js — DELETED file (77 lines)
+- 2026-12-27 16:30 IST · `tests/quota.test.js` · deleted from repository
+
+### tests/readme-footer.test.js — DELETED file (16 lines)
+- 2026-12-27 16:30 IST · `tests/readme-footer.test.js` · deleted from repository
+
+### tests/readme-footer.txt — DELETED file (34 lines)
+- 2026-12-27 16:30 IST · `tests/readme-footer.txt` · deleted from repository
+
+### tests/receipt.test.js — DELETED file (304 lines)
+- 2026-12-27 16:30 IST · `tests/receipt.test.js` · deleted from repository
+
+### tests/recurrence.test.js — DELETED file (215 lines)
+- 2026-12-27 16:30 IST · `tests/recurrence.test.js` · deleted from repository
+
+### tests/regression.test.js — DELETED file (74 lines)
+- 2026-12-27 16:30 IST · `tests/regression.test.js` · deleted from repository
+
+### tests/reminders.test.js — DELETED file (62 lines)
+- 2026-12-27 16:30 IST · `tests/reminders.test.js` · deleted from repository
+
+### tests/reports.test.js — DELETED file (201 lines)
+- 2026-12-27 16:30 IST · `tests/reports.test.js` · deleted from repository
+
+### tests/search.test.js — DELETED file (390 lines)
+- 2026-12-27 16:30 IST · `tests/search.test.js` · deleted from repository
+
+### tests/security.test.js — DELETED file (89 lines)
+- 2026-12-27 16:30 IST · `tests/security.test.js` · deleted from repository
+
+### tests/service-engine.test.js — DELETED file (173 lines)
+- 2026-12-27 16:30 IST · `tests/service-engine.test.js` · deleted from repository
+
+### tools/browser-check.mjs — DELETED file (98 lines)
+- 2026-12-27 16:30 IST · `tools/browser-check.mjs` · deleted from repository
+
+### tools/dev-server.mjs — DELETED file (212 lines)
+- 2026-12-27 16:30 IST · `tools/dev-server.mjs` · deleted from repository
+
+### tools/i18n_issue_keys.py — DELETED file (378 lines)
+- 2026-12-27 16:30 IST · `tools/i18n_issue_keys.py` · deleted from repository
+
+## 2026-12-27 16:31 IST — commit 96bae81 — message: Updated
+
+### .github/workflows/pages.yml — modified
+
+- 2026-12-27 16:31 IST · `.github/workflows/pages.yml` · line 1 (before) → line 0 (after)
+
+  before:
+  ```
+  # DailySarvam — publish the static app to GitHub Pages.
+  #
+  # The app is plain HTML + ES modules, so Pages serves it as-is from the repository root:
+  #   https://<owner>.github.io/DailySarvam_DS/
+  #
+  # With no Supabase configured on that URL the app runs in demo mode (data stays in the browser and
+  # the issue understanding uses the local rules). `configure-pages` with `enablement: true` turns
+  # Pages on for the repository if it is not on already.
+  #
+  # The site is cloned with plain git rather than actions/checkout: checkout fetches the exact commit
+  # SHA and this repository rejects a fetch-by-SHA, while fetching the branch by name works.
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 16:31 IST · `.github/workflows/pages.yml` · line 15 (before) → line 3 (after)
+
+  before:
+  ```
+    # Manual only: this workflow cannot switch Pages on by itself (creating the Pages site needs a
+    # user token with admin). Enable Pages once in Settings → Pages, then run this workflow, or
+    # choose "Deploy from a branch → main → /" and skip the workflow entirely.
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 16:31 IST · `.github/workflows/pages.yml` · line 43 (before) → line 29 (after)
+
+  before:
+  ```
+            rm -rf site/.git site/.github site/api site/tests site/tools site/supabase site/.env.example site/.mcp.json
+            touch site/.nojekyll
+  ```
+  after:
+  ```
+            touch site/frontend/.nojekyll
+  ```
+
+- 2026-12-27 16:31 IST · `.github/workflows/pages.yml` · line 48 (before) → line 33 (after)
+
+  before:
+  ```
+            path: site
+  ```
+  after:
+  ```
+            path: site/frontend
+  ```
+
+### .vercelignore — modified
+
+- 2026-12-27 16:31 IST · `.vercelignore` · line 14 (before) → line 15 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  docs
+  ```
+
+- 2026-12-27 16:31 IST · `.vercelignore` · line 22 (before) → line 23 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  package.json
+  changes.md
+  LICENSE
+  COPYRIGHT.md
+  NOTICE.md
+  CONTRIBUTORS.md
+  THIRD_PARTY_NOTICES.md
+  DEPENDENCY_LICENSES.md
+  README.md
+  ```
+
+### frontend/manifest.webmanifest — modified
+
+- 2026-12-27 16:31 IST · `frontend/manifest.webmanifest` · line 10 (before) → line 11 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+      { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+  ```
+
+- 2026-12-27 16:31 IST · `frontend/manifest.webmanifest` · line 14 (before) → line 15 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### package.json — modified
+
+- 2026-12-27 16:31 IST · `package.json` · line 3 (before) → line 3 (after)
+
+  before:
+  ```
+    "version": "1.0.0",
+  ```
+  after:
+  ```
+    "version": "1.1.0",
+  ```
+
+- 2026-12-27 16:31 IST · `package.json` · line 6 (before) → line 6 (after)
+
+  before:
+  ```
+    "description": "DailySarvam — free, open-source, voice-first everyday memory (vanilla HTML/CSS/JS PWA).",
+  ```
+  after:
+  ```
+    "description": "DailySarvam — Pan-India multilingual single-or-multi-problem voice-to-action frontend.",
+  ```
+
+- 2026-12-27 16:31 IST · `package.json` · line 9 (before) → line 9 (after)
+
+  before:
+  ```
+      "dev": "node tools/dev-server.mjs",
+      "test": "node --test tests/",
+      "check": "for f in js/*.js api/*.js service-worker.js; do node --check \"$f\" || exit 1; done && echo \"syntax ok\""
+  ```
+  after:
+  ```
+      "dev": "python -m http.server 5173 --directory frontend",
+      "test": "python -m pytest tests/unit tests/integration tests/e2e tests/live-smoke",
+      "check": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync('node',['--check',f],{stdio:'inherit'});}}walk('frontend');console.log('frontend syntax ok')\""
+  ```
+
+### tests/unit/test_repo_hygiene.py — NEW file (46 lines)
+
+### vercel.json — modified
+
+- 2026-12-27 16:31 IST · `vercel.json` · line 1 (before) → line 2 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    "buildCommand": "",
+    "outputDirectory": "frontend",
+  ```
+
+- 2026-12-27 16:31 IST · `vercel.json` · line 14 (before) → line 16 (after)
+
+  before:
+  ```
+          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
+  ```
+  after:
+  ```
+          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
+  ```
+
+## 2026-12-27 16:32 IST — commit d5ef25f — message: Updated
+
+### .env.example — modified
+
+- 2026-12-27 16:32 IST · `.env.example` · line 73 (before) → line 72 (after)
+
+  before:
+  ```
+
+  # Legacy Vercel static bridge vars (preserved for existing live Vercel deployment)
+  SUPABASE_URL=
+  SUPABASE_ANON_KEY=
+  QUOTA_PER_DAY=
+  DEFAULT_LANG=
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### README.md — modified
+
+- 2026-12-27 16:32 IST · `README.md` · line 3 (before) → line 3 (after)
+
+  before:
+  ```
+  **A voice-first everyday problem resolution and coordination platform for India — an Open Initiative.**
+
+  Ordinary people face problems that do not belong to one neat category: an AC that stops cooling, a
+  plumber who promised to come and did not, a quotation that changes after the work starts, a society
+  with no water for three days, a supplier who misses Friday, a customer who pays part of what they
+  owe. DailySarvam helps you **understand the problem, organise the people and information around it,
+  track what was promised, coordinate the next steps and move it to a verified resolution**.
+
+  > Everyday problems should not become endless follow-ups. Just speak to DailySarvam, keep
+  > everything connected, and move towards a real resolution.
+
+  The centre of the product is an **issue** — not a task, not an expense. Everything else (remembering
+  a promise, seeing what a repair really cost, learning how a process works) comes out of resolving it.
+
+  ![DailySarvam screens](docs/assets/screens.svg)
+
+  ## The problem it solves
+
+  Information, people, commitments, costs, responsibilities and follow-ups live in different places —
+  a WhatsApp message, a paper bill, a phone call, someone's memory. Nothing is written down where it
+  can be checked, and nobody knows who is handling the issue. DailySarvam puts the whole
+  problem-resolution journey in one place, in Gujarati, Hindi or English, by voice.
+
+  ## How it works
+
+  1. **Open DailySarvam** → the home screen asks **"આજે કઈ સમસ્યા ઉકેલવાની છે?"**
+  2. **Speak** (or type) the problem in your own language.
+  3. **Sarvam 105B** reads it — category, urgency, who is responsible, what was promised, what it
+     costs, what is still missing — and returns **strict JSON** as a *suggestion*.
+  4. **You check and correct** every field; nothing is saved until you press save.
+  5. The **issue record** is created: lifecycle stage, next step, promise, cost, documents.
+  6. **My Issues** shows what needs attention today, who you are waiting for and which follow-ups are due.
+  7. A **follow-up message is drafted** for you to copy and send — DailySarvam never claims to have
+     sent it, called anyone or booked anything.
+  8. **You confirm the outcome.** An issue is closed only when you say so, and it can be reopened when
+     the same problem comes back.
+
+  ## Navigation
+
+  | Screen | File | What it is |
+  ... (110 more deleted lines)
+  ```
+  after:
+  ```
+  **Speak once. Get the work handled.**
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 154 (before) → line 5 (after)
+
+  before:
+  ```
+  ## How to use
+
+  1. Open `index.html` → log in with the code sent to your email.
+  2. Tap the big 🎤 → speak or type your problem → check and correct what was understood → save.
+  3. **My issues** → what needs attention today, who you are waiting for, follow-ups due.
+  4. Open an issue → add a promise, an amount, a bill photo; draft a follow-up; propose a resolution;
+     confirm the closure yourself.
+  5. **My records** → every document and confirmed outcome, and a JSON backup.
+
+  Try these (say them in Gujarati):
+
+  - "AC ઠંડું નથી કરતું. ટેકનિશિયને કાલે સવારે આવવાનું કહ્યું હતું. પહેલાં ₹1,500 કહ્યું, પછી ₹2,500 કહે છે."
+    → an appliance issue, two separate quotations, a ₹1,000 difference, one promise due tomorrow 9 am
+  - "પ્લમ્બરે ગઈકાલે આવવાનું કહ્યું હતું પણ આવ્યો નહીં." → an overdue promise, issue still open
+  - "ગ્રાહક પાસે ₹12,000 બાકી છે, આજે ₹4,000 આપ્યા." → ₹8,000 outstanding
+  ```
+  after:
+  ```
+  Everyday work is scattered across calls, messages, portals, bills, and reminders. DailySarvam gives individuals, families, and small businesses one Pan-India multilingual voice-first companion to organise one or many problems at once, clarify missing details, coordinate permitted actions, and track verified results.
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 170 (before) → line 7 (after)
+
+  before:
+  ```
+  ## Try it
+  ```
+  after:
+  ```
+  ## What the project is
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 172 (before) → line 9 (after)
+
+  before:
+  ```
+  **Live demo:** <https://krishsangani8628.github.io/DailySarvam_DS/> — opens in demo mode (no Supabase
+  is configured there, so data stays in your browser and the issue understanding uses the local rules
+  instead of Sarvam 105B). Add `?demo=1` to any page to load four sample issues.
+  ```
+  after:
+  ```
+  DailySarvam is an open-source, voice-first everyday digital-action system built with HTML5/CSS3/Vanilla JavaScript, Python + FastAPI, Neon PostgreSQL, Upstash Redis, Playwright, and Sarvam AI APIs.
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 176 (before) → line 11 (after)
+
+  before:
+  ```
+  That address goes live the moment GitHub Pages is switched on for this repository (it is off by
+  default, and only the repository owner can switch it on):
+
+  1. Repository → **Settings → Pages**
+  2. **Source: Deploy from a branch** → Branch: **main** → folder **/ (root)** → Save
+  3. Wait about a minute, then open the address above.
+
+  (Or choose **Source: GitHub Actions** and run the *Deploy to GitHub Pages* workflow from the
+  Actions tab — `.github/workflows/pages.yml` is already in the repo.)
+
+  ## Download
+  ```
+  after:
+  ```
+  ## How to download
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 191 (before) → line 15 (after)
+
+  before:
+  ```
+  python3 -m http.server 8080        # then open http://localhost:8080/index.html
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 194 (before) → line 18 (after)
+
+  before:
+  ```
+  No build step, nothing to install. Without any setup the app runs in demo mode (data stays on
+  that device only).
+
+  ## Setup (once)
+  ```
+  after:
+  ```
+  ## How to set up
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 199 (before) → line 20 (after)
+
+  before:
+  ```
+  1. Create a new **Supabase** project → run all eight migrations in the SQL Editor, in order:
+     `0001_init.sql`, `0002_service_engine.sql`, `0003_memory.sql`, `0004_reminders.sql`,
+     `0005_quota_guard.sql`, `0006_engine_tenant_guard.sql`, `0007_reminder_guards.sql`,
+     `0008_issue_engine.sql`.
+  2. Copy **Project URL** and **anon key** from Supabase → Project Settings → API into `js/config.js`.
+  3. Import this GitHub repo into **Vercel** (Framework: *Other*, build command empty) and add these
+     names under Environment Variables:
+     - `SARVAM_API_KEY`
+     - `SUPABASE_URL`
+     - `SUPABASE_ANON_KEY`
+  4. Keep Email (OTP) on in Supabase → Authentication, and set the Site URL to your Vercel domain.
+  ```
+  after:
+  ```
+  1. Copy `.env.example` to `.env` and add your credentials locally (never commit `.env`):
+     - App & security: `APP_ENV`, `APP_NAME`, `PUBLIC_BASE_URL`, `FRONTEND_ORIGIN`, `CORS_ALLOWED_ORIGINS`, `LOG_LEVEL`, `GUEST_SESSION_SIGNING_SECRET`, `APP_ENCRYPTION_KEY`, `COOKIE_SECURE`, `GUEST_SESSION_TTL_HOURS`
+     - Database & cache: `DATABASE_URL`, `DATABASE_DIRECT_URL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `REDIS_KEY_PREFIX`
+     - Sarvam: `SARVAM_API_KEY`, `SARVAM_API_BASE_URL`, `SARVAM_VOICE_API_BASE_URL`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_VOICE_AGENT_APP_ID`, `SARVAM_VOICE_AGENT_APP_VERSION`, `SARVAM_TELEPHONY_CONNECTION_ID`, `SARVAM_AGENT_PHONE_NUMBER`, `SARVAM_VOICE_SESSION_CONFIG_ID`, `SARVAM_WEBHOOK_SHARED_SECRET`
+     - Storage, search, maps & feature gates: `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_REGION`, `OBJECT_STORAGE_ACCESS_KEY_ID`, `OBJECT_STORAGE_SECRET_ACCESS_KEY`, `OBJECT_STORAGE_PUBLIC_BASE_URL`, `SERVICE_SEARCH_PROVIDER`, `SERVICE_SEARCH_API_KEY`, `MAPS_PROVIDER`, `MAPS_API_KEY`, `ENABLE_LIVE_OUTBOUND_CALLS`, `ENABLE_LIVE_BROWSER_SUBMISSIONS`, `ENABLE_REAL_PAYMENTS`, `ENABLE_MEDICAL_MODULE`, `ENABLE_MANAGED_AGENTS`
+  2. Install Python dependencies and browser runtime:
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 211 (before) → line 27 (after)
+
+  before:
+  ````
+  `.env.example` lists the variable names only — never commit the values. The same code also runs
+  on any static host with a self-hosted Supabase. Deployment detail: `docs/DEPLOYMENT.md`.
+  ````
+  after:
+  ````
+  ```bash
+  pip install -e ".[dev]"
+  python -m playwright install chromium
+  ```
+  ````
+
+- 2026-12-27 16:32 IST · `README.md` · line 214 (before) → line 32 (after)
+
+  before:
+  ```
+  ## Tests
+  ```
+  after:
+  ```
+  3. Run migrations (when `DATABASE_URL` is configured):
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 217 (before) → line 35 (after)
+
+  before:
+  ```
+  npm run check     # node --check on every js file
+  npm test          # node --test tests/  — 394 existing tests + tests/issue-engine.test.js
+  ```
+  after:
+  ```
+  alembic upgrade head
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 221 (before) → line 38 (after)
+
+  before:
+  ```
+  `tests/issue-engine.test.js` runs the twelve product scenarios from the brief (voice report,
+  quotation change, missed plumber, society water complaint, supplier delay, partial payment, bill
+  extraction, returning to an old issue, user-confirmed closure, a repeat issue, workspace isolation,
+  Sarvam unavailable) plus the lifecycle, event and RLS rules. What is built, partial, demo or still
+  missing: `docs/IMPLEMENTATION_AUDIT.md`.
+  ```
+  after:
+  ```
+  ## How to use
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 227 (before) → line 40 (after)
+
+  before:
+  ```
+  ## Documents
+  ```
+  after:
+  ```
+  1. Start the API server:
+  ```
+
+- 2026-12-27 16:32 IST · `README.md` · line 229 (before) → line 42 (after)
+
+  before:
+  ````
+  | File | What it is |
+  |---|---|
+  | `architecture.md` | the whole system on one page: layers, modules, data model, flows, security |
+  | `docs/ISSUE_ENGINE.md` | the universal issue engine in detail |
+  | `docs/DEPLOYMENT.md` | Supabase, Vercel, local run, checks, screenshots |
+  | `docs/IMPLEMENTATION_AUDIT.md` | Working · Partial · Demo · Missing |
+  | `commit.md` | the commit log |
+  | `changes.md` | the line-by-line change log |
+  | `audit.md` | the earlier baseline audit |
+  ````
+  after:
+  ````
+  ```bash
+  uvicorn backend.app.main:app --reload --port 8000
+  ```
+
+  2. Open `http://localhost:8000/index.html` (or run `npm run dev` for the static frontend).
+  3. Speak or type one problem or multiple problems across Home, Office, Warehouse, or School, answer any single clarifying question, review your grouped plan, and approve any external actions before execution.
+  ````
+
+- 2026-12-27 16:32 IST · `README.md` · line 243 (before) → line 52 (after)
+
+  before:
+  ```
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+## 2026-12-27 16:36 IST — commit d1597b4 — message: Updated
+
+### AGENTS.md — modified
+
+- 2026-12-27 16:36 IST · `AGENTS.md` · line 3 (before) → line 3 (after)
+
+  before:
+  ```
+  Read `SKILL.md` first before inspecting or editing any file. `SKILL.md` is the single master specification for DailySarvam.
+  ```
+  after:
+  ```
+  Read `SKILL.md` (local workspace) first when available before inspecting or editing any file.
+  ```
+
+- 2026-12-27 16:36 IST · `AGENTS.md` · line 7 (before) → line 7 (after)
+
+  before:
+  ```
+  - Existing root static/PWA tests: `node --test tests/*.test.js`
+  - Python backend & E2E tests: `python -m pytest tests/unit tests/integration tests/e2e`
+  ```
+  after:
+  ```
+  - Full test suite (unit, integration, E2E, live-smoke): `python -m pytest tests/unit tests/integration tests/e2e tests/live-smoke`
+  ```
+
+- 2026-12-27 16:36 IST · `AGENTS.md` · line 11 (before) → line 10 (after)
+
+  before:
+  ```
+  - Serve `frontend/` locally: `python -m http.server 5173 --directory frontend`
+  - Syntax check frontend JS: `node --check frontend/js/app.js`
+  ```
+  after:
+  ```
+  - Serve `frontend/` locally: `npm run dev` (or `python -m http.server 5173 --directory frontend`)
+  - Syntax check all `frontend/` JS files: `npm run check`
+  ```
+
+- 2026-12-27 16:36 IST · `AGENTS.md` · line 17 (before) → line 16 (after)
+
+  before:
+  ```
+  - Preserve GitHub (`krishsangani8628/DailySarvam_DS`) and Vercel (`https://dailysarvam.vercel.app`) connections and existing root live paths until an explicit cutover is approved.
+  - Never commit secrets or `.env` values. `.env.example` keeps `NAME=` placeholders only.
+  ```
+  after:
+  ```
+  - Work on `main` only with commit message `Updated`. Preserve GitHub (`krishsangani8628/DailySarvam_DS`) and Vercel (`https://dailysarvam.vercel.app`) connections serving `frontend/`.
+  - Never commit secrets, `.env` values, `commit.md`, `SKILL.md`, or `ARCHITECTURE.md`. `.env.example` keeps `NAME=` placeholders only.
+  ```
