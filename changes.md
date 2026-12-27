@@ -12253,3 +12253,2301 @@ architecture.md
       assert "getUserMedia" in mic_ts
       assert (ROOT / "frontend" / "js" / "ts" / "voice" / "microphone-controller.js").is_file()
   ```
+
+## 2026-12-27 21:42 IST — commit ec815dd — message: Updated
+
+What: Single-click continuous microphone with Web Audio API VAD, speech-activity reset for 2-minute silence auto-off, 4-state orb animations (`inactive`, `listening`, `speaking`, `stopped`), and clean audio track release.
+
+### frontend/css/components.css — modified
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 116 (before) → line 117 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .ds-voice-center-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.72rem;
+    width: 100%;
+    margin: 0.35rem auto 0.15rem;
+  }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 121 (before) → line 131 (after)
+
+  before:
+  ```
+    padding: 0.55rem 1.15rem 0.55rem 0.65rem;
+  ```
+  after:
+  ```
+    padding: 0.65rem 1.25rem 0.65rem 0.72rem;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 123 (before) → line 133 (after)
+
+  before:
+  ```
+    background: rgba(11, 16, 44, 0.74);
+  ```
+  after:
+  ```
+    background: rgba(11, 16, 44, 0.76);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 125 (before) → line 136 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    box-shadow: 0 18px 42px rgba(4, 6, 22, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 187 (before) → line 198 (after)
+
+  before:
+  ```
+  .ds-voice-orb-stage.is-active::after {
+    animation: none;
+    border-color: rgba(45, 212, 191, 0.42);
+    transform: scale(calc(1 + var(--ds-mic-level, 0) * 0.42));
+    transition: transform 0.08s linear;
+  ```
+  after:
+  ```
+  .ds-voice-orb-stage[data-mic-state="listening"]::after {
+    border-color: rgba(45, 212, 191, 0.36);
+    animation: ds-orb-ring-breathe 3.6s var(--ds-ease-silk) infinite;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 204 (before) → line 214 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  .ds-voice-orb-stage[data-mic-state="inactive"]::before {
+    border-color: rgba(165, 180, 252, 0.28);
+    animation: ds-orb-ring-breathe 5.6s var(--ds-ease-silk) infinite;
+  }
+
+  .ds-voice-orb-stage[data-mic-state="listening"]::before,
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 206 (before) → line 221 (after)
+
+  before:
+  ```
+    border-color: rgba(45, 212, 191, 0.6);
+    animation: ds-orb-ripple 1.8s var(--ds-ease-silk) infinite;
+  ```
+  after:
+  ```
+    border-color: rgba(45, 212, 191, 0.55);
+    animation: ds-orb-ripple 2.8s var(--ds-ease-silk) infinite;
+  }
+
+  .ds-voice-orb-stage[data-mic-state="speaking"]::before {
+    border-color: rgba(165, 180, 252, 0.8);
+    animation: ds-orb-ripple 1.35s var(--ds-ease-silk) infinite;
+  }
+
+  .ds-voice-orb-stage[data-mic-state="speaking"]::after,
+  .ds-voice-orb-stage.is-speaking::after {
+    animation: none;
+    border-color: rgba(45, 212, 191, 0.62);
+    box-shadow: 0 0 28px rgba(45, 212, 191, calc(0.18 + var(--ds-mic-level, 0) * 0.45));
+    transform: scale(calc(1 + var(--ds-mic-level, 0) * 0.5));
+    transition: transform 0.07s linear, box-shadow 0.09s linear;
+  }
+
+  .ds-voice-orb-stage[data-mic-state="stopped"],
+  .ds-voice-orb-stage.is-stopped {
+    animation: ds-mic-settle 0.68s var(--ds-ease-silk) forwards;
+  }
+
+  @keyframes ds-mic-settle {
+    0% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .ds-mic-glyph-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+  }
+
+  ... (37 more added lines)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/css/components.css` · line 216 (before) → line 301 (after)
+
+  before:
+  ```
+    background: radial-gradient(circle at 32% 28%, #C7D2FE 0%, #818CF8 48%, #564DF6 100%);
+    box-shadow: 0 0 0 12px rgba(129, 140, 248, 0.22), 0 14px 36px rgba(99, 102, 241, 0.55);
+  ```
+  after:
+  ```
+    background: radial-gradient(circle at 32% 28%, #A7F3D0 0%, #2DD4BF 42%, #564DF6 100%);
+    box-shadow:
+      0 0 0 calc(10px + var(--ds-mic-level, 0) * 18px) rgba(45, 212, 191, 0.24),
+      0 14px 36px rgba(99, 102, 241, 0.55);
+  ```
+
+### frontend/js/app.js — modified
+
+- 2026-12-27 21:42 IST · `frontend/js/app.js` · line 155 (before) → line 155 (after)
+
+  before:
+  ```
+        if (voiceSessionState.phase === 'listening') {
+          await finishListeningAndSend();
+        } else if (voiceSessionState.phase === 'speaking' || voiceSessionState.phase === 'processing') {
+  ```
+  after:
+  ```
+        if (voiceSessionState.phase === 'listening' || voiceSessionState.phase === 'speaking') {
+          await finishListeningAndSend({ reason: 'manual' });
+        } else if (voiceSessionState.phase === 'processing' || voiceSessionState.phase === 'requesting_mic') {
+  ```
+
+### frontend/js/components/voice-orb.js — modified
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 6 (before) → line 7 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { formatSilenceCountdown } from '../ts/voice/vad-engine.js';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 16 (before) → line 17 (after)
+
+  before:
+  ```
+  function micBadgeMeta(perm, phase) {
+    if (phase === 'listening') return { cls: 'ds-badge-verified', label: 'Mic Active · Recording' };
+    if (phase === 'processing') return { cls: 'ds-badge-executing', label: 'Transcribing...' };
+    if (perm === 'granted') return { cls: 'ds-badge-verified', label: 'Mic Permitted' };
+  ```
+  after:
+  ```
+  function micBadgeMeta(perm, visual, phase) {
+    if (visual === 'speaking') return { cls: 'ds-badge-verified', label: 'Speaking · VAD Active' };
+    if (visual === 'listening' || phase === 'listening') return { cls: 'ds-badge-verified', label: 'Listening Continuously' };
+    if (visual === 'stopped' || phase === 'stopped') return { cls: 'ds-badge-executing', label: 'Stopped Cleanly' };
+    if (phase === 'processing') return { cls: 'ds-badge-executing', label: 'Organising Speech...' };
+    if (perm === 'granted') return { cls: 'ds-badge-verified', label: 'Mic Ready (1 Click)' };
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 22 (before) → line 25 (after)
+
+  before:
+  ```
+    if (perm === 'no_device') return { cls: 'ds-badge-waiting', label: 'No Microphone Detected' };
+    if (perm === 'busy') return { cls: 'ds-badge-waiting', label: 'Mic In Use Elsewhere' };
+    return { cls: 'ds-badge-executing', label: 'Tap Mic to Allow Access' };
+  ```
+  after:
+  ```
+    if (perm === 'no_device') return { cls: 'ds-badge-waiting', label: 'No Microphone Found' };
+    if (perm === 'busy') return { cls: 'ds-badge-waiting', label: 'Mic Busy Elsewhere' };
+    return { cls: 'ds-badge-executing', label: 'Tap Mic Once to Start' };
+  }
+
+  function renderMicGlyphSvg(isActive) {
+    return `
+      <span class="ds-mic-glyph-wrap" aria-hidden="true">
+        <svg class="ds-mic-svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="9" y="2.75" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2" />
+          <path d="M5.5 11.25C5.5 14.84 8.41 17.75 12 17.75C15.59 17.75 18.5 14.84 18.5 11.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M12 17.75V21.25M8.75 21.25H15.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        ${
+          isActive
+            ? `<span class="ds-mic-eq">
+                 <span class="ds-mic-eq-bar"></span>
+                 <span class="ds-mic-eq-bar"></span>
+                 <span class="ds-mic-eq-bar"></span>
+                 <span class="ds-mic-eq-bar"></span>
+               </span>`
+            : ''
+        }
+      </span>
+    `;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 28 (before) → line 53 (after)
+
+  before:
+  ```
+    const active = voiceSessionState.phase === 'listening';
+  ```
+  after:
+  ```
+    const isListening = voiceSessionState.phase === 'listening';
+    const visual = voiceSessionState.micVisual || (isListening ? 'listening' : 'inactive');
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 30 (before) → line 56 (after)
+
+  before:
+  ```
+    const badge = micBadgeMeta(voiceSessionState.permission, voiceSessionState.phase);
+    const btnText = active ? 'Stop' : busy ? '...' : 'Mic';
+  ```
+  after:
+  ```
+    const badge = micBadgeMeta(voiceSessionState.permission, visual, voiceSessionState.phase);
+    const timerLabel =
+      visual === 'speaking'
+        ? `Speaking · timer reset (${formatSilenceCountdown(voiceSessionState.silenceTimeoutMs)})`
+        : isListening
+          ? `Listening · auto-off in ${formatSilenceCountdown(voiceSessionState.silenceRemainingMs)}`
+          : visual === 'stopped'
+            ? 'Stopped · microphone released'
+            : `1 click → auto-off after ${formatSilenceCountdown(voiceSessionState.silenceTimeoutMs)} silence`;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 34 (before) → line 67 (after)
+
+  before:
+  ```
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.65rem;width:100%">
+        <div class="ds-voice-orb-shell">
+          <div id="ds-voice-orb-stage" class="ds-voice-orb-stage ${active ? 'is-active' : ''}">
+  ```
+  after:
+  ```
+      <div class="ds-voice-center-stage">
+        <div class="ds-voice-orb-shell" data-mic-state="${visual}">
+          <div
+            id="ds-voice-orb-stage"
+            class="ds-voice-orb-stage ${isListening ? 'is-active' : ''} ${visual === 'speaking' ? 'is-speaking' : ''} ${visual === 'stopped' ? 'is-stopped' : ''}"
+            data-mic-state="${visual}"
+            style="--ds-mic-level:${Number(voiceSessionState.micLevel || 0).toFixed(3)}"
+          >
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 39 (before) → line 77 (after)
+
+  before:
+  ```
+              class="ds-voice-orb ${active ? 'is-active' : ''}"
+  ```
+  after:
+  ```
+              class="ds-voice-orb ${isListening ? 'is-active' : ''} ${visual === 'speaking' ? 'is-speaking' : ''} ${visual === 'stopped' ? 'is-stopped' : ''}"
+              data-mic-state="${visual}"
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 41 (before) → line 80 (after)
+
+  before:
+  ```
+              aria-label="${active ? 'Stop and send voice input' : 'Request microphone and start voice assistant'}"
+            >${btnText}</button>
+  ```
+  after:
+  ```
+              aria-label="${isListening ? 'Stop continuous voice listening' : 'Tap once to allow microphone and listen continuously'}"
+            >
+              ${busy ? '<span style="font-size:.82rem">...</span>' : renderMicGlyphSvg(isListening)}
+            </button>
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 46 (before) → line 87 (after)
+
+  before:
+  ```
+              <strong>Speak once. Get the work handled.</strong>
+  ```
+  after:
+  ```
+              <strong>Speak once. Continuous VAD listening.</strong>
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 49 (before) → line 90 (after)
+
+  before:
+  ```
+            <div class="ds-row" style="gap:.5rem;margin-top:.2rem">
+              <span class="ds-muted">Voice status: <span id="ds-voice-phase">${voiceSessionState.phase}</span></span>
+              <button id="ds-voice-handsfree" class="ds-chip" type="button" style="padding:.15rem .6rem;font-size:.75rem">
+                Hands-Free: ${voiceSessionState.handsFree ? 'On' : 'Off'}
+              </button>
+  ```
+  after:
+  ```
+            <div class="ds-row" style="gap:.55rem;margin-top:.24rem">
+              <span class="ds-muted">State: <span id="ds-voice-phase">${voiceSessionState.phase}</span></span>
+              <span id="ds-vad-timer" class="ds-badge ds-badge-executing" style="font-variant-numeric:tabular-nums">${timerLabel}</span>
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 55 (before) → line 94 (after)
+
+  before:
+  ```
+                active || busy || voiceSessionState.phase === 'speaking'
+                  ? '<button id="ds-voice-stop" class="ds-chip" type="button" style="padding:.15rem .6rem;font-size:.75rem;border-color:rgba(251,113,133,.45);color:#FECDD3">Cancel</button>'
+  ```
+  after:
+  ```
+                isListening || busy || voiceSessionState.phase === 'speaking'
+                  ? '<button id="ds-voice-stop" class="ds-chip" type="button" style="padding:.15rem .62rem;font-size:.75rem;border-color:rgba(251,113,133,.45);color:#FECDD3">Stop Mic</button>'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 63 (before) → line 102 (after)
+
+  before:
+  ```
+          voiceSessionState.liveTranscript || active
+  ```
+  after:
+  ```
+          voiceSessionState.liveTranscript || isListening
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 65 (before) → line 104 (after)
+
+  before:
+  ```
+                 <span class="ds-muted">Heard: </span>
+                 <span id="ds-voice-live-text">${esc(voiceSessionState.liveTranscript) || 'Speak naturally in Gujarati, Hindi, or English...'}</span>
+  ```
+  after:
+  ```
+                 <span class="ds-muted">Live Voice: </span>
+                 <span id="ds-voice-live-text">${esc(voiceSessionState.liveTranscript) || 'બોલવાનું શરૂ કરો — બોલતી વખતે 2-મિનિટનું ટાઇમર આપમેળે રીસેટ થશે...'}</span>
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/components/voice-orb.js` · line 85 (before) → line 124 (after)
+
+  before:
+  ```
+            ? `<div id="ds-mic-guidance" class="ds-muted" style="font-size:.84rem;max-width:580px">${esc(voiceSessionState.micMessage)}</div>`
+  ```
+  after:
+  ```
+            ? `<div id="ds-mic-guidance" class="ds-muted" style="font-size:.85rem;max-width:600px">${esc(voiceSessionState.micMessage)}</div>`
+  ```
+
+### frontend/js/ts/voice/microphone-controller.js — modified
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 6 (before) → line 7 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import { DEFAULT_SILENCE_TIMEOUT_MS, SilenceCountdownTracker } from './vad-engine.js';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 73 (before) → line 74 (after)
+
+  before:
+  ```
+          // Safari and Firefox do not always implement Permissions.query({ name: 'microphone' }); keep 'prompt'.
+  ```
+  after:
+  ```
+          // Safari and Firefox do not implement Permissions.query({ name: 'microphone' }) consistently.
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 95 (before) → line 96 (after)
+
+  before:
+  ```
+          /* ignore browsers without permission change events */
+  ```
+  after:
+  ```
+          /* ignore */
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 103 (before) → line 104 (after)
+
+  before:
+  ```
+              message: 'Microphone access was blocked. Allow Microphone in browser site settings and tap Mic again.'
+  ```
+  after:
+  ```
+              message: 'માઇક પરમિશન બ્લૉક છે: બ્રાઉઝર Address Bar આઇકન → Site settings → Microphone → Allow પસંદ કરો અને ફરી Mic ક્લિક કરો.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 109 (before) → line 110 (after)
+
+  before:
+  ```
+              message: 'No working microphone device was detected on this device.'
+  ```
+  after:
+  ```
+              message: 'આ ડિવાઇસમાં માઇક્રોફોન હાર્ડવેર મળ્યું નથી. કૃપા કરીને માઇક્રોફોન કનેક્ટ કરો.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 115 (before) → line 116 (after)
+
+  before:
+  ```
+              message: 'Microphone is busy in another app. Close other audio apps and try again.'
+  ```
+  after:
+  ```
+              message: 'માઇક્રોફોન બીજી એપ્લિકેશનમાં વ્યસ્ત છે. તેને બંધ કરીને ફરી પ્રયત્ન કરો.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 120 (before) → line 121 (after)
+
+  before:
+  ```
+          message: err?.message || 'Unable to access microphone on this browser.'
+  ```
+  after:
+  ```
+          message: err?.message || 'આ બ્રાઉઝરમાં માઇક્રોફોન ઉપલબ્ધ નથી.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 124 (before) → line 125 (after)
+
+  before:
+  ```
+   * Real cross-device microphone capture engine:
+   * 1) Calls navigator.mediaDevices.getUserMedia() immediately on user gesture (Desktop, Android, iOS Safari)
+   * 2) Meters RMS audio level via Web Audio API without clipping
+   * 3) Records compressed opus/mp4 audio via MediaRecorder for Sarvam Saaras STT
+   * 4) Runs Web SpeechRecognition in parallel where supported for live instant captions
+  ```
+  after:
+  ```
+   * Single-Click Continuous Cross-Device Microphone + Web Audio VAD Session:
+   * - Requests native device microphone permission once on click
+   * - Keeps MediaStream continuously open across multiple utterances without re-clicking
+   * - Runs Web Audio API AnalyserNode + adaptive VAD (listening / speaking states)
+   * - Auto-rotates MediaRecorder segments cleanly when speech pauses, keeping the mic open
+   * - Resets a strict 2-minute silence countdown on EVERY speech onset/activity
+   * - Automatically closes AudioContext + stops all MediaStreamTracks on 2 minutes of silence
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 136 (before) → line 139 (after)
+
+  before:
+  ```
+      meterRaf = 0;
+  ```
+  after:
+  ```
+      monitorTimer = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 140 (before) → line 144 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      segmentStartedAt = 0;
+      tracker = null;
+      active = false;
+      rotatingSegment = false;
+      pausedForPlayback = false;
+      hooks = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 143 (before) → line 152 (after)
+
+  before:
+  ```
+              throw Object.assign(new Error('Microphone requires HTTPS or localhost / 127.0.0.1. Open https://dailysarvam.vercel.app or http://127.0.0.1:8000.'), { name: 'SecurityError' });
+  ```
+  after:
+  ```
+              throw Object.assign(new Error('મોબાઇલ/LAN HTTP પર માઇક બંધ હોય છે — https://dailysarvam.vercel.app અથવા http://127.0.0.1:8000 ખોલો.'), { name: 'SecurityError' });
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 148 (before) → line 157 (after)
+
+  before:
+  ```
+          // Must be called immediately on user gesture so iOS Safari and Android Chrome show permission prompt reliably.
+  ```
+  after:
+  ```
+          // Acquire mic immediately inside user click gesture across Desktop, Android Chrome, and iOS Safari.
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 158 (before) → line 167 (after)
+
+  before:
+  ```
+          this.startedAt = Date.now();
+  ```
+  after:
+  ```
+          const now = Date.now();
+          this.hooks = hooks;
+          this.active = true;
+          this.pausedForPlayback = false;
+          this.startedAt = now;
+          this.segmentStartedAt = now;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 163 (before) → line 177 (after)
+
+  before:
+  ```
+          // Start MediaRecorder for cross-browser compressed audio upload to /api/v1/voice/converse
+          if (typeof MediaRecorder !== 'undefined') {
+              try {
+                  this.recorder = this.codec.mimeType
+                      ? new MediaRecorder(this.stream, { mimeType: this.codec.mimeType })
+                      : new MediaRecorder(this.stream);
+              }
+              catch {
+                  this.recorder = new MediaRecorder(this.stream);
+  ```
+  after:
+  ```
+          const silenceTimeoutMs = hooks.silenceTimeoutMs ?? DEFAULT_SILENCE_TIMEOUT_MS;
+          this.tracker = new SilenceCountdownTracker({
+              silenceTimeoutMs,
+              utterancePauseMs: hooks.utterancePauseMs ?? 1350
+          }, now);
+          this.startSegmentRecorder();
+          this.startVadAnalyserLoop();
+          this.startSpeechRecognition(hooks.languageBcp);
+          hooks.onVadState?.('listening', silenceTimeoutMs);
+      }
+      /** Pause utterance capture briefly during TTS playback without releasing the mic tracks. */
+      setPausedForPlayback(paused) {
+          this.pausedForPlayback = paused;
+          if (!paused && this.tracker) {
+              // Do not penalize silence countdown for agent speaking time
+              this.tracker.resetSilenceTimer(Date.now());
+          }
+      }
+      /** Programmatic external signal (e.g., manual interaction or SpeechRecognition activity) resets silence clock. */
+      notifySpeechActivity() {
+          this.tracker?.notifyExternalSpeech(Date.now());
+      }
+      startSegmentRecorder() {
+          if (!this.stream || typeof MediaRecorder === 'undefined')
+              return;
+          this.chunks = [];
+          this.segmentStartedAt = Date.now();
+          try {
+              this.recorder = this.codec.mimeType
+                  ? new MediaRecorder(this.stream, { mimeType: this.codec.mimeType })
+                  : new MediaRecorder(this.stream);
+          }
+          catch {
+              this.recorder = new MediaRecorder(this.stream);
+          }
+  ... (3 more added lines)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 173 (before) → line 216 (after)
+
+  before:
+  ```
+              this.recorder.ondataavailable = (ev) => {
+                  if (ev.data && ev.data.size > 0) {
+                      this.chunks.push(ev.data);
+                  }
+              };
+  ```
+  after:
+  ```
+          };
+          try {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 180 (before) → line 220 (after)
+
+  before:
+  ```
+          // Start live Web Audio RMS meter
+          this.startAudioLevelMeter(hooks.onLevel);
+          // Best-effort progressive SpeechRecognition captions alongside real MediaRecorder audio
+          this.startSpeechRecognition(hooks.languageBcp, hooks.onTranscript);
+  ```
+  after:
+  ```
+          catch {
+              this.recorder = null;
+          }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 185 (before) → line 224 (after)
+
+  before:
+  ```
+      startAudioLevelMeter(onLevel) {
+          if (!this.stream || !onLevel || typeof window === 'undefined')
+  ```
+  after:
+  ```
+      async harvestSegmentAndContinue() {
+          if (!this.active || !this.stream || this.rotatingSegment)
+              return;
+          this.rotatingSegment = true;
+          try {
+              const spokenText = `${this.finalTranscript} ${this.latestInterim}`.trim();
+              this.finalTranscript = '';
+              this.latestInterim = '';
+              let segmentBlob = null;
+              const oldRec = this.recorder;
+              const prevChunks = this.chunks;
+              this.recorder = null;
+              this.chunks = [];
+              if (oldRec && oldRec.state !== 'inactive') {
+                  segmentBlob = await new Promise((resolve) => {
+                      oldRec.onstop = () => {
+                          const mime = oldRec.mimeType || this.codec.mimeType || 'audio/webm';
+                          resolve(prevChunks.length ? new Blob(prevChunks, { type: mime }) : null);
+                      };
+                      try {
+                          oldRec.stop();
+                      }
+                      catch {
+                          resolve(null);
+                      }
+                  });
+              }
+              const durationMs = this.segmentStartedAt ? Math.max(0, Date.now() - this.segmentStartedAt) : 0;
+              if (this.active && this.stream) {
+                  // Immediately begin next segment on the SAME open MediaStream without re-prompting mic!
+                  this.startSegmentRecorder();
+              }
+              if ((segmentBlob || spokenText) && this.hooks?.onUtteranceReady) {
+                  this.hooks.onUtteranceReady({
+                      blob: segmentBlob,
+  ... (13 more added lines)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 190 (before) → line 275 (after)
+
+  before:
+  ```
+          if (!Ctx)
+              return;
+          try {
+              const ctx = new Ctx();
+              if (ctx.state === 'suspended') {
+                  void ctx.resume().catch(() => undefined);
+  ```
+  after:
+  ```
+          let analyser = null;
+          let timeBins = null;
+          let freqBins = null;
+          if (Ctx) {
+              try {
+                  const ctx = new Ctx();
+                  if (ctx.state === 'suspended') {
+                      void ctx.resume().catch(() => undefined);
+                  }
+                  const source = ctx.createMediaStreamSource(this.stream);
+                  analyser = ctx.createAnalyser();
+                  analyser.fftSize = 512;
+                  analyser.smoothingTimeConstant = 0.78;
+                  source.connect(analyser);
+                  timeBins = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+                  freqBins = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+                  this.audioCtx = ctx;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 197 (before) → line 293 (after)
+
+  before:
+  ```
+              const source = ctx.createMediaStreamSource(this.stream);
+              const analyser = ctx.createAnalyser();
+              analyser.fftSize = 256;
+              source.connect(analyser);
+              const bins = new Uint8Array(analyser.frequencyBinCount);
+              this.audioCtx = ctx;
+              const sample = () => {
+                  if (!this.audioCtx)
+                      return;
+                  analyser.getByteTimeDomainData(bins);
+  ```
+  after:
+  ```
+              catch {
+                  analyser = null;
+              }
+          }
+          // Use setInterval (~60ms cadence) instead of RAF alone so silence detection & 2-min auto-stop stay reliable even in background tabs.
+          this.monitorTimer = window.setInterval(() => {
+              if (!this.active || !this.tracker)
+                  return;
+              const now = Date.now();
+              let rms = 0;
+              let speechBandEnergy = 0;
+              if (analyser && timeBins && freqBins && !this.pausedForPlayback) {
+                  analyser.getByteTimeDomainData(timeBins);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 208 (before) → line 307 (after)
+
+  before:
+  ```
+                  for (let i = 0; i < bins.length; i += 1) {
+                      const centered = ((bins[i] ?? 128) - 128) / 128;
+  ```
+  after:
+  ```
+                  for (let i = 0; i < timeBins.length; i += 1) {
+                      const centered = ((timeBins[i] ?? 128) - 128) / 128;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 212 (before) → line 311 (after)
+
+  before:
+  ```
+                  const rms = Math.min(1, Math.sqrt(sumSq / bins.length) * 3.4);
+                  onLevel(rms);
+                  this.meterRaf = window.requestAnimationFrame(sample);
+              };
+              this.meterRaf = window.requestAnimationFrame(sample);
+          }
+          catch {
+              /* AudioContext unavailable or blocked in headless environment; recording continues cleanly */
+          }
+  ```
+  after:
+  ```
+                  rms = Math.sqrt(sumSq / timeBins.length);
+                  analyser.getByteFrequencyData(freqBins);
+                  // Estimate average energy across human voice bins (~300Hz-3400Hz)
+                  const startBin = 3;
+                  const endBin = Math.min(freqBins.length, 44);
+                  let freqSum = 0;
+                  for (let b = startBin; b < endBin; b += 1) {
+                      freqSum += (freqBins[b] ?? 0) / 255;
+                  }
+                  speechBandEnergy = endBin > startBin ? freqSum / (endBin - startBin) : 0;
+              }
+              if (this.pausedForPlayback) {
+                  this.tracker.resetSilenceTimer(now);
+                  this.hooks?.onLevel?.(0);
+                  return;
+              }
+              const scaledLevel = Math.min(1, rms * 5.2);
+              this.hooks?.onLevel?.(scaledLevel);
+              const vad = this.tracker.evaluateSample(rms, speechBandEnergy, now);
+              const nextVisual = vad.metrics.isSpeechActive ? 'speaking' : 'listening';
+              this.hooks?.onVadState?.(nextVisual, vad.metrics.silenceRemainingMs);
+              if (vad.utteranceReady) {
+                  void this.harvestSegmentAndContinue();
+              }
+              if (vad.silenceTimedOut) {
+                  this.hooks?.onVadState?.('stopped', 0);
+                  this.hooks?.onSilenceTimeout?.();
+              }
+          }, 65);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 222 (before) → line 341 (after)
+
+  before:
+  ```
+      startSpeechRecognition(languageBcp, onTranscript) {
+  ```
+  after:
+  ```
+      startSpeechRecognition(languageBcp) {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 229 (before) → line 348 (after)
+
+  before:
+  ```
+          try {
+              const rec = new Ctor();
+              rec.lang = languageBcp || 'gu-IN';
+              rec.continuous = true;
+              rec.interimResults = true;
+              rec.onresult = (ev) => {
+                  let interim = '';
+                  for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+                      const res = ev.results[i];
+                      const text = res?.[0]?.transcript || '';
+                      if (res?.isFinal) {
+                          this.finalTranscript = `${this.finalTranscript} ${text}`.trim();
+  ```
+  after:
+  ```
+          const launch = () => {
+              if (!this.active)
+                  return;
+              try {
+                  const rec = new Ctor();
+                  rec.lang = languageBcp || 'gu-IN';
+                  rec.continuous = true;
+                  rec.interimResults = true;
+                  rec.onresult = (ev) => {
+                      if (this.pausedForPlayback)
+                          return;
+                      let interim = '';
+                      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+                          const res = ev.results[i];
+                          const text = res?.[0]?.transcript || '';
+                          if (res?.isFinal) {
+                              this.finalTranscript = `${this.finalTranscript} ${text}`.trim();
+                          }
+                          else {
+                              interim = `${interim} ${text}`.trim();
+                          }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 242 (before) → line 370 (after)
+
+  before:
+  ```
+                      else {
+                          interim = `${interim} ${text}`.trim();
+  ```
+  after:
+  ```
+                      this.latestInterim = interim;
+                      const combined = `${this.finalTranscript} ${this.latestInterim}`.trim();
+                      if (combined) {
+                          this.tracker?.notifyExternalSpeech(Date.now());
+                          this.hooks?.onTranscript?.(combined, Boolean(this.finalTranscript && !this.latestInterim));
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 245 (before) → line 376 (after)
+
+  before:
+  ```
+                  }
+                  this.latestInterim = interim;
+                  const combined = `${this.finalTranscript} ${this.latestInterim}`.trim();
+                  if (combined && onTranscript) {
+                      onTranscript(combined, Boolean(this.finalTranscript && !this.latestInterim));
+                  }
+              };
+              rec.onerror = () => {
+                  // Android Chrome or offline devices can reject WebSpeech while MediaRecorder still captures audio cleanly.
+              };
+              rec.start();
+              this.recognition = rec;
+          }
+          catch {
+              this.recognition = null;
+          }
+  ```
+  after:
+  ```
+                  };
+                  rec.onerror = () => {
+                      /* Ignore transient WebSpeech aborts; MediaRecorder + VAD keep mic alive seamlessly */
+                  };
+                  rec.onend = () => {
+                      // Continuously revive SpeechRecognition without requiring another user click while mic session stays active!
+                      if (this.active && !this.pausedForPlayback) {
+                          window.setTimeout(() => launch(), 180);
+                      }
+                  };
+                  rec.start();
+                  this.recognition = rec;
+              }
+              catch {
+                  this.recognition = null;
+              }
+          };
+          launch();
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 262 (before) → line 396 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+          this.active = false;
+          this.hooks?.onLevel?.(0);
+          if (this.monitorTimer !== null) {
+              window.clearInterval(this.monitorTimer);
+              this.monitorTimer = null;
+          }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 264 (before) → line 404 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+                  this.recognition.onend = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 272 (before) → line 411 (after)
+
+  before:
+  ```
+          if (this.meterRaf) {
+              window.cancelAnimationFrame(this.meterRaf);
+              this.meterRaf = 0;
+          }
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/ts/voice/microphone-controller.js` · line 345 (before) → line 481 (after)
+
+  before:
+  ```
+              /* Autoplay or unsupported codec in headless test; never block turn completion */
+  ```
+  after:
+  ```
+              /* Autoplay restricted in headless test */
+  ```
+
+### frontend/js/ts/voice/vad-engine.js — NEW file (130 lines)
+
+### frontend/js/voice/voice-agent.js — modified
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 11 (before) → line 12 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import {
+    DEFAULT_SILENCE_TIMEOUT_MS,
+    formatSilenceCountdown
+  } from '../ts/voice/vad-engine.js';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 20 (before) → line 24 (after)
+
+  before:
+  ```
+    phase: 'idle', // idle | requesting_mic | listening | processing | speaking | error | blocked
+  ```
+  after:
+  ```
+    phase: 'idle', // idle | requesting_mic | listening | processing | speaking | stopped | error | blocked
+    micVisual: 'inactive', // inactive | listening | speaking | stopped
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 28 (before) → line 34 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    silenceTimeoutMs: DEFAULT_SILENCE_TIMEOUT_MS,
+    silenceRemainingMs: DEFAULT_SILENCE_TIMEOUT_MS,
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 34 (before) → line 41 (after)
+
+  before:
+  ```
+  function updateMicLevelVisual(level) {
+  ```
+  after:
+  ```
+  let processingChain = Promise.resolve();
+  let settleTimer = null;
+
+  function applyLiveOrbDomUpdates(visualState, level, silenceRemainingMs) {
+    voiceSessionState.micVisual = visualState;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 35 (before) → line 47 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    voiceSessionState.silenceRemainingMs = silenceRemainingMs;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 36 (before) → line 49 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 38 (before) → line 52 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      stage.setAttribute('data-mic-state', visualState);
+      stage.classList.toggle('is-active', visualState === 'listening' || visualState === 'speaking');
+      stage.classList.toggle('is-speaking', visualState === 'speaking');
+      stage.classList.toggle('is-stopped', visualState === 'stopped');
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 40 (before) → line 58 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+
+    const orb = document.getElementById('ds-voice-orb');
+    if (orb) {
+      orb.setAttribute('data-mic-state', visualState);
+      orb.classList.toggle('is-active', visualState === 'listening' || visualState === 'speaking');
+      orb.classList.toggle('is-speaking', visualState === 'speaking');
+    }
+
+    const timerEl = document.getElementById('ds-vad-timer');
+    if (timerEl) {
+      if (visualState === 'speaking') {
+        timerEl.textContent = `Speaking · timer reset (${formatSilenceCountdown(voiceSessionState.silenceTimeoutMs)})`;
+      } else if (visualState === 'listening') {
+        timerEl.textContent = `Listening · auto-off in ${formatSilenceCountdown(silenceRemainingMs)}`;
+      } else if (visualState === 'stopped') {
+        timerEl.textContent = 'Stopped · microphone released';
+      } else {
+        timerEl.textContent = `1 click → auto-off after ${formatSilenceCountdown(voiceSessionState.silenceTimeoutMs)} silence`;
+      }
+    }
+  }
+
+  function transitionToStoppedThenInactive(reasonText) {
+    if (settleTimer) {
+      window.clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+    voiceSessionState.phase = 'stopped';
+    voiceSessionState.micMessage = reasonText;
+    applyLiveOrbDomUpdates('stopped', 0, voiceSessionState.silenceTimeoutMs);
+    emit('voice:updated', { status: 'STOPPED' });
+
+    if (typeof window !== 'undefined') {
+      settleTimer = window.setTimeout(() => {
+        if (voiceSessionState.phase === 'stopped') {
+  ... (85 more added lines)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 49 (before) → line 186 (after)
+
+  before:
+  ```
+        'Microphone requires HTTPS on LAN IPs. Use https://dailysarvam.vercel.app (all devices) or http://127.0.0.1:8000 / http://localhost:8000 (this PC).';
+  ```
+  after:
+  ```
+        'મોબાઇલ/LAN HTTP પર માઇક બંધ હોય છે. https://dailysarvam.vercel.app અથવા http://127.0.0.1:8000 વાપરો.';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 52 (before) → line 189 (after)
+
+  before:
+  ```
+        'Microphone permission is blocked in your browser. Allow Microphone in Site Settings and tap Mic again.';
+  ```
+  after:
+  ```
+        'માઇક પરમિશન બ્લૉક છે: બ્રાઉઝર Address Bar આઇકન → Site settings → Microphone → Allow કરો અને Mic પર ક્લિક કરો.';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 61 (before) → line 198 (after)
+
+  before:
+  ```
+      if (nextState === 'granted') voiceSessionState.micMessage = '';
+  ```
+  after:
+  ```
+      if (nextState === 'granted' && voiceSessionState.phase !== 'blocked') {
+        voiceSessionState.micMessage = '';
+      }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 67 (before) → line 206 (after)
+
+  before:
+  ```
+  export async function startVoiceAgentSession({ onTranscriptUpdate, onStateUpdate } = {}) {
+    if (voiceSessionState.phase === 'listening' || voiceSessionState.phase === 'processing') {
+  ```
+  after:
+  ```
+  export async function startVoiceAgentSession({ silenceTimeoutMs, utterancePauseMs } = {}) {
+    if (voiceSessionState.phase === 'listening' || voiceSessionState.phase === 'requesting_mic') {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 70 (before) → line 210 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    if (settleTimer) {
+      window.clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 71 (before) → line 215 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    const effectiveTimeout = Number(silenceTimeoutMs) > 0 ? Number(silenceTimeoutMs) : DEFAULT_SILENCE_TIMEOUT_MS;
+    voiceSessionState.silenceTimeoutMs = effectiveTimeout;
+    voiceSessionState.silenceRemainingMs = effectiveTimeout;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 75 (before) → line 221 (after)
+
+  before:
+  ```
+    voiceSessionState.micMessage = 'Requesting browser microphone access...';
+  ```
+  after:
+  ```
+    voiceSessionState.micMessage = 'માઇક્રોફોન પરમિશન માટે પૂછી રહ્યા છીએ...';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 81 (before) → line 226 (after)
+
+  before:
+  ```
+      // Invoke getUserMedia first on direct user tap so Desktop, Android Chrome, and iOS Safari prompt reliably.
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 84 (before) → line 229 (after)
+
+  before:
+  ```
+        onLevel: (rms) => updateMicLevelVisual(rms),
+        onTranscript: (text, isFinal) => {
+  ```
+  after:
+  ```
+        silenceTimeoutMs: effectiveTimeout,
+        utterancePauseMs: utterancePauseMs ?? 1350,
+        onLevel: (rms) => {
+          applyLiveOrbDomUpdates(voiceSessionState.micVisual, rms, voiceSessionState.silenceRemainingMs);
+        },
+        onVadState: (visualState, remainingMs) => {
+          const nextPhase = visualState === 'speaking' ? 'speaking' : visualState === 'listening' ? 'listening' : voiceSessionState.phase;
+          voiceSessionState.phase = nextPhase === 'stopped' ? 'stopped' : 'listening';
+          applyLiveOrbDomUpdates(visualState, voiceSessionState.micLevel, remainingMs);
+        },
+        onTranscript: (text) => {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 91 (before) → line 245 (after)
+
+  before:
+  ```
+          if (typeof onTranscriptUpdate === 'function') onTranscriptUpdate(text, isFinal);
+  ```
+  after:
+  ```
+        },
+        onUtteranceReady: (segment) => {
+          processingChain = processingChain.then(() =>
+            submitCapturedSegment(segment, { resumeListeningAfterTts: true })
+          );
+        },
+        onSilenceTimeout: () => {
+          void finishListeningAndSend({ reason: 'silence_timeout' });
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 93 (before) → line 255 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 97 (before) → line 259 (after)
+
+  before:
+  ```
+      voiceSessionState.micMessage = 'Listening live — tap Stop to send & organise.';
+      if (typeof onStateUpdate === 'function') onStateUpdate();
+  ```
+  after:
+  ```
+      voiceSessionState.micMessage = 'માઇક્રોફોન ચાલુ છે — બસ બોલતા રહો. ૨ મિનિટ અવાજ ન આવે તો આપમેળે બંધ થશે.';
+      applyLiveOrbDomUpdates('listening', 0, effectiveTimeout);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 104 (before) → line 266 (after)
+
+  before:
+  ```
+      updateMicLevelVisual(0);
+  ```
+  after:
+  ```
+      applyLiveOrbDomUpdates('inactive', 0, effectiveTimeout);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 116 (before) → line 278 (after)
+
+  before:
+  ```
+      return { status: 'READY', mode: 'local_mic_capture' };
+  ```
+  after:
+  ```
+      return { status: 'READY', mode: 'continuous_vad_mic' };
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 120 (before) → line 282 (after)
+
+  before:
+  ```
+  export async function finishListeningAndSend() {
+  ```
+  after:
+  ```
+  export async function finishListeningAndSend({ reason = 'manual' } = {}) {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 123 (before) → line 285 (after)
+
+  before:
+  ```
+    updateMicLevelVisual(0);
+  ```
+  after:
+  ```
+    if (reason === 'manual') {
+      voiceSessionState.manualStopped = true;
+    }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 126 (before) → line 290 (after)
+
+  before:
+  ```
+      voiceSessionState.phase = 'idle';
+  ```
+  after:
+  ```
+      transitionToStoppedThenInactive(
+        reason === 'silence_timeout'
+          ? 'સતત ૨ મિનિટ સુધી કોઈ અવાજ ન મળતાં માઇક્રોફોન આપમેળે બંધ થયો.'
+          : 'માઇક્રોફોન બંધ થયો.'
+      );
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 132 (before) → line 300 (after)
+
+  before:
+  ```
+    const capturedTranscript = (capture.transcript || voiceSessionState.liveTranscript || '').trim();
+    if (capturedTranscript) {
+      const inp = document.getElementById('ds-intake-text');
+      if (inp) inp.value = capturedTranscript;
+    }
+
+    if (!capture.blob && !capturedTranscript) {
+      voiceSessionState.phase = 'idle';
+      voiceSessionState.micMessage = 'No speech detected. Speak clearly after tapping Mic.';
+      return { status: 'NO_SPEECH' };
+    }
+  ```
+  after:
+  ```
+    await processingChain;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 144 (before) → line 302 (after)
+
+  before:
+  ```
+    if (store.guestSession?.static_preview || !store.guestSession?.access_token) {
+      voiceSessionState.phase = 'idle';
+      voiceSessionState.lastReplyText = capturedTranscript
+        ? `Captured speech (${capture.durationMs}ms). Connect API backend to execute automatically.`
+        : `Recorded ${Math.round((capture.blob?.size || 0) / 1024)} KB audio. Live backend required for Sarvam STT.`;
+      emit('voice:updated', { status: 'CAPTURED_LOCAL' });
+      return { status: 'CAPTURED_LOCAL', transcript: capturedTranscript, duration_ms: capture.durationMs };
+  ```
+  after:
+  ```
+    const hasTrailingSpeech = Boolean((capture.transcript || '').trim() || (capture.blob && capture.blob.size > 0));
+    if (hasTrailingSpeech) {
+      await submitCapturedSegment(capture, { resumeListeningAfterTts: false });
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 153 (before) → line 307 (after)
+
+  before:
+  ```
+    try {
+      const form = new FormData();
+      if (capture.blob && capture.blob.size > 0) {
+        form.append('audio', capture.blob, capture.filename || 'voice.webm');
+      }
+      if (capturedTranscript) {
+        form.append('transcript', capturedTranscript);
+      }
+      form.append('language', store.language || 'gu');
+      form.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata');
+      if (store.activeBatch?.id) {
+        form.append('batch_id', store.activeBatch.id);
+      }
+      form.append('speak_reply', 'true');
+
+      const reply = await apiRequest('/api/v1/voice/converse', {
+        method: 'POST',
+        body: form
+      });
+      if (reply.transcript) {
+        voiceSessionState.liveTranscript = reply.transcript;
+        voiceSessionState.messages.push({ role: 'user', text: reply.transcript });
+        const inp = document.getElementById('ds-intake-text');
+        if (inp) inp.value = reply.transcript;
+      }
+      voiceSessionState.lastReplyText = reply.reply_text || '';
+      if (reply.reply_text) {
+        voiceSessionState.messages.push({ role: 'agent', text: reply.reply_text });
+      }
+      if (voiceSessionState.messages.length > 8) {
+        voiceSessionState.messages = voiceSessionState.messages.slice(-8);
+      }
+      voiceSessionState.micMessage = '';
+      if (reply.batch_id) {
+        const batch = await apiRequest(`/api/v1/intake/batches/${reply.batch_id}`);
+  ... (18 more deleted lines)
+  ```
+  after:
+  ```
+    transitionToStoppedThenInactive(
+      reason === 'silence_timeout'
+        ? '૨ મિનિટ સુધી કોઈ અવાજ ન મળવાથી માઇક્રોફોન અને audio streams આપમેળે સુરક્ષિત બંધ થઈ ગયા.'
+        : 'માઇક્રોફોન અને તમામ audio streams સુરક્ષિત બંધ થયા.'
+    );
+    return { status: 'STOPPED', reason };
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 211 (before) → line 318 (after)
+
+  before:
+  ```
+      try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+  ```
+  after:
+  ```
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        /* ignore */
+      }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 215 (before) → line 325 (after)
+
+  before:
+  ```
+    updateMicLevelVisual(0);
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/js/voice/voice-agent.js` · line 219 (before) → line 329 (after)
+
+  before:
+  ```
+    voiceSessionState.phase = 'idle';
+  ```
+  after:
+  ```
+    transitionToStoppedThenInactive('માઇક્રોફોન અને તમામ audio tracks બંધ કરી દેવાયા છે.');
+  ```
+
+### frontend/service-worker.js — modified
+
+- 2026-12-27 21:42 IST · `frontend/service-worker.js` · line 23 (before) → line 24 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    './js/ts/voice/vad-engine.js',
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/service-worker.js` · line 24 (before) → line 26 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    './js/ts/voice/voice-loop-helpers.js',
+  ```
+
+### frontend/src/types/voice.ts — modified
+
+- 2026-12-27 21:42 IST · `frontend/src/types/voice.ts` · line 8 (before) → line 8 (after)
+
+  before:
+  ```
+  export type VoicePhase = 'idle' | 'connecting' | 'listening' | 'processing' | 'speaking' | 'error';
+  ```
+  after:
+  ```
+  export type VoicePhase = 'idle' | 'connecting' | 'listening' | 'processing' | 'speaking' | 'stopped' | 'error' | 'blocked';
+
+  export type MicVisualState = 'inactive' | 'listening' | 'speaking' | 'stopped';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/types/voice.ts` · line 37 (before) → line 40 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    micVisual: MicVisualState;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/types/voice.ts` · line 40 (before) → line 44 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    silenceRemainingMs: number;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/types/voice.ts` · line 44 (before) → line 49 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  export interface VadConfig {
+    readonly silenceTimeoutMs: number;
+    readonly utterancePauseMs: number;
+    readonly speechOnsetHoldMs: number;
+    readonly minSpeechDurationMs: number;
+    readonly speechRmsThreshold: number;
+  }
+
+  export interface VadFrameMetrics {
+    readonly rms: number;
+    readonly speechBandEnergy: number;
+    readonly isSpeechActive: boolean;
+    readonly silenceElapsedMs: number;
+    readonly silenceRemainingMs: number;
+  }
+  ```
+
+### frontend/src/voice/microphone-controller.ts — modified
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 12 (before) → line 13 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+  import type { MicVisualState } from '../types/voice.js';
+  import { DEFAULT_SILENCE_TIMEOUT_MS, SilenceCountdownTracker } from './vad-engine.js';
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 123 (before) → line 125 (after)
+
+  before:
+  ```
+      // Safari and Firefox do not always implement Permissions.query({ name: 'microphone' }); keep 'prompt'.
+  ```
+  after:
+  ```
+      // Safari and Firefox do not implement Permissions.query({ name: 'microphone' }) consistently.
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 147 (before) → line 149 (after)
+
+  before:
+  ```
+      /* ignore browsers without permission change events */
+  ```
+  after:
+  ```
+      /* ignore */
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 156 (before) → line 158 (after)
+
+  before:
+  ```
+        message: 'Microphone access was blocked. Allow Microphone in browser site settings and tap Mic again.'
+  ```
+  after:
+  ```
+        message:
+          'માઇક પરમિશન બ્લૉક છે: બ્રાઉઝર Address Bar આઇકન → Site settings → Microphone → Allow પસંદ કરો અને ફરી Mic ક્લિક કરો.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 162 (before) → line 165 (after)
+
+  before:
+  ```
+        message: 'No working microphone device was detected on this device.'
+  ```
+  after:
+  ```
+        message: 'આ ડિવાઇસમાં માઇક્રોફોન હાર્ડવેર મળ્યું નથી. કૃપા કરીને માઇક્રોફોન કનેક્ટ કરો.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 168 (before) → line 171 (after)
+
+  before:
+  ```
+        message: 'Microphone is busy in another app. Close other audio apps and try again.'
+  ```
+  after:
+  ```
+        message: 'માઇક્રોફોન બીજી એપ્લિકેશનમાં વ્યસ્ત છે. તેને બંધ કરીને ફરી પ્રયત્ન કરો.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 173 (before) → line 176 (after)
+
+  before:
+  ```
+      message: (err as { message?: string })?.message || 'Unable to access microphone on this browser.'
+  ```
+  after:
+  ```
+      message: (err as { message?: string })?.message || 'આ બ્રાઉઝરમાં માઇક્રોફોન ઉપલબ્ધ નથી.'
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 178 (before) → line 182 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    readonly silenceTimeoutMs?: number;
+    readonly utterancePauseMs?: number;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 179 (before) → line 185 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    readonly onVadState?: (visualState: MicVisualState, silenceRemainingMs: number) => void;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 180 (before) → line 187 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    readonly onUtteranceReady?: (segment: RecordedAudioCapture) => void;
+    readonly onSilenceTimeout?: () => void;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 184 (before) → line 192 (after)
+
+  before:
+  ```
+   * Real cross-device microphone capture engine:
+   * 1) Calls navigator.mediaDevices.getUserMedia() immediately on user gesture (Desktop, Android, iOS Safari)
+   * 2) Meters RMS audio level via Web Audio API without clipping
+   * 3) Records compressed opus/mp4 audio via MediaRecorder for Sarvam Saaras STT
+   * 4) Runs Web SpeechRecognition in parallel where supported for live instant captions
+  ```
+  after:
+  ```
+   * Single-Click Continuous Cross-Device Microphone + Web Audio VAD Session:
+   * - Requests native device microphone permission once on click
+   * - Keeps MediaStream continuously open across multiple utterances without re-clicking
+   * - Runs Web Audio API AnalyserNode + adaptive VAD (listening / speaking states)
+   * - Auto-rotates MediaRecorder segments cleanly when speech pauses, keeping the mic open
+   * - Resets a strict 2-minute silence countdown on EVERY speech onset/activity
+   * - Automatically closes AudioContext + stops all MediaStreamTracks on 2 minutes of silence
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 196 (before) → line 206 (after)
+
+  before:
+  ```
+    private meterRaf = 0;
+  ```
+  after:
+  ```
+    private monitorTimer: number | null = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 200 (before) → line 211 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    private segmentStartedAt = 0;
+    private tracker: SilenceCountdownTracker | null = null;
+    private active = false;
+    private rotatingSegment = false;
+    private pausedForPlayback = false;
+    private hooks: MicSessionHooks | null = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 205 (before) → line 221 (after)
+
+  before:
+  ```
+          new Error('Microphone requires HTTPS or localhost / 127.0.0.1. Open https://dailysarvam.vercel.app or http://127.0.0.1:8000.'),
+  ```
+  after:
+  ```
+          new Error(
+            'મોબાઇલ/LAN HTTP પર માઇક બંધ હોય છે — https://dailysarvam.vercel.app અથવા http://127.0.0.1:8000 ખોલો.'
+          ),
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 216 (before) → line 234 (after)
+
+  before:
+  ```
+      // Must be called immediately on user gesture so iOS Safari and Android Chrome show permission prompt reliably.
+  ```
+  after:
+  ```
+      // Acquire mic immediately inside user click gesture across Desktop, Android Chrome, and iOS Safari.
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 227 (before) → line 245 (after)
+
+  before:
+  ```
+      this.startedAt = Date.now();
+  ```
+  after:
+  ```
+      const now = Date.now();
+      this.hooks = hooks;
+      this.active = true;
+      this.pausedForPlayback = false;
+      this.startedAt = now;
+      this.segmentStartedAt = now;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 233 (before) → line 256 (after)
+
+  before:
+  ```
+      // Start MediaRecorder for cross-browser compressed audio upload to /api/v1/voice/converse
+      if (typeof MediaRecorder !== 'undefined') {
+        try {
+          this.recorder = this.codec.mimeType
+            ? new MediaRecorder(this.stream, { mimeType: this.codec.mimeType })
+            : new MediaRecorder(this.stream);
+        } catch {
+          this.recorder = new MediaRecorder(this.stream);
+  ```
+  after:
+  ```
+      const silenceTimeoutMs = hooks.silenceTimeoutMs ?? DEFAULT_SILENCE_TIMEOUT_MS;
+      this.tracker = new SilenceCountdownTracker(
+        {
+          silenceTimeoutMs,
+          utterancePauseMs: hooks.utterancePauseMs ?? 1350
+        },
+        now
+      );
+
+      this.startSegmentRecorder();
+      this.startVadAnalyserLoop();
+      this.startSpeechRecognition(hooks.languageBcp);
+
+      hooks.onVadState?.('listening', silenceTimeoutMs);
+    }
+
+    /** Pause utterance capture briefly during TTS playback without releasing the mic tracks. */
+    setPausedForPlayback(paused: boolean): void {
+      this.pausedForPlayback = paused;
+      if (!paused && this.tracker) {
+        // Do not penalize silence countdown for agent speaking time
+        this.tracker.resetSilenceTimer(Date.now());
+      }
+    }
+
+    /** Programmatic external signal (e.g., manual interaction or SpeechRecognition activity) resets silence clock. */
+    notifySpeechActivity(): void {
+      this.tracker?.notifyExternalSpeech(Date.now());
+    }
+
+    private startSegmentRecorder(): void {
+      if (!this.stream || typeof MediaRecorder === 'undefined') return;
+      this.chunks = [];
+      this.segmentStartedAt = Date.now();
+      try {
+  ... (9 more added lines)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 242 (before) → line 301 (after)
+
+  before:
+  ```
+        this.recorder.ondataavailable = (ev: BlobEvent) => {
+          if (ev.data && ev.data.size > 0) {
+            this.chunks.push(ev.data);
+          }
+        };
+  ```
+  after:
+  ```
+      };
+      try {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 247 (before) → line 304 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      } catch {
+        this.recorder = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 248 (before) → line 307 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+    }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 250 (before) → line 309 (after)
+
+  before:
+  ```
+      // Start live Web Audio RMS meter
+      this.startAudioLevelMeter(hooks.onLevel);
+  ```
+  after:
+  ```
+    private async harvestSegmentAndContinue(): Promise<void> {
+      if (!this.active || !this.stream || this.rotatingSegment) return;
+      this.rotatingSegment = true;
+
+      try {
+        const spokenText = `${this.finalTranscript} ${this.latestInterim}`.trim();
+        this.finalTranscript = '';
+        this.latestInterim = '';
+
+        let segmentBlob: Blob | null = null;
+        const oldRec = this.recorder;
+        const prevChunks = this.chunks;
+        this.recorder = null;
+        this.chunks = [];
+
+        if (oldRec && oldRec.state !== 'inactive') {
+          segmentBlob = await new Promise<Blob | null>((resolve) => {
+            oldRec.onstop = () => {
+              const mime = oldRec.mimeType || this.codec.mimeType || 'audio/webm';
+              resolve(prevChunks.length ? new Blob(prevChunks, { type: mime }) : null);
+            };
+            try {
+              oldRec.stop();
+            } catch {
+              resolve(null);
+            }
+          });
+        }
+
+        const durationMs = this.segmentStartedAt ? Math.max(0, Date.now() - this.segmentStartedAt) : 0;
+        if (this.active && this.stream) {
+          // Immediately begin next segment on the SAME open MediaStream without re-prompting mic!
+          this.startSegmentRecorder();
+        }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 253 (before) → line 344 (after)
+
+  before:
+  ```
+      // Best-effort progressive SpeechRecognition captions alongside real MediaRecorder audio
+      this.startSpeechRecognition(hooks.languageBcp, hooks.onTranscript);
+  ```
+  after:
+  ```
+        if ((segmentBlob || spokenText) && this.hooks?.onUtteranceReady) {
+          this.hooks.onUtteranceReady({
+            blob: segmentBlob,
+            mimeType: segmentBlob?.type || this.codec.mimeType,
+            filename: this.codec.filename,
+            transcript: spokenText,
+            durationMs
+          });
+        }
+      } finally {
+        this.rotatingSegment = false;
+      }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 257 (before) → line 358 (after)
+
+  before:
+  ```
+    private startAudioLevelMeter(onLevel?: (level: number) => void): void {
+      if (!this.stream || !onLevel || typeof window === 'undefined') return;
+  ```
+  after:
+  ```
+    private startVadAnalyserLoop(): void {
+      if (!this.stream || typeof window === 'undefined') return;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 261 (before) → line 361 (after)
+
+  before:
+  ```
+      if (!Ctx) return;
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 263 (before) → line 363 (after)
+
+  before:
+  ```
+      try {
+        const ctx = new Ctx();
+        if (ctx.state === 'suspended') {
+          void ctx.resume().catch(() => undefined);
+  ```
+  after:
+  ```
+      let analyser: AnalyserNode | null = null;
+      let timeBins: Uint8Array<ArrayBuffer> | null = null;
+      let freqBins: Uint8Array<ArrayBuffer> | null = null;
+
+      if (Ctx) {
+        try {
+          const ctx = new Ctx();
+          if (ctx.state === 'suspended') {
+            void ctx.resume().catch(() => undefined);
+          }
+          const source = ctx.createMediaStreamSource(this.stream);
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 512;
+          analyser.smoothingTimeConstant = 0.78;
+          source.connect(analyser);
+          timeBins = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+          freqBins = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+          this.audioCtx = ctx;
+        } catch {
+          analyser = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 268 (before) → line 384 (after)
+
+  before:
+  ```
+        const source = ctx.createMediaStreamSource(this.stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const bins = new Uint8Array(analyser.frequencyBinCount);
+        this.audioCtx = ctx;
+
+        const sample = (): void => {
+          if (!this.audioCtx) return;
+          analyser.getByteTimeDomainData(bins);
+  ```
+  after:
+  ```
+      }
+
+      // Use setInterval (~60ms cadence) instead of RAF alone so silence detection & 2-min auto-stop stay reliable even in background tabs.
+      this.monitorTimer = window.setInterval(() => {
+        if (!this.active || !this.tracker) return;
+
+        const now = Date.now();
+        let rms = 0;
+        let speechBandEnergy = 0;
+
+        if (analyser && timeBins && freqBins && !this.pausedForPlayback) {
+          analyser.getByteTimeDomainData(timeBins);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 279 (before) → line 397 (after)
+
+  before:
+  ```
+          for (let i = 0; i < bins.length; i += 1) {
+            const centered = ((bins[i] ?? 128) - 128) / 128;
+  ```
+  after:
+  ```
+          for (let i = 0; i < timeBins.length; i += 1) {
+            const centered = ((timeBins[i] ?? 128) - 128) / 128;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 283 (before) → line 401 (after)
+
+  before:
+  ```
+          const rms = Math.min(1, Math.sqrt(sumSq / bins.length) * 3.4);
+          onLevel(rms);
+          this.meterRaf = window.requestAnimationFrame(sample);
+        };
+        this.meterRaf = window.requestAnimationFrame(sample);
+      } catch {
+        /* AudioContext unavailable or blocked in headless environment; recording continues cleanly */
+      }
+  ```
+  after:
+  ```
+          rms = Math.sqrt(sumSq / timeBins.length);
+
+          analyser.getByteFrequencyData(freqBins);
+          // Estimate average energy across human voice bins (~300Hz-3400Hz)
+          const startBin = 3;
+          const endBin = Math.min(freqBins.length, 44);
+          let freqSum = 0;
+          for (let b = startBin; b < endBin; b += 1) {
+            freqSum += (freqBins[b] ?? 0) / 255;
+          }
+          speechBandEnergy = endBin > startBin ? freqSum / (endBin - startBin) : 0;
+        }
+
+        if (this.pausedForPlayback) {
+          this.tracker.resetSilenceTimer(now);
+          this.hooks?.onLevel?.(0);
+          return;
+        }
+
+        const scaledLevel = Math.min(1, rms * 5.2);
+        this.hooks?.onLevel?.(scaledLevel);
+
+        const vad = this.tracker.evaluateSample(rms, speechBandEnergy, now);
+        const nextVisual: MicVisualState = vad.metrics.isSpeechActive ? 'speaking' : 'listening';
+        this.hooks?.onVadState?.(nextVisual, vad.metrics.silenceRemainingMs);
+
+        if (vad.utteranceReady) {
+          void this.harvestSegmentAndContinue();
+        }
+
+        if (vad.silenceTimedOut) {
+          this.hooks?.onVadState?.('stopped', 0);
+          this.hooks?.onSilenceTimeout?.();
+        }
+      }, 65);
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 293 (before) → line 438 (after)
+
+  before:
+  ```
+    private startSpeechRecognition(
+      languageBcp: string,
+      onTranscript?: (text: string, isFinal: boolean) => void
+    ): void {
+  ```
+  after:
+  ```
+    private startSpeechRecognition(languageBcp: string): void {
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 302 (before) → line 444 (after)
+
+  before:
+  ```
+      try {
+        const rec = new Ctor();
+        rec.lang = languageBcp || 'gu-IN';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = (ev: BrowserSpeechRecognitionEvent) => {
+          let interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+            const res = ev.results[i];
+            const text = res?.[0]?.transcript || '';
+            if (res?.isFinal) {
+              this.finalTranscript = `${this.finalTranscript} ${text}`.trim();
+            } else {
+              interim = `${interim} ${text}`.trim();
+  ```
+  after:
+  ```
+      const launch = (): void => {
+        if (!this.active) return;
+        try {
+          const rec = new Ctor();
+          rec.lang = languageBcp || 'gu-IN';
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.onresult = (ev: BrowserSpeechRecognitionEvent) => {
+            if (this.pausedForPlayback) return;
+            let interim = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+              const res = ev.results[i];
+              const text = res?.[0]?.transcript || '';
+              if (res?.isFinal) {
+                this.finalTranscript = `${this.finalTranscript} ${text}`.trim();
+              } else {
+                interim = `${interim} ${text}`.trim();
+              }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 317 (before) → line 463 (after)
+
+  before:
+  ```
+          }
+          this.latestInterim = interim;
+          const combined = `${this.finalTranscript} ${this.latestInterim}`.trim();
+          if (combined && onTranscript) {
+            onTranscript(combined, Boolean(this.finalTranscript && !this.latestInterim));
+          }
+        };
+        rec.onerror = () => {
+          // Android Chrome or offline devices can reject WebSpeech while MediaRecorder still captures audio cleanly.
+        };
+        rec.start();
+        this.recognition = rec;
+      } catch {
+        this.recognition = null;
+      }
+  ```
+  after:
+  ```
+            this.latestInterim = interim;
+            const combined = `${this.finalTranscript} ${this.latestInterim}`.trim();
+            if (combined) {
+              this.tracker?.notifyExternalSpeech(Date.now());
+              this.hooks?.onTranscript?.(combined, Boolean(this.finalTranscript && !this.latestInterim));
+            }
+          };
+          rec.onerror = () => {
+            /* Ignore transient WebSpeech aborts; MediaRecorder + VAD keep mic alive seamlessly */
+          };
+          rec.onend = () => {
+            // Continuously revive SpeechRecognition without requiring another user click while mic session stays active!
+            if (this.active && !this.pausedForPlayback) {
+              window.setTimeout(() => launch(), 180);
+            }
+          };
+          rec.start();
+          this.recognition = rec;
+        } catch {
+          this.recognition = null;
+        }
+      };
+
+      launch();
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 334 (before) → line 490 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      this.active = false;
+      this.hooks?.onLevel?.(0);
+
+      if (this.monitorTimer !== null) {
+        window.clearInterval(this.monitorTimer);
+        this.monitorTimer = null;
+      }
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 336 (before) → line 500 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+          this.recognition.onend = null;
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 344 (before) → line 507 (after)
+
+  before:
+  ```
+      if (this.meterRaf) {
+        window.cancelAnimationFrame(this.meterRaf);
+        this.meterRaf = 0;
+      }
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 21:42 IST · `frontend/src/voice/microphone-controller.ts` · line 416 (before) → line 575 (after)
+
+  before:
+  ```
+        /* Autoplay or unsupported codec in headless test; never block turn completion */
+  ```
+  after:
+  ```
+        /* Autoplay restricted in headless test */
+  ```
+
+### frontend/src/voice/vad-engine.ts — NEW file (159 lines)
+
+### tests/e2e/test_playwright_full_journey.py — modified
+
+- 2026-12-27 21:42 IST · `tests/e2e/test_playwright_full_journey.py` · line 94 (before) → line 94 (after)
+
+  before:
+  ```
+              # Verify real getUserMedia + MediaRecorder voice orb activation and clean release
+  ```
+  after:
+  ```
+              # Verify 4-state VAD microphone orb: inactive -> one-click listening/speaking -> clean stopped -> inactive
+              assert await page.get_attribute("#ds-voice-orb", "data-mic-state") == "inactive"
+  ```
+
+- 2026-12-27 21:42 IST · `tests/e2e/test_playwright_full_journey.py` · line 99 (before) → line 100 (after)
+
+  before:
+  ```
+              assert "Mic Active" in (await page.inner_text("#ds-mic-perm-badge"))
+  ```
+  after:
+  ```
+              assert await page.get_attribute("#ds-voice-orb", "data-mic-state") in {"listening", "speaking"}
+              assert "auto-off" in (await page.inner_text("#ds-vad-timer")) or "timer reset" in (
+                  await page.inner_text("#ds-vad-timer")
+              )
+  ```
+
+- 2026-12-27 21:42 IST · `tests/e2e/test_playwright_full_journey.py` · line 104 (before) → line 109 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+              assert await page.get_attribute("#ds-voice-orb", "data-mic-state") == "inactive"
+  ```
+
+- 2026-12-27 21:42 IST · `tests/e2e/test_playwright_full_journey.py` · line 106 (before) → line 111 (after)
+
+  before:
+  ```
+              await page.wait_for_selector("#ds-voice-handsfree")
+  ```
+  after:
+  ```
+              await page.wait_for_selector("#ds-vad-timer")
+  ```
+
+### tests/unit/test_repo_hygiene.py — modified
+
+- 2026-12-27 21:42 IST · `tests/unit/test_repo_hygiene.py` · line 57 (before) → line 58 (after)
+
+  before:
+  ```
+  (none)
+  ```
+  after:
+  ```
+      vad_ts = (ROOT / "frontend" / "src" / "voice" / "vad-engine.ts").read_text(encoding="utf-8")
+      assert "120_000" in vad_ts
+      assert (ROOT / "frontend" / "js" / "ts" / "voice" / "vad-engine.js").is_file()
+      orb_js = (ROOT / "frontend" / "js" / "components" / "voice-orb.js").read_text(encoding="utf-8")
+      assert "ds-vad-timer" in orb_js
+      assert "data-mic-state" in orb_js
+  ```
+
+### tests/unit/test_vad_timer.py — NEW file (72 lines)
