@@ -38,7 +38,15 @@ a:hover{text-decoration:underline}
   padding:.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);
 }
 .brand{font-weight:600;font-size:1.1rem;color:var(--teal)}
-.header-controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.header-controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-left:auto}
+.lang-switcher{position:relative;display:inline-flex;align-items:center}
+.lang-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.35rem .75rem;border-radius:999px;background:var(--teal-soft);border-color:var(--border);color:var(--teal-dark);font-size:.88rem;white-space:nowrap}
+.lang-btn:hover{background:#d7eee8}
+.lang-menu{position:absolute;right:0;top:calc(100% + .35rem);min-width:210px;max-height:70vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 26px rgba(15,23,42,.14);padding:.3rem;z-index:60}
+.lang-menu[hidden]{display:none}
+.lang-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .7rem;border:none;border-radius:8px;background:transparent;text-align:left;cursor:pointer;font-size:.92rem;min-height:40px}
+.lang-option:hover,.lang-option:focus-visible{background:var(--teal-soft)}
+.lang-option.is-active{background:var(--teal-soft);color:var(--teal-dark);font-weight:600}
 select,input,textarea,button{font:inherit;color:inherit}
 select,input[type="text"],input[type="email"],input[type="number"],input[type="date"],input[type="datetime-local"],textarea{
   width:100%;padding:.6rem .7rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);min-height:44px;

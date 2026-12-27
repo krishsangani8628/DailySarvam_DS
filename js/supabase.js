@@ -8,7 +8,7 @@
 // otherwise a localStorage "demo mode" adapter with the same API so the app
 // (and the acceptance tests) still work with ₹0 and no backend.
 
-import { CONFIG, supabaseConfigured } from './config.js';
+import { CONFIG, supabaseConfigured, loadRuntimeConfig } from './config.js';
 
 let client = null;
 let loading = null;
@@ -16,6 +16,7 @@ let loading = null;
 export function isLocal() { return !supabaseConfigured(); }
 
 export async function getClient() {
+  await loadRuntimeConfig();
   if (!supabaseConfigured()) return null;
   if (client) return client;
   if (!loading) {

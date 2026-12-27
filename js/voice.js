@@ -61,10 +61,14 @@ export function blobToBase64(blob) {
   });
 }
 
+function voiceLang() {
+  return LANG_BCP[getLang()] || 'en-IN';
+}
+
 // Sarvam STT via the proxy; returns { text, via: 'sarvam' }.
 export async function transcribeBlob(blob) {
   const b64 = await blobToBase64(blob);
-  const res = await sarvam.stt(b64, blob.type || 'audio/webm', LANG_BCP[getLang()] || 'gu-IN');
+  const res = await sarvam.stt(b64, blob.type || 'audio/webm', voiceLang());
   const text = String(res.transcript || '').trim();
   if (!text) throw new Error('EMPTY_TRANSCRIPT');
   return { text, via: 'sarvam' };
@@ -76,7 +80,7 @@ export function browserListen() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { reject(new Error('NOT_SUPPORTED')); return; }
     const r = new SR();
-    r.lang = LANG_BCP[getLang()] || 'gu-IN';
+    r.lang = voiceLang();
     r.interimResults = false;
     r.maxAlternatives = 1;
     r.onresult = (e) => {
@@ -95,7 +99,7 @@ export async function speak(text) {
   if (!clean) return false;
   try {
     if (await sarvam.proxyReady()) {
-      const res = await sarvam.tts(clean, LANG_BCP[getLang()] || 'gu-IN');
+      const res = await sarvam.tts(clean, voiceLang());
       const b64 = res.audios && res.audios[0];
       if (b64) {
         const audio = new Audio(`data:audio/wav;base64,${b64}`);
@@ -107,7 +111,7 @@ export async function speak(text) {
   try {
     if (typeof speechSynthesis === 'undefined') return false;
     const u = new SpeechSynthesisUtterance(clean);
-    u.lang = LANG_BCP[getLang()] || 'gu-IN';
+    u.lang = voiceLang();
     speechSynthesis.speak(u);
     return true;
   } catch { return false; }

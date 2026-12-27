@@ -10,7 +10,7 @@
 // reads the problem → the user corrects and confirms what was understood →
 // only then is an issue saved. The model never saves anything on its own.
 
-import { esc, toast, state } from './app.js';
+import { esc, toast, state, onRerender } from './app.js';
 import { t, getLang } from './i18n.js';
 import { extractIssue, clarificationKeys, suggestionKeyFor } from './issue-ai.js';
 import { CATEGORIES, URGENCY, STATUS, normalizeIssue } from './issue-engine.js';
@@ -31,6 +31,14 @@ let current = null; // the extraction being edited
 export async function renderReport() {
   const main = document.getElementById('main');
   if (!main) return;
+  onRerender(() => {
+    const prev = document.getElementById('rp-text');
+    const draft = prev ? prev.value : '';
+    renderReport().then(() => {
+      const el = document.getElementById('rp-text');
+      if (el && draft) el.value = draft;
+    });
+  });
 
   main.innerHTML = `
     <section class="hero">
@@ -62,10 +70,18 @@ export async function renderReport() {
   const recBtn = main.querySelector('#rp-rec');
   const setStatus = (msg, st) => { statusEl.textContent = msg; statusEl.dataset.state = st || 'idle'; };
 
-  const examples = {
+  const examples = getLang() === 'gu' ? {
     ac_repair: 'AC ઠંડું નથી કરતું. ટેકનિશિયને કાલે સવારે આવવાનું કહ્યું હતું. પહેલાં ₹1,500 કહ્યું, પછી ₹2,500 કહે છે.',
     plumber_missed: 'પ્લમ્બરે ગઈકાલે આવવાનું કહ્યું હતું પણ આવ્યો નહીં. બાથરૂમમાં નળ લીક છે.',
     water_society: 'સોસાયટીમાં ત્રણ દિવસથી પાણી નથી આવતું. મેનેજરને કહ્યું પણ કોઈ જવાબ નથી.'
+  } : getLang() === 'hi' ? {
+    ac_repair: 'AC ठंडा नहीं कर रहा है। तकनीशियन ने कल सुबह आने को कहा था। पहले ₹1,500 बताया, अब ₹2,500 कह रहा है।',
+    plumber_missed: 'प्लंबर ने कल आने को कहा था लेकिन नहीं आया। बाथरूम का नल लीक हो रहा है।',
+    water_society: 'सोसाइटी में तीन दिन से पानी नहीं आ रहा है। मैनेजर को बताया लेकिन कोई जवाब नहीं मिला।'
+  } : {
+    ac_repair: 'The AC is not cooling. The technician promised to come tomorrow morning. First he quoted ₹1,500, now he says ₹2,500.',
+    plumber_missed: 'The plumber promised to come yesterday but did not show up. The bathroom tap is leaking.',
+    water_society: 'There has been no water supply in our society for three days. Told the manager, no response yet.'
   };
   main.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => {
     textEl.value = examples[b.dataset.example] || '';

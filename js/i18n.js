@@ -4,11 +4,11 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
-// DailySarvam — tiny i18n loader. UI languages: gu (default), hi, en.
+// DailySarvam — tiny i18n loader. Default: English (India) + 10 Indian languages.
 import { CONFIG, LANGS } from './config.js';
 
 const dict = {};
-let lang = 'gu';
+let lang = 'en';
 
 function stored() {
   try { return localStorage.getItem('ds_lang'); } catch { return null; }
@@ -31,15 +31,15 @@ export async function loadLang(l) {
 export async function initI18n() {
   const saved = stored();
   lang = LANGS.includes(saved) ? saved : CONFIG.DEFAULT_LANG;
-  await loadLang('gu');
-  if (lang !== 'gu') await loadLang(lang);
+  await loadLang('en');
+  if (lang !== 'en') await loadLang(lang);
   applyI18n();
   return lang;
 }
 
 export function t(key, vars) {
   const table = dict[lang] || {};
-  const fallback = dict.gu || {};
+  const fallback = dict.en || dict.gu || {};
   let s = table[key];
   if (s === undefined) s = fallback[key];
   if (s === undefined) s = key;

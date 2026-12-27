@@ -454,7 +454,7 @@ export default async function handler(req, res) {
       if (!r.ok) return json(res, 502, { error: 'UPSTREAM_ERROR' });
       let data = null;
       try { data = await r.json(); } catch { return json(res, 502, { error: 'UPSTREAM_ERROR' }); }
-      out = { fields: parseDocFields(data) };
+      out = { fields: parseDocFields(await resolveDocAiJob(SARVAM_API_KEY, data)) };
     } else if (action === 'dictate') {
       // Dictate clip (short spoken note) → text. Multipart file + model, mirroring the STT call;
       // the exact body shape of /v2/dictate is not spelled out in the docs we have.
@@ -555,4 +555,36 @@ export function parseDocFields(data) {
     return { name: String(it == null ? '' : it).slice(0, 120), quantity: null, amount: null };
   }).filter((it) => it.name);
   return out;
+}
+
+const DOC_AI_TERMINAL = new Set(['completed', 'partially_completed', 'failed', 'rejected']);
+
+/**
+ * Resolves an async Document AI job (POST /doc-ai/v1/job/extract) by polling
+ * /doc-ai/v1/job/{job_id}/status and fetching /results when a job_id is returned.
+ * Returns initialData unchanged if it already carries extracted fields synchronously.
+ */
+export async function resolveDocAiJob(apiKey, initialData, fetchImpl = sarvamFetch, opts = {}) {
+  if (!initialData || typeof initialData !== 'object') return initialData;
+  const jobId = initialData.job_id || (initialData.data && initialData.data.job_id);
+  if (!jobId || initialData.fields || initialData.result || initialData.output) {
+    return initialData;
+  }
+  const maxAttempts = Number(opts.maxAttempts) > 0 ? Number(opts.maxAttempts) : 8;
+  const delayMs = Number(opts.delayMs) >= 0 ? Number(opts.delayMs) : 1000;
+  let status = String(initialData.status || 'pending').toLowerCase();
+
+  for (let i = 0; i < maxAttempts && !DOC_AI_TERMINAL.has(status); i++) {
+    if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
+    const stRes = await fetchImpl(`/doc-ai/v1/job/${encodeURIComponent(jobId)}/status`, apiKey, { method: 'GET' });
+    if (!stRes.ok) throw Object.assign(new Error('DOC_AI_STATUS'), { status: stRes.status });
+    const stJson = await stRes.json();
+    status = String((stJson && stJson.status) || '').toLowerCase();
+  }
+  if (status !== 'completed' && status !== 'partially_completed') {
+    throw Object.assign(new Error('DOC_AI_INCOMPLETE'), { status: 502 });
+  }
+  const resRes = await fetchImpl(`/doc-ai/v1/job/${encodeURIComponent(jobId)}/results`, apiKey, { method: 'GET' });
+  if (!resRes.ok) throw Object.assign(new Error('DOC_AI_RESULTS'), { status: resRes.status });
+  return resRes.json();
 }

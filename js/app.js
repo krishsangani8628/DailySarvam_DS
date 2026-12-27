@@ -5,7 +5,7 @@
  * See the root LICENSE file for applicable terms.
  */
 // DailySarvam — app shell, dashboard (DO) and money (SAVE) pages, voice + confirm sheets.
-import { LANGS, LANG_NAMES } from './config.js';
+import { LANGS, LANG_NAMES, loadRuntimeConfig } from './config.js';
 import { initI18n, t, getLang, setLang, applyI18n } from './i18n.js';
 import { localeFor } from './locale.js';
 import { db, isLocal, flushQueue, queueSize } from './supabase.js';
@@ -80,6 +80,7 @@ function bindSheet(backdrop, initial) {
 /* ------------------------------------------------------------------ boot */
 
 export async function boot() {
+  await loadRuntimeConfig();
   await initI18n();
   registerSW();
   setupOffline();
@@ -89,7 +90,7 @@ export async function boot() {
 
   state.workspaces = await db.listWorkspaces();
   if (!state.workspaces.length) {
-    const ws = await db.createWorkspace('personal', 'મારું કામ', state.user.id);
+    const ws = await db.createWorkspace('personal', t('ws_kind_personal'), state.user.id);
     state.workspaces = [ws];
   }
   let saved = null;
@@ -192,23 +193,102 @@ function navLinks() {
   return SIDE_NAV.map((n) => `<a href="${n.href}" data-nav="${n.key}">${esc(t(n.label))}</a>`);
 }
 
+const PAGE_TITLE_KEYS = {
+  dashboard: 'nav_home',
+  report: 'nav_report',
+  issues: 'nav_issues',
+  issue: 'open_issue',
+  records: 'nav_records',
+  service: 'nav_home_services',
+  family: 'nav_society',
+  business: 'nav_business',
+  organisation: 'org_title',
+  money: 'money_title',
+  learn: 'nav_learn',
+  more: 'more_title',
+  reports: 'rep_title'
+};
+
+let langDocBound = false;
+function closeAllLangMenus() {
+  document.querySelectorAll('.lang-menu').forEach((m) => { m.hidden = true; });
+  document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+
+function renderLangSwitcherHtml(idPrefix) {
+  const cur = getLang();
+  const options = LANGS.map((l) => `
+    <button type="button" class="lang-option${l === cur ? ' is-active' : ''}" role="option" data-lang="${l}" aria-selected="${l === cur ? 'true' : 'false'}">
+      <span>${esc(LANG_NAMES[l])}</span>
+      <span class="lang-check" aria-hidden="true">${l === cur ? '✓' : ''}</span>
+    </button>`).join('');
+  return `
+    <div class="lang-switcher" data-lang-switcher>
+      <button type="button" class="btn btn-sm lang-btn" id="${idPrefix}-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(t('language'))}">
+        <span aria-hidden="true">🌐</span>
+        <span class="lang-btn-label">${esc(LANG_NAMES[cur] || LANG_NAMES.en)}</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+      <div class="lang-menu" id="${idPrefix}-menu" role="listbox" aria-label="${esc(t('language'))}" hidden>${options}</div>
+    </div>`;
+}
+
+function bindLangSwitcher(root) {
+  const box = root && root.querySelector('[data-lang-switcher]');
+  if (!box) return;
+  const btn = box.querySelector('.lang-btn');
+  const menu = box.querySelector('.lang-menu');
+  if (!btn || !menu) return;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const opening = menu.hidden;
+    closeAllLangMenus();
+    menu.hidden = !opening;
+    btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  });
+  box.querySelectorAll('.lang-option[data-lang]').forEach((opt) => {
+    opt.addEventListener('click', async () => {
+      closeAllLangMenus();
+      await setLang(opt.dataset.lang);
+    });
+  });
+  if (!langDocBound && typeof document !== 'undefined') {
+    langDocBound = true;
+    document.addEventListener('click', (e) => {
+      if (!e.target || !e.target.closest || !e.target.closest('[data-lang-switcher]')) closeAllLangMenus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllLangMenus();
+    });
+  }
+}
+
+function applyPageTitle() {
+  if (typeof document === 'undefined') return;
+  const page = document.body ? document.body.dataset.page : '';
+  if (page === 'landing') {
+    document.title = `DailySarvam — ${t('landing_sub')}`;
+    return;
+  }
+  const key = PAGE_TITLE_KEYS[page];
+  if (key) document.title = `DailySarvam — ${t(key)}`;
+}
+
 function renderShell() {
   const header = document.getElementById('app-header');
   if (header && state.workspace) {
     const wsOptions = state.workspaces.map((w) =>
       `<option value="${esc(w.id)}" ${w.id === state.workspace.id ? 'selected' : ''}>${esc(w.name)} · ${esc(t('ws_kind_' + w.kind))}</option>`).join('');
-    const langOptions = LANGS.map((l) =>
-      `<option value="${l}" ${l === getLang() ? 'selected' : ''}>${esc(LANG_NAMES[l])}</option>`).join('');
     header.className = 'app-header';
     header.innerHTML = `
       <a class="brand" href="dashboard.html">DailySarvam</a>
       <div class="header-controls">
         <select id="ws-select" aria-label="${esc(t('workspace'))}">${wsOptions}</select>
-        <select id="lang-select" aria-label="${esc(t('language'))}">${langOptions}</select>
+        ${renderLangSwitcherHtml('lang')}
       </div>
       <nav class="side-nav" aria-label="${esc(t('nav_main'))}">${navLinks().join('')}</nav>`;
     header.querySelector('#ws-select').addEventListener('change', (e) => switchWorkspace(e.target.value));
-    header.querySelector('#lang-select').addEventListener('change', (e) => setLang(e.target.value));
+    bindLangSwitcher(header);
   }
 
   const nav = document.getElementById('app-nav');
@@ -233,6 +313,7 @@ function renderShell() {
     });
   }
   applyI18n();
+  applyPageTitle();
 }
 
 export async function switchWorkspace(id) {
@@ -924,6 +1005,7 @@ export async function showFollowup(id) {
 /* ------------------------------------------------------------------ landing (index.html) */
 
 export async function initLanding() {
+  await loadRuntimeConfig();
   await initI18n();
   registerSW();
   setupOffline();
@@ -937,11 +1019,11 @@ function renderLanding() {
   const root = document.getElementById('landing');
   if (!root) return;
   const local = isLocal();
-  const langOptions = LANGS.map((l) => `<option value="${l}" ${l === getLang() ? 'selected' : ''}>${esc(LANG_NAMES[l])}</option>`).join('');
+  applyPageTitle();
   root.innerHTML = `
     <div class="row-between" style="margin-bottom:.75rem">
       <strong class="brand">DailySarvam</strong>
-      <select id="landing-lang" aria-label="${esc(t('language'))}" style="width:auto">${langOptions}</select>
+      ${renderLangSwitcherHtml('landing-lang')}
     </div>
     <section class="hero">
       <h1>${esc(t('landing_title'))}</h1>
@@ -971,7 +1053,7 @@ function renderLanding() {
         </form>`}
     </section>`;
 
-  root.querySelector('#landing-lang').addEventListener('change', (e) => setLang(e.target.value));
+  bindLangSwitcher(root);
   const lf = root.querySelector('#login-form');
   if (lf) {
     lf.addEventListener('submit', async (e) => {

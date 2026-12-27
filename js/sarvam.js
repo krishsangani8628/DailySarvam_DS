@@ -16,10 +16,10 @@ export async function proxyReady() {
   return !!token;
 }
 
-export async function callProxy(action, payload = {}) {
+async function postApi(endpoint, action, payload = {}) {
   const token = await getAccessToken();
   if (!token) throw new Error('NO_AUTH');
-  const res = await fetch(`${CONFIG.API_BASE}/api/sarvam-proxy`, {
+  const res = await fetch(`${CONFIG.API_BASE}${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ action, ...payload })
@@ -33,6 +33,10 @@ export async function callProxy(action, payload = {}) {
     throw err;
   }
   return data;
+}
+
+export async function callProxy(action, payload = {}) {
+  return postApi('/api/sarvam-proxy', action, payload);
 }
 
 export async function stt(audioBase64, mime, languageCode) {
@@ -77,4 +81,25 @@ export async function issueFollowup(issue, commitment, tone, lang) {
 // Document AI extract (Sarvam Vision): a bill, quotation or receipt photo → fields.
 export async function docExtract(imageBase64, mime) {
   return callProxy('doc_extract', { image_base64: imageBase64, mime });
+}
+
+// Sarvam Platform capabilities (read-only boolean flags; never returns secrets).
+export async function platformStatus() {
+  const res = await fetch(`${CONFIG.API_BASE}/api/sarvam-platform`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP_${res.status}`);
+  return res.json();
+}
+
+export async function callPlatform(action, payload = {}) {
+  return postApi('/api/sarvam-platform', action, payload);
+}
+
+export async function listModels() { return callPlatform('models_list'); }
+export async function listManagedAgents() { return callPlatform('managed_agents_list'); }
+export async function listManagedConversations() { return callPlatform('managed_agents_conversations'); }
+export async function runManagedAgent(input, opts = {}) {
+  return callPlatform('managed_agents_respond', { input, ...opts });
+}
+export async function startVoiceAgentOutbound(userPhoneNumber) {
+  return callPlatform('voice_agent_outbound', { user_phone_number: userPhoneNumber });
 }

@@ -37,10 +37,11 @@ jobs:
         with:
           enablement: true
 
-      - name: Clone the site
+      - name: Prepare static site files
         run: |
           git clone --depth 1 --branch main "https://github.com/${{ github.repository }}.git" site
-          rm -rf site/.git
+          rm -rf site/.git site/.github site/api site/tests site/tools site/supabase site/.env.example site/.mcp.json
+          touch site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:

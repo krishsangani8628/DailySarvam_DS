@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "sarvam": {
+      "command": "uvx",
+      "args": ["sarvam-mcp"],
+      "env": {
+        "SARVAM_API_KEY": "${SARVAM_API_KEY}"
+      }
+    },
+    "sarvam-docs": {
+      "url": "https://docs.sarvam.ai/_mcp/server"
+    },
+    "sarvam-voice-agents": {
+      "url": "https://mcp.sarvam.ai/voice-agents"
+    }
+  }
+}
+
