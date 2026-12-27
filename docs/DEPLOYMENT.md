@@ -90,7 +90,7 @@ Cloudflare Workers (with an adapter) or your own Node server.
 
 ```bash
 npm run check   # node --check on every .js file
-npm test        # 415 tests (node --test tests/)
+npm test        # 427 tests (node --test tests/)
 ```
 
 Browser-level check of the voice-first issue flow (needs a local server and `puppeteer-core`):

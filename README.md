@@ -215,7 +215,7 @@ on any static host with a self-hosted Supabase. Deployment detail: `docs/DEPLOYM
 
 ```bash
 npm run check     # node --check on every js file
-npm test          # node --test tests/  — 394 existing tests + tests/issue-engine.test.js
+npm test          # node --test tests/  — 427 tests
 ```
 
 `tests/issue-engine.test.js` runs the twelve product scenarios from the brief (voice report,
@@ -228,11 +228,9 @@ missing: `docs/IMPLEMENTATION_AUDIT.md`.
 
 | File | What it is |
 |---|---|
-| `architecture.md` | the whole system on one page: layers, modules, data model, flows, security |
 | `docs/ISSUE_ENGINE.md` | the universal issue engine in detail |
 | `docs/DEPLOYMENT.md` | Supabase, Vercel, local run, checks, screenshots |
 | `docs/IMPLEMENTATION_AUDIT.md` | Working · Partial · Demo · Missing |
-| `commit.md` | the commit log |
 | `changes.md` | the line-by-line change log |
 | `audit.md` | the earlier baseline audit |
 
