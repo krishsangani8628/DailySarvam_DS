@@ -1,0 +1,40 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
+[data-theme="patola"] .ds-hero-band,
+[data-theme="blended"] .ds-hero-band {
+  background: linear-gradient(135deg, #191D46 0%, #302B74 52%, #176C68 100%);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+.ds-patola-backdrop {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/patola/diamond-grid.svg');
+  background-size: 96px 96px;
+  opacity: var(--ds-decoration-opacity, .06);
+  pointer-events: none;
+}
+
+.ds-patola-divider {
+  height: 16px;
+  background-image: url('../assets/patola/border-repeat.svg');
+  background-repeat: repeat-x;
+  background-position: center;
+  margin: 1rem 0;
+  opacity: .85;
+}
+
+[data-theme="patola"] .ds-card {
+  border-top: 3px solid var(--ds-vermilion);
+}
+
+[data-theme="blended"] .ds-card {
+  border-top: 3px solid var(--ds-peacock);
+}
+

@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
+/* DailySarvam proposed design tokens — Section 12.2 */
+:root {
+  --ds-ink: #191D46;
+  --ds-indigo: #302B74;
+  --ds-violet: #6254A6;
+  --ds-ivory: #FBF7EE;
+  --ds-paper: #FFFDF8;
+  --ds-surface: #FFFFFF;
+  --ds-vermilion: #B63D36;
+  --ds-peacock: #176C68;
+  --ds-saffron: #D99A2B;
+  --ds-antique-gold: #B88A3B;
+  --ds-charcoal: #272A33;
+  --ds-muted: #525766;
+  --ds-border: #E7DFD0;
+  --ds-success: #237A59;
+  --ds-warning: #8C5A14;
+  --ds-danger: #B63D36;
+  --ds-radius-sm: 10px;
+  --ds-radius-md: 16px;
+  --ds-radius-lg: 24px;
+  --ds-shadow-card: 0 8px 28px rgba(25, 29, 70, .08);
+  --ds-content-width: 1280px;
+}
+
+[data-theme="sarvam"] {
+  --ds-page: #F5F6FB;
+  --ds-panel: #FFFFFF;
+  --ds-primary: #302B74;
+  --ds-accent: #6254A6;
+  --ds-decoration-opacity: .035;
+}
+
+[data-theme="patola"] {
+  --ds-page: #FBF7EE;
+  --ds-panel: #FFFDF8;
+  --ds-primary: #191D46;
+  --ds-accent: #B63D36;
+  --ds-decoration-opacity: .09;
+}
+
+[data-theme="blended"] {
+  --ds-page: #F7F5F0;
+  --ds-panel: #FFFFFF;
+  --ds-primary: #302B74;
+  --ds-accent: #176C68;
+  --ds-decoration-opacity: .06;
+}
+

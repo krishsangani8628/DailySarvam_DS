@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
+[data-theme="sarvam"] .ds-hero-band {
+  background: linear-gradient(135deg, #191D46 0%, #302B74 60%, #6254A6 100%);
+  color: #FFFFFF;
+}
+[data-theme="sarvam"] .ds-voice-orb.is-active {
+  box-shadow: 0 0 0 10px rgba(98, 84, 166, .22), 0 12px 32px rgba(48, 43, 116, .35);
+}
+

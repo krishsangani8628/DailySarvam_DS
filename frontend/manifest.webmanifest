@@ -1,0 +1,14 @@
+{
+  "name": "DailySarvam",
+  "short_name": "DailySarvam",
+  "description": "Speak once. Get the work handled. Pan-India multilingual voice-to-action companion.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF7EE",
+  "theme_color": "#302B74",
+  "icons": [
+    { "src": "./assets/brand/dailysarvam-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
+

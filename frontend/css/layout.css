@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
+.ds-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+.ds-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 1.25rem;
+  background: var(--ds-panel);
+  border-bottom: 1px solid var(--ds-border);
+}
+.ds-sidebar {
+  background: var(--ds-panel);
+  border-right: 1px solid var(--ds-border);
+  padding: 1rem .75rem;
+}
+.ds-main {
+  max-width: var(--ds-content-width);
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.ds-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+

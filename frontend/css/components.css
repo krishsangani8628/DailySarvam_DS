@@ -1,0 +1,92 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
+.ds-card {
+  background: var(--ds-panel);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: 1.1rem;
+  box-shadow: var(--ds-shadow-card);
+  margin-bottom: 1rem;
+}
+.ds-hero-band {
+  border-radius: var(--ds-radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.ds-hero-band h1, .ds-hero-band p { color: #FFFFFF; }
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border-radius: var(--ds-radius-sm);
+  border: 1px solid var(--ds-border);
+  background: #FFFFFF;
+  color: var(--ds-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ds-btn-primary {
+  background: var(--ds-primary);
+  border-color: var(--ds-primary);
+  color: #FFFFFF;
+}
+.ds-btn-accent {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: #FFFFFF;
+}
+.ds-btn-danger {
+  background: var(--ds-danger);
+  border-color: var(--ds-danger);
+  color: #FFFFFF;
+}
+.ds-voice-orb {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  background: var(--ds-saffron);
+  color: #191D46;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  background: #EEF0F8;
+  color: var(--ds-ink);
+}
+/* Never use green/success styling for unverified outcomes (Section 12.5) */
+.ds-badge-verified { background: #DFF5EB; color: #15593E; }
+.ds-badge-waiting { background: #FEF3C7; color: #7C4A0B; }
+.ds-badge-blocked { background: #FDE8E8; color: #962620; }
+.ds-badge-executing { background: #E4F2F1; color: #11524E; }
+.ds-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: .6rem .8rem;
+  border: none;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  margin-bottom: .25rem;
+  min-height: 44px;
+}
+.ds-nav-btn.is-active {
+  background: var(--ds-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+

@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026 Krish Sangani.
+ * Project: DailySarvam
+ * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
+ * See the root LICENSE file for applicable terms.
+ */
+.ds-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ds-ink);
+  color: #FFFFFF;
+  padding: .65rem 1rem;
+  z-index: 100;
+}
+.ds-skip-link:focus { left: 8px; top: 8px; }
+:focus-visible { outline: 3px solid var(--ds-saffron); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
