@@ -62,3 +62,13 @@ test('regression: the report page mic button resets its aria-label after recordi
   const stopBranch = report.slice(report.indexOf("if (recorder && recorder.isRecording())"), report.indexOf('const blob = await recorder.stop()'));
   assert.match(stopBranch, /setAttribute\('aria-label', t\('mic_record_start'\)\)/);
 });
+
+test('regression: a bare day/date count is not read as a rupee amount', async () => {
+  const { parseAmounts, localIssueExtraction } = await import('../js/issue-ai.js');
+  assert.deepEqual(parseAmounts('સોસાયટીમાં 3 દિવસથી પાણી નથી'), []);
+  assert.deepEqual(parseAmounts('બિલ 28 ડિસેમ્બરે આવવાનું છે'), []);
+  assert.deepEqual(parseAmounts('2 વાર આવ્યો'), []);
+  // a currency-marked amount is still read
+  assert.deepEqual(parseAmounts('પહેલાં ₹1,500 પછી ₹2,500'), [1500, 2500]);
+  assert.deepEqual(localIssueExtraction('સોસાયટીમાં 3 દિવસથી પાણી નથી', NOW).amounts, []);
+});

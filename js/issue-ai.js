@@ -58,6 +58,11 @@ export function detectCategory(text) {
 
 const NUM = String.raw`\d[\d,]*(?:\.\d+)?`;
 
+// A bare number followed by a count/date word is not money: "3 દિવસથી", "28 ડિસેમ્બરે".
+const GU_SUFFIX = String.raw`(?:થી|માં|મા|ના|ની|ને|એ|સુધી|ે|ો|ી)?`;
+const UNIT_AFTER = new RegExp(String.raw`^\s*(?:દિવસ|દિ|વાર|વખત|મહિનો|મહિના|માસ|વર્ષ|કલાક|મિનિટ|days?|weeks?|months?|years?|hours?|minutes?|times?)` + GU_SUFFIX + String.raw`(?![઀-૿a-zA-Z])`, 'i');
+const MONTH_AFTER = new RegExp(String.raw`^\s*(?:જાન્યુઆરી|ફેબ્રુઆરી|માર્ચ|એપ્રિલ|મે|જૂન|જુલાઈ|ઓગસ્ટ|સપ્ટેમ્બર|ઓક્ટોબર|નવેમ્બર|ડિસેમ્બર|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)` + GU_SUFFIX + String.raw`(?![઀-૿a-zA-Z])`, 'i');
+
 export function parseAmounts(text) {
   const s = String(text || '');
   const out = [];
@@ -68,8 +73,12 @@ export function parseAmounts(text) {
     const v = Number(raw);
     if (!Number.isFinite(v) || v <= 0) continue;
     // skip a bare year-like or time-like token (e.g. 10 વાગ્યે, 2026)
-    const after = s.slice(m.index + m[0].length, m.index + m[0].length + 8);
+    const after = s.slice(m.index + m[0].length, m.index + m[0].length + 16);
     if (/^\s*(વાગ્ય|વાગ|baje|बजे|am|pm|o'?clock)/i.test(after)) continue;
+    // only a currency-marked number is an amount; a bare number in a count/date is not
+    const marked = /₹|rs\.?|rupee|રૂ|रु/i.test(m[0]);
+    if (!marked && (UNIT_AFTER.test(after) || MONTH_AFTER.test(after))) continue;
+    if (!marked && v >= 1900 && v <= 2100 && Number.isInteger(v)) continue;
     out.push(v);
   }
   return [...new Set(out)];
