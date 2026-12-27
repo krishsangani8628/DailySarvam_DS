@@ -10907,3 +10907,89 @@ architecture.md
       assert (ROOT / "frontend" / "src" / "theme" / "celestial-theme.ts").is_file()
       assert (ROOT / "frontend" / "js" / "ts" / "theme" / "celestial-theme.js").is_file()
   ```
+
+## 2026-12-27 20:19 IST — commit 01e66e1 — message: Updated
+
+શું બદલ્યું: ફ્રન્ટએન્ડ ડેશબોર્ડના hero વિભાગમાંથી `New · Multilingual Voice-to-Action Companion · 11 Languages` પિલ બેજ (`ds-eyebrow-pill`) અને `theme.css` માંથી તેની હવે બિનજરૂરી બનેલી CSS શૈલીઓ તથા `ds-pill-shimmer` એનિમેશન દૂર કર્યું.
+
+કેમ જરૂરી હતું: વપરાશકર્તાના સીધા નિર્દેશ મુજબ ફ્રન્ટએન્ડ UI માંથી આ બેજ ભાગ કોડમાંથી સ્વચ્છ રીતે હટાવવા અને બિનઉપયોગી CSS સાફ રાખવા માટે.
+
+### frontend/css/theme.css — modified
+
+- 2026-12-27 20:19 IST · `frontend/css/theme.css` · line 53 (before) → line 53 (after)
+
+  before:
+  ```
+  @keyframes ds-pill-shimmer {
+    0% { transform: translateX(-140%) skewX(-20deg); }
+    55%, 100% { transform: translateX(240%) skewX(-20deg); }
+  }
+
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+- 2026-12-27 20:19 IST · `frontend/css/theme.css` · line 145 (before) → line 140 (after)
+
+  before:
+  ```
+  .ds-eyebrow-pill {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.3rem 0.95rem 0.3rem 0.34rem;
+    border-radius: var(--ds-radius-pill);
+    background: rgba(16, 22, 56, 0.74);
+    border: 1px solid rgba(165, 180, 252, 0.22);
+    color: var(--ds-ink-soft);
+    font-size: 0.84rem;
+    font-weight: 500;
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .ds-eyebrow-pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    animation: ds-pill-shimmer 7.5s var(--ds-ease-silk) infinite;
+    pointer-events: none;
+  }
+
+  .ds-eyebrow-tag {
+    padding: 0.16rem 0.6rem;
+    border-radius: var(--ds-radius-pill);
+    background: linear-gradient(135deg, #564DF6 0%, #818CF8 100%);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  ```
+  after:
+  ```
+  (deleted)
+  ```
+
+### frontend/js/modules/dashboard.js — modified
+
+- 2026-12-27 20:19 IST · `frontend/js/modules/dashboard.js` · line 22 (before) → line 22 (after)
+
+  before:
+  ```
+          <div class="ds-eyebrow-pill">
+            <span class="ds-eyebrow-tag">New</span>
+            <span>Multilingual Voice-to-Action Companion · 11 Languages</span>
+          </div>
+  ```
+  after:
+  ```
+  (deleted)
+  ```
