@@ -7245,3 +7245,45 @@ architecture.md
 ## 2026-12-27 16:19 IST — commit e120d72 — message: Updated
 
 ### .gitattributes — NEW file (1 lines)
+
+## 2026-12-27 16:21 IST — commit 7d32256 — message: Updated
+
+### .vercelignore — NEW file (22 lines)
+
+### frontend/js/core/guest-session.js — modified
+
+- 2026-12-27 16:21 IST · `frontend/js/core/guest-session.js` · line 76 (before) → line 76 (after)
+
+  before:
+  ```
+  const created = await apiRequest('/api/v1/guest/sessions', {
+    method: 'POST',
+    body: { preferred_language: store.language || preferredLanguage }
+  });
+  await idbSet(KEY_SESSION, created);
+  setState({ guestSession: created });
+  return created;
+  ```
+  after:
+  ```
+  try {
+    const created = await apiRequest('/api/v1/guest/sessions', {
+      method: 'POST',
+      body: { preferred_language: store.language || preferredLanguage }
+    });
+    await idbSet(KEY_SESSION, created);
+    setState({ guestSession: created });
+    return created;
+  } catch {
+    // Honest static-host fallback when FastAPI /api/v1 host is not yet connected
+    const localOnly = {
+      guest_session_id: 'local_preview_only',
+      workspace_id: 'local_workspace',
+      preferred_language: store.language || preferredLanguage,
+      access_token: '',
+      static_preview: true,
+      expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+    };
+    setState({
+      guestSession: localOnly,
+  ```
