@@ -262,7 +262,12 @@ function bindInteractions() {
         min_experience_years: Number(document.getElementById('ds-srv-exp')?.value || 0)
       });
       const out = document.getElementById('ds-srv-results');
-      if (out) out.innerHTML = `<pre>${JSON.stringify(res, null, 2)}</pre>`;
+      if (out) {
+        out.textContent = '';
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify(res, null, 2);
+        out.appendChild(pre);
+      }
     };
   }
 
