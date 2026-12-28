@@ -86,6 +86,12 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
   if (e.request.url.includes('/api/')) return;
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+  e.respondWith(
+    caches.match(e.request).then((hit) => hit || fetch(e.request)).catch(() => {
+      if (e.request.mode === 'navigate') return caches.match('./index.html');
+      return Response.error();
+    })
+  );
 });

@@ -91,3 +91,10 @@ def test_dependency_docs_match_the_real_stack():
     notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
     assert "jsDelivr" not in notices, "THIRD_PARTY_NOTICES.md still claims a CDN runtime dependency"
     assert "Supabase" not in notices, "THIRD_PARTY_NOTICES.md still claims Supabase at runtime"
+
+
+def test_service_worker_has_offline_navigation_fallback():
+    sw = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
+    assert "e.request.method !== 'GET'" in sw, "service worker must ignore non-GET requests"
+    assert "e.request.mode === 'navigate'" in sw, "service worker must fall back for navigations"
+    assert "caches.match('./index.html')" in sw, "offline navigation must fall back to the cached shell"
