@@ -76,3 +76,18 @@ def test_service_worker_is_registered_and_shell_entries_exist_once():
         assert (ROOT / "frontend" / entry.lstrip("./")).is_file(), f"Missing SHELL file: {entry}"
     for required in ("./index.html", "./js/app.js", "./css/tokens.css", "./manifest.webmanifest"):
         assert required in entries, f"SHELL must precache {required}"
+
+
+def test_dependency_docs_match_the_real_stack():
+    dep_doc = (ROOT / "DEPENDENCY_LICENSES.md").read_text(encoding="utf-8")
+    for stale_ref in ("js/supabase.js", "api/sarvam-proxy.js", "api/vendor_search.py", "cdn.jsdelivr.net"):
+        assert stale_ref not in dep_doc, f"DEPENDENCY_LICENSES.md references a file that does not exist: {stale_ref}"
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    deps_block = re.search(r"dependencies = \[(.*?)\]", pyproject, re.S)
+    assert deps_block, "pyproject.toml must declare dependencies"
+    for raw in re.findall(r'"([^"]+)"', deps_block.group(1)):
+        pkg = re.split(r"[<>=!~\[]", raw)[0].strip().lower()
+        assert pkg in dep_doc.lower(), f"DEPENDENCY_LICENSES.md is missing the runtime dependency: {pkg}"
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    assert "jsDelivr" not in notices, "THIRD_PARTY_NOTICES.md still claims a CDN runtime dependency"
+    assert "Supabase" not in notices, "THIRD_PARTY_NOTICES.md still claims Supabase at runtime"

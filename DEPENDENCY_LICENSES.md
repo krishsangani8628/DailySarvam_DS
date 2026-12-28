@@ -1,14 +1,48 @@
 # Dependency licences
 
-DailySarvam has **no npm dependencies and no build step**. Everything below is what actually runs.
+DailySarvam frontend is plain HTML/CSS/vanilla JS (no bundler, no runtime npm packages). The backend is Python 3 + FastAPI. Everything below is what actually runs (`pyproject.toml`, `package.json`).
 
-| Dependency | Where | Licence | Notes |
-|---|---|---|---|
-| Supabase JS SDK v2 | `js/supabase.js` — dynamic import from `cdn.jsdelivr.net` | MIT | only loaded when Supabase is configured |
-| Noto Sans Gujarati | Google Fonts (CSS link in every page) | SIL OFL 1.1 | Gujarati text rendering |
-| Inter | Google Fonts | SIL OFL 1.1 | Latin text |
-| Sarvam AI APIs | `api/sarvam-proxy.js` | Sarvam terms (API key) | Saaras v4, Sarvam 105B, Bulbul v3, Mayura v1 |
-| Node.js 20 built-in `node --test` | `tests/` | MIT | zero-dependency test runner |
-| Python 3 stdlib | `api/vendor_search.py` | PSF licence | no third-party Python packages |
+## Python runtime dependencies (`pip install .`)
 
-Dev-only: none (no linter, no bundler, no framework).
+| Dependency | Licence |
+|---|---|
+| fastapi | MIT |
+| pydantic | MIT |
+| pydantic-settings | MIT |
+| uvicorn | BSD-3-Clause |
+| sqlalchemy | MIT |
+| asyncpg | Apache-2.0 |
+| alembic | MIT |
+| httpx | BSD-3-Clause |
+| redis | MIT |
+| upstash-redis | MIT |
+| playwright | Apache-2.0 |
+| cryptography | Apache-2.0 OR BSD-3-Clause |
+| sarvamai (`==0.1.37`) | licence not declared in package metadata — check with the vendor |
+| python-dotenv | BSD-3-Clause |
+| python-multipart | Apache-2.0 |
+| boto3 | Apache-2.0 |
+
+## Python dev-only dependencies (`pip install -e ".[dev]"`)
+
+| Dependency | Licence |
+|---|---|
+| pytest | MIT |
+| pytest-asyncio | Apache-2.0 |
+| aiosqlite | MIT |
+| ruff | MIT |
+
+## Node dev-only (`npm install`)
+
+| Dependency | Where | Licence |
+|---|---|---|
+| typescript | `package.json` devDependencies, used by `npm run check` (`tsc --noEmit`) | Apache-2.0 |
+
+## External services
+
+| Service | Where used | Notes |
+|---|---|---|
+| Sarvam AI APIs | `backend/app/integrations/sarvam/` | Sarvam terms (API key from env) |
+| Neon PostgreSQL | `DATABASE_URL` (`backend/app/db/`) | hosted Postgres |
+| Upstash Redis | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | cache / rate limits |
+| S3-compatible object storage | `OBJECT_STORAGE_*` (`backend/app/integrations/storage/`) | document uploads |

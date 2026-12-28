@@ -3,7 +3,7 @@
 DailySarvam — Copyright © 2026 Krish Sangani. See `COPYRIGHT.md` and `LICENSE`.
 
 DailySarvam itself is licensed under the DailySarvam Public Fork & Attribution Licence v1.0 (`LICENSE`, `COPYRIGHT.md`). No third-party source code is copied into
-this repository. The projects below were studied for ideas (see `research/`).
+this repository. The projects below were studied for ideas.
 
 | Project | Licence | Used how |
 |---|---|---|
@@ -18,7 +18,7 @@ this repository. The projects below were studied for ideas (see `research/`).
 
 ## Services and assets used at runtime
 
-- **Sarvam AI APIs** (Saaras, Sarvam 105B, Bulbul, Mayura) — used under the hackathon credits/terms.
-- **Supabase JS SDK v2** — loaded from jsDelivr CDN at runtime, MIT licence.
-- **Fonts**: Noto Sans Gujarati and Inter from Google Fonts, SIL Open Font License 1.1.
-- **Hosting**: Vercel Hobby; **database/auth**: Supabase Free tier.
+- **Sarvam AI APIs** (Saaras, Sarvam 105B, Bulbul, Mayura) — called only from the backend (`backend/app/integrations/sarvam/`), used under the hackathon credits/terms.
+- **Fonts**: the CSS font stack names Inter and Noto Sans Gujarati with `system-ui` fallback; no font files are bundled and no font CDN is loaded.
+- **Hosting**: Vercel Hobby (static `frontend/`); **database**: Neon PostgreSQL; **cache**: Upstash Redis.
+- **Libraries**: see `DEPENDENCY_LICENSES.md` for the Python and Node packages actually installed.
