@@ -5,6 +5,7 @@
 """Batch 7 Playwright E2E test driving the real frontend/ + FastAPI backend end-to-end."""
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -73,6 +74,9 @@ async def test_e2e_frontend_theme_language_multi_problem_intake_and_reload(tmp_p
                 Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
                 Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
                 Path("/usr/bin/chromium"),
+                Path("/usr/local/bin/chromium"),
+                Path("/usr/local/bin/google-chrome"),
+                *(Path(found) for found in (shutil.which("chromium"), shutil.which("google-chrome")) if found),
             ]:
                 if cand.exists():
                     launch_kwargs["executable_path"] = str(cand)
