@@ -61,3 +61,18 @@ def test_single_celestial_typescript_theme_in_place():
     orb_js = (ROOT / "frontend" / "js" / "components" / "voice-orb.js").read_text(encoding="utf-8")
     assert "ds-vad-timer" in orb_js
     assert "data-mic-state" in orb_js
+
+
+def test_service_worker_is_registered_and_shell_entries_exist_once():
+    app_js = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "serviceWorker.register('./service-worker.js')" in app_js
+    sw = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
+    shell_block = re.search(r"const SHELL = \[(.*?)\];", sw, re.S)
+    assert shell_block, "service-worker.js must declare a SHELL list"
+    entries = re.findall(r"'([^']+)'", shell_block.group(1))
+    assert entries, "SHELL list must not be empty"
+    assert len(entries) == len(set(entries)), "SHELL list must not contain duplicates"
+    for entry in entries:
+        assert (ROOT / "frontend" / entry.lstrip("./")).is_file(), f"Missing SHELL file: {entry}"
+    for required in ("./index.html", "./js/app.js", "./css/tokens.css", "./manifest.webmanifest"):
+        assert required in entries, f"SHELL must precache {required}"

@@ -301,8 +301,14 @@ function bindInteractions() {
   }
 }
 
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./service-worker.js').catch(() => { /* offline shell is optional */ });
+}
+
 async function bootApp() {
   applyCelestialTheme(document);
+  registerServiceWorker();
   on('state:changed', renderAll);
   on('voice:updated', async () => {
     await refreshClarification();
