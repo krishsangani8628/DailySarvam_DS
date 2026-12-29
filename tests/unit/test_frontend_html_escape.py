@@ -72,3 +72,61 @@ console.log('html-escape-ok');
         check=True,
     )
     assert "html-escape-ok" in res.stdout
+
+
+MEMORY_JS = (ROOT / "frontend" / "js" / "modules" / "memory.js").resolve().as_uri()
+APPT_JS = (ROOT / "frontend" / "js" / "modules" / "appointments.js").resolve().as_uri()
+APPROVAL_JS = (ROOT / "frontend" / "js" / "components" / "approval-dialog.js").resolve().as_uri()
+LOCSEL_JS = (ROOT / "frontend" / "js" / "intake" / "location-selector.js").resolve().as_uri()
+EVIDENCE_JS = (ROOT / "frontend" / "js" / "intake" / "evidence-viewer.js").resolve().as_uri()
+STORE_JS = (ROOT / "frontend" / "js" / "core" / "state-store.js").resolve().as_uri()
+
+
+def test_memory_appointments_approval_location_evidence_escape_html():
+    """HEAL-001: sites, appointments, approval dialog, site selector and evidence must escape HTML."""
+    script = f"""
+import assert from 'node:assert/strict';
+import {{ setState }} from '{STORE_JS}';
+import {{ renderMemoryView }} from '{MEMORY_JS}';
+import {{ renderAppointmentsView }} from '{APPT_JS}';
+import {{ renderApprovalDialog }} from '{APPROVAL_JS}';
+import {{ renderLocationSelector }} from '{LOCSEL_JS}';
+import {{ renderEvidenceViewer }} from '{EVIDENCE_JS}';
+
+const payload = {PAYLOAD!r};
+
+setState({{
+  locations: [{{ id: 'l1', alias: payload, location_type: 'HOME', locality: payload, city: payload, has_encrypted_secret: false }}]
+}});
+const memory = renderMemoryView();
+assert.ok(!memory.includes('<img'), 'saved sites must not inject raw HTML');
+assert.ok(memory.includes('&lt;img'), 'saved sites must render escaped text');
+
+setState({{
+  activeBatch: {{ id: 'b1', items: [{{ id: 'i1', category: 'repair', title: payload, preferred_date: payload, time_window: payload }}] }}
+}});
+const appts = renderAppointmentsView();
+assert.ok(!appts.includes('<img'), 'appointments must not inject raw HTML');
+assert.ok(appts.includes('&lt;img'), 'appointments must render escaped text');
+
+const dialog = renderApprovalDialog({{ id: 'a"1', risk_class: payload, summary: payload }});
+assert.ok(!dialog.includes('<img'), 'approval dialog must not inject raw HTML');
+assert.ok(dialog.includes('data-approval-id="a&quot;1"'), 'approval id attribute must be escaped');
+
+const sel = renderLocationSelector([{{ id: 'l"1', alias: payload, locality: payload, city: 'Surat' }}]);
+assert.ok(!sel.includes('<img'), 'location selector must not inject raw HTML');
+assert.ok(sel.includes('value="l&quot;1"'), 'location id attribute must be escaped');
+
+const evidence = renderEvidenceViewer({{ note: payload }});
+assert.ok(!evidence.includes('<img'), 'evidence viewer must not inject raw HTML');
+assert.ok(evidence.includes('&lt;img'), 'evidence viewer must render escaped text');
+console.log('html-escape-extra-ok');
+"""
+    res = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "html-escape-extra-ok" in res.stdout

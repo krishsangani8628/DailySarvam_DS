@@ -5,6 +5,7 @@
  * See the root LICENSE file for applicable terms.
  */
 import { store } from '../core/state-store.js';
+import { escapeHtml } from '../core/html.js';
 
 export function renderMemoryView() {
   return `
@@ -21,7 +22,7 @@ export function renderMemoryView() {
     </div>
     <div class="ds-card ds-glass-interactive ds-reveal">
       <h3>Saved Sites (${store.locations.length})</h3>
-      ${store.locations.map((l) => `<div class="ds-item-card"><strong>${l.alias}</strong> (${l.location_type}) — ${l.locality}, ${l.city} · Encrypted secret: ${l.has_encrypted_secret ? 'Yes' : 'No'}</div>`).join('') || '<p class="ds-muted">No sites saved yet.</p>'}
+      ${store.locations.map((l) => `<div class="ds-item-card"><strong>${escapeHtml(l.alias)}</strong> (${escapeHtml(l.location_type)}) — ${escapeHtml(l.locality)}, ${escapeHtml(l.city)} · Encrypted secret: ${l.has_encrypted_secret ? 'Yes' : 'No'}</div>`).join('') || '<p class="ds-muted">No sites saved yet.</p>'}
     </div>
   `;
 }
