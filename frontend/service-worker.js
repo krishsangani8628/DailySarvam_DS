@@ -4,7 +4,7 @@
  * Original Repository: https://github.com/krishsangani8628/DailySarvam_DS
  * See the root LICENSE file for applicable terms.
  */
-const CACHE = 'dailysarvam-celestial-v5';
+const CACHE = 'dailysarvam-celestial-v6';
 const SHELL = [
   './assets/brand/dailysarvam-mark.svg',
   './assets/icons/icon-192.png',
@@ -34,6 +34,7 @@ const SHELL = [
   './js/core/error-ui.js',
   './js/core/event-bus.js',
   './js/core/guest-session.js',
+  './js/core/html.js',
   './js/core/permissions-ui.js',
   './js/core/progress-ui.js',
   './js/core/router.js',
