@@ -98,3 +98,16 @@ def test_service_worker_has_offline_navigation_fallback():
     assert "e.request.method !== 'GET'" in sw, "service worker must ignore non-GET requests"
     assert "e.request.mode === 'navigate'" in sw, "service worker must fall back for navigations"
     assert "caches.match('./index.html')" in sw, "offline navigation must fall back to the cached shell"
+
+
+def test_env_example_lists_every_settings_field_name():
+    config_py = (ROOT / "backend" / "app" / "config.py").read_text(encoding="utf-8")
+    fields = re.findall(r"^    ([A-Z][A-Z0-9_]+):", config_py, re.M)
+    assert fields, "Settings fields not found in config.py"
+    env_names = {
+        line.split("=", 1)[0].strip()
+        for line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+        if "=" in line and not line.strip().startswith("#")
+    }
+    missing = [name for name in fields if name not in env_names]
+    assert not missing, f".env.example is missing Settings env names: {missing}"
