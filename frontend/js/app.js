@@ -110,11 +110,18 @@ function focusIntakeArea(prefillText = null) {
   focusEl();
 }
 
+function syncDocumentLanguage() {
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = store.language || 'gu';
+  }
+}
+
 function bindInteractions() {
   const langSel = document.getElementById('ds-lang-select');
   if (langSel) {
     langSel.onchange = async () => {
       setState({ language: langSel.value });
+      syncDocumentLanguage();
       await saveUiPreferences({ language: langSel.value });
     };
   }
@@ -320,6 +327,7 @@ async function bootApp() {
     renderAll();
   });
   await ensureGuestSession('gu');
+  syncDocumentLanguage();
   await refreshMicrophoneCapabilities(() => renderAll());
   try {
     setState({ locations: await apiRequest('/api/v1/locations') });

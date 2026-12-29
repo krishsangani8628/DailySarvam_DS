@@ -111,3 +111,13 @@ def test_env_example_lists_every_settings_field_name():
     }
     missing = [name for name in fields if name not in env_names]
     assert not missing, f".env.example is missing Settings env names: {missing}"
+
+
+def test_document_lang_stays_in_sync_with_selected_language():
+    """HEAL-002: <html lang> must follow the selected UI language for screen readers."""
+    app_js = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "document.documentElement.lang = store.language || 'gu'" in app_js
+    assert "syncDocumentLanguage();" in app_js
+    assert "langSel.onchange" in app_js
+    index_html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="gu" data-theme="celestial">' in index_html
