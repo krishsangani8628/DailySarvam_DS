@@ -50,7 +50,11 @@ def resolve_relative_date(text: str, tz_name: str = "Asia/Kolkata", now: datetim
     orig: str | None = None
     window: str | None = None
 
-    if re.search(r"કાલે|tomorrow|कल", lower):
+    if re.search(r"પરમદિવસે|day after tomorrow|परसों", lower):
+        m = re.search(r"(પરમદિવસે|day after tomorrow|परसों)", lower)
+        orig = m.group(1) if m else "day after tomorrow"
+        date_iso = (ref + timedelta(days=2)).date().isoformat()
+    elif re.search(r"કાલે|tomorrow|कल", lower):
         m = re.search(r"(કાલે|tomorrow|कल)", lower)
         orig = m.group(1) if m else "tomorrow"
         date_iso = (ref + timedelta(days=1)).date().isoformat()
@@ -58,10 +62,6 @@ def resolve_relative_date(text: str, tz_name: str = "Asia/Kolkata", now: datetim
         m = re.search(r"(આજે|today|आज)", lower)
         orig = m.group(1) if m else "today"
         date_iso = ref.date().isoformat()
-    elif re.search(r"પરમદિવસે|day after tomorrow|परसों", lower):
-        m = re.search(r"(પરમદિવસે|day after tomorrow|परसों)", lower)
-        orig = m.group(1) if m else "day after tomorrow"
-        date_iso = (ref + timedelta(days=2)).date().isoformat()
 
     if re.search(r"સવારે|morning|सुबह", lower):
         window = "09:00-12:00"

@@ -187,3 +187,16 @@ async def test_s24_clarifications_and_private_location_vault_never_leaks(app_cli
     t = evaluate_safety_triage("There is gas leak smell in kitchen")
     assert "GAS_FIRE_HAZARD" in t.safety_flags and t.priority_floor == 100
 
+
+
+def test_resolve_relative_date_day_after_tomorrow_not_shadowed_by_tomorrow():
+    """HEAL: 'day after tomorrow' must resolve to +2 days, not be shadowed by the 'tomorrow' branch."""
+    now = datetime(2026, 12, 30, 10, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+    assert resolve_relative_date("day after tomorrow morning", now=now) == (
+        "2027-01-01",
+        "day after tomorrow",
+        "09:00-12:00",
+    )
+    assert resolve_relative_date("tomorrow", now=now)[0] == "2026-12-31"
+    assert resolve_relative_date("પરમદિવસે", now=now)[0] == "2027-01-01"
+    assert resolve_relative_date("आज", now=now)[0] == "2026-12-30"
