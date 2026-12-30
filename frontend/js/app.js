@@ -7,7 +7,7 @@
 import { apiRequest } from './core/api-client.js';
 import { on } from './core/event-bus.js';
 import { clearLocalGuestState, ensureGuestSession, exportLocalGuestState, saveUiPreferences } from './core/guest-session.js';
-import { navigate } from './core/router.js';
+import { navigate, resolveRoute } from './core/router.js';
 import { setState, store } from './core/state-store.js';
 import { applyCelestialTheme, QUICK_INTAKE_PROMPTS } from './ts/theme/celestial-theme.js';
 import { mountConstellationCanvas } from './ts/motion/constellation-canvas.js';
@@ -333,7 +333,11 @@ async function bootApp() {
     setState({ locations: await apiRequest('/api/v1/locations') });
   } catch { /* ignore */ }
   const hashRoute = (window.location.hash || '').replace(/^#/, '');
-  if (hashRoute) setState({ route: hashRoute });
+  if (hashRoute) setState({ route: resolveRoute(hashRoute) });
+  window.addEventListener('hashchange', () => {
+    const next = resolveRoute((window.location.hash || '').replace(/^#/, ''));
+    if (next !== store.route) setState({ route: next });
+  });
   renderAll();
 }
 

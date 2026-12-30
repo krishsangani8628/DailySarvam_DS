@@ -20,8 +20,12 @@ export const ROUTES = [
   { id: 'settings', label: 'Privacy & Settings' }
 ];
 
+export function resolveRoute(routeId) {
+  return ROUTES.some((r) => r.id === routeId) ? routeId : 'dashboard';
+}
+
 export function navigate(routeId) {
-  const target = ROUTES.some((r) => r.id === routeId) ? routeId : 'dashboard';
+  const target = resolveRoute(routeId);
   setState({ route: target });
   if (typeof window !== 'undefined') window.location.hash = `#${target}`;
 }

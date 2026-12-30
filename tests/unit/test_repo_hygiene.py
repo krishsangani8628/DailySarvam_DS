@@ -121,3 +121,14 @@ def test_document_lang_stays_in_sync_with_selected_language():
     assert "langSel.onchange" in app_js
     index_html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert '<html lang="gu" data-theme="celestial">' in index_html
+
+
+def test_hash_routes_are_validated_and_back_forward_syncs_view():
+    """HEAL-003: invalid hash must fall back to dashboard and hashchange must update the route."""
+    router_js = (ROOT / "frontend" / "js" / "core" / "router.js").read_text(encoding="utf-8")
+    assert "export function resolveRoute(routeId)" in router_js
+    assert "const target = resolveRoute(routeId);" in router_js
+    app_js = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "import { navigate, resolveRoute } from './core/router.js';" in app_js
+    assert "setState({ route: resolveRoute(hashRoute) })" in app_js
+    assert "window.addEventListener('hashchange'" in app_js
