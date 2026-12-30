@@ -42,3 +42,38 @@
 **નોંધ (આગળના રન માટે):** `.github/workflows/kriya-heal.yml` રિપોમાં હાલ નથી (ફક્ત `pages.yml` છે). HEAL રન બહારના શેડ્યૂલથી ચાલે છે; જરૂર પડે તો યુઝરની મંજૂરીથી workflow ઉમેરી શકાય.
 
 **આગળનો નિર્ધારિત રન:** 2026-12-30 18:00 IST
+
+---
+
+## 2026-12-30 18:08 IST — heal-20261230-1808
+
+**સ્થિતિ:** સ્વસ્થ (healthy) — કોઈ ડિફેક્ટ મળ્યો નથી.
+
+**BASELINE (પહેલાં)**
+
+| પગલું | આદેશ | પરિણામ |
+|---|---|---|
+| TypeScript typecheck | `npx tsc --noEmit` | PASS (0 ભૂલ) |
+| Frontend JS syntax | `node --check` (બધા `frontend/**/*.js`) | PASS — "frontend syntax ok" |
+| Unit + integration + e2e + live-smoke tests | `python -m pytest tests/unit tests/integration tests/e2e tests/live-smoke` | PASS — 44 passed |
+| Python lint | `ruff check .` | PASS — All checks passed |
+| Python compile | `python -m compileall backend` | PASS |
+| App startup smoke | `TestClient(create_app())` → `/health/live`, `/`, `/index.html` | 200 / 200 / 200 |
+
+**SYNC:** HEAD = `0a08776` (2026-12-30 14:07 IST નું HEAL-LOG કમિટ). ત્યારથી `main` પર કોઈ કોડ ફેરફાર નથી — તેથી સ્કેન આખા રિપો પર હલકો રાખ્યો.
+
+**SCAN (શું તપાસ્યું)**
+
+- CQO: પૂરો ટેસ્ટ સ્યૂટ ગ્રીન, કોઈ failing test નથી; `backend/` અને `frontend/` માં કોઈ TODO/FIXME નથી.
+- CISO: સિક્રેટ સ્કેન — કોઈ હાર્ડકોડેડ key/token મળ્યો નથી (જે હિટ મળી તે `risk_class` શબ્દ છે, સિક્રેટ નથી); `frontend/` માં `SARVAM_API_KEY` કે `api.sarvam.ai` નથી. `frontend/js/app.js` ના ત્રણેય `innerHTML` લખાણ escaped render helper માંથી આવે છે (`renderHeader`, `renderSidebar`, `renderViewHtml`).
+- CDO: આ રનમાં કોઈ માઇગ્રેશન કે schema ફાઇલ બદલાઈ નથી.
+- FDE: `backend/app/config.py` ના 59 Settings ફીલ્ડ અને `.env.example` ના 59 નામ સરખાવ્યા — પૂરો મેળ (0 ગેરહાજર). `frontend/service-worker.js` નું cache `dailysarvam-celestial-v6` છે, SHELL એન્ટ્રીઓ હાજર છે.
+- Chief UI/UX: આ રનમાં UI ફાઇલ બદલાઈ નથી.
+
+**FIX:** કંઈ નહીં — કોઈ issue નોંધાયો નથી, તેથી કોડમાં ફેરફાર થયો નથી.
+
+**COMMIT:** `HEAL-LOG.md` ઉમેરાયું (આ એન્ટ્રી). કોડ ફાઇલ બદલાઈ નથી.
+
+**SUPABASE PING:** છોડી દીધું — આ પ્રોજેક્ટમાં `SUPABASE_URL` કન્ફિગર કરેલું નથી (ડેટાબેઝ Neon PostgreSQL છે), તેથી કોઈ પિંગ કર્યું નથી.
+
+**આગળનો નિર્ધારિત રન:** 2026-12-30 22:00 IST
