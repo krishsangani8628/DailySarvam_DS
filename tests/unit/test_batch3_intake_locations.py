@@ -200,3 +200,18 @@ def test_resolve_relative_date_day_after_tomorrow_not_shadowed_by_tomorrow():
     assert resolve_relative_date("tomorrow", now=now)[0] == "2026-12-31"
     assert resolve_relative_date("પરમદિવસે", now=now)[0] == "2027-01-01"
     assert resolve_relative_date("आज", now=now)[0] == "2026-12-30"
+
+
+def test_clause_splitter_keeps_decimals_and_rs_abbreviation_intact():
+    """HEAL: decimal numbers ('4.5 ton') and 'rs. 5000' must not be split into separate clauses."""
+    from backend.app.core.problem_decomposer import split_clauses_preserving_amounts
+
+    assert split_clauses_preserving_amounts("AC service 4.5 ton budget ₹6000") == [
+        "AC service 4.5 ton budget ₹6000"
+    ]
+    assert split_clauses_preserving_amounts("under rs. 5000 for plumbing leak") == [
+        "under rs. 5000 for plumbing leak"
+    ]
+    items = decompose_deterministic("AC service 4.5 ton budget ₹6000, under rs. 5000 for plumbing leak")
+    assert [i.category for i in items] == ["AC_SERVICE", "PLUMBING"]
+    assert [i.budget_max_paise for i in items] == [600_000, 500_000]

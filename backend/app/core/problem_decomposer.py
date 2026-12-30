@@ -18,6 +18,8 @@ from .urgency_triage import evaluate_safety_triage
 _INDIC_DIGITS = str.maketrans("૦૧૨૩૪૫૬૭૮૯०१२३४५६७८९", "01234567890123456789")
 
 NUM_GROUP_RE = re.compile(r"(\d),(?=\d)")
+NUM_DECIMAL_RE = re.compile(r"(\d)\.(?=\d)")
+CURRENCY_ABBREV_RE = re.compile(r"\b(rs|inr)\.", re.I)
 
 
 def normalize_indic_digits(text: str) -> str:
@@ -30,11 +32,14 @@ EXP_RE = re.compile(r"(\d+)\s*(?:\+?\s*)?(?:years?|yrs?|વર્ષ|साल)"
 def split_clauses_preserving_amounts(text: str) -> list[str]:
     """Split multi-problem voice dump into clauses without splitting inside ₹10,000 numbers."""
     guarded = NUM_GROUP_RE.sub(lambda m: f"{m.group(1)}\x00", normalize_indic_digits(text or ""))
+    # Keep decimals ("4.5 ton") and currency abbreviations ("rs. 5000") intact while splitting sentences
+    guarded = NUM_DECIMAL_RE.sub(lambda m: f"{m.group(1)}\x01", guarded)
+    guarded = CURRENCY_ABBREV_RE.sub(lambda m: f"{m.group(1)}\x01", guarded)
     # Split on sentence punctuation and non-numeric commas; keep short noun pairs ("પાણી અને વીજળી", "Office અને warehouse") intact
     raw_parts = re.split(r"[।\.!\?\n;,]+", guarded)
     clauses: list[str] = []
     for part in raw_parts:
-        clean = part.replace("\x00", ",").strip()
+        clean = part.replace("\x00", ",").replace("\x01", ".").strip()
         if clean:
             clauses.append(clean)
     return clauses
